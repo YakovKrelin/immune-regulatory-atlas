@@ -1,3 +1,4 @@
+from bioos.metrics_pipeline import MetricsPipelineConfig, score_and_rank_flat_targets
 from bioos.metrics_ranking import (
     min_max_scale_metrics,
     rank_flat_records_by_weighted_metrics,
@@ -18,6 +19,7 @@ from bioos.target_scoring import (
 
 __all__ = [
     "GroupScoreSummary",
+    "MetricsPipelineConfig",
     "PathwayFilterCriteria",
     "ScoredTarget",
     "ScoringSummary",
@@ -28,6 +30,7 @@ __all__ = [
     "prioritize_records",
     "rank_flat_records_by_weighted_metrics",
     "rank_targets_by_weighted_metrics",
+    "score_and_rank_flat_targets",
     "summarize_target_scores",
     "zscore_normalize_metrics",
 ]
