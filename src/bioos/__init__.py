@@ -11,6 +11,10 @@ from bioos.scoring_summary import (
     flatten_scored_targets,
     summarize_target_scores,
 )
+from bioos.target_pathway_workflow import (
+    TargetPathwayWorkflowResult,
+    prioritize_and_aggregate_targets,
+)
 from bioos.target_scoring import (
     ScoredTarget,
     prioritize_records,
@@ -23,10 +27,12 @@ __all__ = [
     "PathwayFilterCriteria",
     "ScoredTarget",
     "ScoringSummary",
+    "TargetPathwayWorkflowResult",
     "aggregate_scored_targets",
     "filter_group_summaries",
     "flatten_scored_targets",
     "min_max_scale_metrics",
+    "prioritize_and_aggregate_targets",
     "prioritize_records",
     "rank_flat_records_by_weighted_metrics",
     "rank_targets_by_weighted_metrics",
