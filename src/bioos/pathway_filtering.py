@@ -18,20 +18,17 @@ def _coerce_finite_float(value: Any, label: str) -> float:
     return number
 
 
-def _normalize_group_filter_set(
-    groups: Iterable[str] | None,
-    label: str,
-) -> set[str] | None:
+def _normalize_group_set(groups: Iterable[str] | None, label: str) -> set[str] | None:
     if groups is None:
         return None
     if isinstance(groups, (str, bytes)) or not isinstance(groups, Iterable):
         raise TypeError(f"Параметр '{label}' должен быть итерируемой коллекцией строк.")
 
     normalized: set[str] = set()
-    for raw_name in groups:
-        if not isinstance(raw_name, str) or not raw_name.strip():
+    for name in groups:
+        if not isinstance(name, str) or not name.strip():
             raise ValueError(f"Элемент '{label}' должен быть непустой строкой.")
-        normalized.add(raw_name.strip())
+        normalized.add(name.strip())
     return normalized
 
 
@@ -64,29 +61,47 @@ class PathwayFilterCriteria(BaseModel):
         if self.include_groups is not None and self.exclude_groups is not None:
             overlap = self.include_groups & self.exclude_groups
             if overlap:
-                overlap_list = ", ".join(sorted(overlap))
+                names = ", ".join(sorted(overlap))
                 raise ValueError(
-                    f"Группы не могут одновременно входить в include_groups и exclude_groups: {overlap_list}."
+                    f"Группы не могут одновременно входить в include_groups и exclude_groups: {names}."
                 )
         return self
 
 
-def _coerce_group_summary(item: Any) -> GroupScoreSummary:
+def _default_targets(group_value: Any) -> list[str]:
+    if isinstance(group_value, str):
+        cleaned = group_value.strip()
+        if cleaned:
+            return [cleaned]
+    return ["UNKNOWN"]
+
+
+def _coerce_summary(item: Any) -> GroupScoreSummary:
     if isinstance(item, GroupScoreSummary):
         return item
     if isinstance(item, Mapping):
+        raw_group = item.get("group")
         raw_targets = item.get("targets")
-        if raw_targets is None:
-            raw_id = item.get("group")
-            target_label = raw_id.strip() if isinstance(raw_id, str) and raw_id.strip() else "UNKNOWN"
-            raw_targets = [target_label]
+        targets = _default_targets(raw_group) if raw_targets is None else raw_targets
         return GroupScoreSummary(
-            group=item.get("group"),  # type: ignore[arg-type]
+            group=raw_group,  # type: ignore[arg-type]
             score=item.get("score"),  # type: ignore[arg-type]
             target_count=item.get("target_count"),  # type: ignore[arg-type]
-            targets=raw_targets,  # type: ignore[arg-type]
+            targets=targets,  # type: ignore[arg-type]
         )
     raise TypeError("Каждый элемент должен быть GroupScoreSummary или отображением.")
+
+
+def _matches_criteria(summary: GroupScoreSummary, criteria: PathwayFilterCriteria) -> bool:
+    if criteria.min_score is not None and summary.score < criteria.min_score:
+        return False
+    if criteria.min_targets is not None and summary.target_count < criteria.min_targets:
+        return False
+    if criteria.include_groups is not None and summary.group not in criteria.include_groups:
+        return False
+    if criteria.exclude_groups is not None and summary.group in criteria.exclude_groups:
+        return False
+    return True
 
 
 def filter_group_summaries(
@@ -98,36 +113,21 @@ def filter_group_summaries(
     exclude_groups: Iterable[str] | None = None,
 ) -> list[GroupScoreSummary]:
     """Фильтрует сводки путей/групп по порогу оценки, числу мишеней и спискам групп."""
-    coerced_min_score = (
+    parsed_min_score = (
         None if min_score is None else _coerce_finite_float(min_score, "min_score")
     )
     if min_targets is not None and (isinstance(min_targets, bool) or not isinstance(min_targets, int)):
         raise TypeError("Параметр 'min_targets' должен быть целым числом или None.")
 
-    inc_set = _normalize_group_filter_set(include_groups, "include_groups")
-    exc_set = _normalize_group_filter_set(exclude_groups, "exclude_groups")
-
     criteria = PathwayFilterCriteria(
-        min_score=coerced_min_score,
+        min_score=parsed_min_score,
         min_targets=min_targets,
-        include_groups=inc_set,
-        exclude_groups=exc_set,
+        include_groups=_normalize_group_set(include_groups, "include_groups"),
+        exclude_groups=_normalize_group_set(exclude_groups, "exclude_groups"),
     )
 
-    items = [_coerce_group_summary(entry) for entry in summaries]
+    items = [_coerce_summary(entry) for entry in summaries]
     if not items:
         return []
 
-    filtered: list[GroupScoreSummary] = []
-    for entry in items:
-        if criteria.min_score is not None and entry.score < criteria.min_score:
-            continue
-        if criteria.min_targets is not None and entry.target_count < criteria.min_targets:
-            continue
-        if criteria.include_groups is not None and entry.group not in criteria.include_groups:
-            continue
-        if criteria.exclude_groups is not None and entry.group in criteria.exclude_groups:
-            continue
-        filtered.append(entry)
-
-    return filtered
+    return [entry for entry in items if _matches_criteria(entry, criteria)]

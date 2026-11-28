@@ -13,28 +13,37 @@ def _sample_rows() -> list[dict]:
     ]
 
 
-def test_pipeline_empty_and_full_flow():
+def test_pipeline_stages_and_top_n():
     assert score_and_rank_flat_targets([], {"expr_minmax": 1.0}) == []
 
-    ranked_all = score_and_rank_flat_targets(
+    none_keys_ranked = score_and_rank_flat_targets(
+        _sample_rows(),
+        {"stab_zscore": 1.0},
+        minmax_keys=None,
+        zscore_keys=["stab"],
+    )
+    assert [r["target"] for r in none_keys_ranked] == ["G3", "G2", "G1"]
+
+    both_no_top = score_and_rank_flat_targets(
         _sample_rows(),
         {"expr_minmax": 0.5, "stab_zscore": 0.5},
         minmax_keys=["expr", "expr"],
         zscore_keys=["stab"],
+        top_n=None,
     )
-    assert [r["target"] for r in ranked_all] == ["G3", "G2", "G1"]
-    assert [r["rank"] for r in ranked_all] == [1, 2, 3]
-    assert math.isclose(ranked_all[1]["expr_minmax"], 1.0)
+    assert [r["target"] for r in both_no_top] == ["G3", "G2", "G1"]
+    assert [r["rank"] for r in both_no_top] == [1, 2, 3]
+    assert math.isclose(both_no_top[1]["expr_minmax"], 1.0)
 
-    ranked_top1 = score_and_rank_flat_targets(
+    both_top1 = score_and_rank_flat_targets(
         _sample_rows(),
         {"expr_minmax": 0.5, "stab_zscore": 0.5},
         minmax_keys=["expr"],
         zscore_keys=["stab"],
         top_n=1,
     )
-    assert len(ranked_top1) == 1
-    assert ranked_top1[0]["target"] == "G3"
+    assert len(both_top1) == 1
+    assert both_top1[0]["target"] == "G3"
 
 
 def test_pipeline_missing_values():
@@ -53,7 +62,7 @@ def test_pipeline_missing_values():
     assert ranked[0]["target"] == "C"
 
 
-def test_pipeline_validation_errors():
+def test_pipeline_errors():
     with pytest.raises(TypeError):
         score_and_rank_flat_targets(_sample_rows(), ["expr"])  # type: ignore[arg-type]
 
@@ -74,6 +83,9 @@ def test_pipeline_validation_errors():
 
     with pytest.raises(TypeError):
         score_and_rank_flat_targets(_sample_rows(), {"expr": 1.0}, minmax_keys="expr")
+
+    with pytest.raises(ValueError):
+        score_and_rank_flat_targets(_sample_rows(), {"expr": 1.0}, minmax_keys=[123])  # type: ignore[list-item]
 
     with pytest.raises(ValueError):
         score_and_rank_flat_targets(_sample_rows(), {"expr": 1.0}, minmax_keys=["  "])

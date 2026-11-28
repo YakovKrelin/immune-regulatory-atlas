@@ -41,14 +41,29 @@ def test_filter_include_exclude_and_mapping_input():
     )
     assert [g.group for g in excluded] == ["p53_signaling", "apoptosis"]
 
+    disjoint = filter_group_summaries(
+        _sample_summaries(),
+        include_groups=["p53_signaling", "nfkb_pathway"],
+        exclude_groups=["apoptosis"],
+    )
+    assert [g.group for g in disjoint] == ["p53_signaling", "nfkb_pathway"]
+
     dict_rows = [
         {"group": "path_a", "score": 2.5, "target_count": 2},
+        {"group": "path_null_targets", "targets": None, "score": 1.5, "target_count": 1},
         {"group": "path_b", "score": 0.2, "target_count": 1, "targets": ["G9"]},
     ]
     res_dicts = filter_group_summaries(dict_rows, min_score=1.0)
-    assert len(res_dicts) == 1
+    assert len(res_dicts) == 2
     assert isinstance(res_dicts[0], GroupScoreSummary)
     assert res_dicts[0].targets == ["path_a"]
+    assert res_dicts[1].targets == ["path_null_targets"]
+
+    with pytest.raises(ValidationError):
+        filter_group_summaries([{"group": "", "targets": None, "score": 1.0, "target_count": 1}], min_score=0.5)
+
+    with pytest.raises(ValidationError):
+        filter_group_summaries([{"group": None, "targets": None, "score": 1.0, "target_count": 1}], min_score=0.5)
 
 
 def test_filter_validation_errors():
