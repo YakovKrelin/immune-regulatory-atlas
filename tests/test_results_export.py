@@ -1,6 +1,7 @@
 import csv
 import json
 import os
+from dataclasses import dataclass
 from pathlib import Path
 import pytest
 from pydantic import ValidationError
@@ -14,8 +15,16 @@ from bioos.results_export import (
     _require_strict_bool,
     export_consistency_report,
     export_records,
+    export_workflow_result,
 )
+from bioos.target_pathway_workflow import prioritize_and_aggregate_targets
 
+
+
+@dataclass
+class _SampleMetric:
+    ratio: float
+    label: str
 
 def _sample_report():
     runs = {
@@ -25,6 +34,16 @@ def _sample_report():
     return summarize_ranking_stability(runs, config=ConsistencyConfig(top_k_values=(1,)))
 
 
+def _sample_workflow():
+    records = [
+        {"target_id": "TP53", "metrics": {"score": 0.9}},
+        {"target_id": "AKT1", "metrics": {"score": 0.7}},
+        {"target_id": "MDM2", "metrics": {"score": 0.5}},
+    ]
+    group_map = {"TP53": "p53_pathway", "AKT1": "pi3k_pathway", "MDM2": "p53_pathway"}
+    return prioritize_and_aggregate_targets(records, {"score": 1.0}, group_map)
+
+
 def test_export_records_json_jsonl_and_csv(tmp_path: Path):
     nested_model = TopKStabilityMetric(k=1, jaccard=0.5, overlap=1.0, shared_count=1)
     rows = [
@@ -32,7 +51,7 @@ def test_export_records_json_jsonl_and_csv(tmp_path: Path):
             "target": "G1",
             "count": 10,
             "score": 0.912345,
-            "nested": {"k": 1.2345, "model": nested_model},
+            "nested": {"k": 1.2345, "model": nested_model, "dc": _SampleMetric(ratio=0.12345, label="ok")},
             "tags": ["a", "b"],
             "opt": None,
         },
@@ -132,6 +151,38 @@ def test_export_consistency_report_all_formats(tmp_path: Path):
     assert rep_csv.exists()
 
 
+def test_export_workflow_result_all_formats_and_sections(tmp_path: Path):
+    wf = _sample_workflow()
+
+    wf_json = tmp_path / "workflow.json"
+    res_j = export_workflow_result(wf, config=ExportConfig(output_path=str(wf_json), fmt="json"))
+    data_j = json.loads(wf_json.read_text(encoding="utf-8"))
+    assert data_j["manifest"]["artifact_kind"] == "pathway_workflow"
+    assert len(data_j["workflow"]["pathways"]) == 2
+    assert res_j.bytes_written > 0
+
+    wf_jsonl = tmp_path / "workflow_pathways.jsonl"
+    res_l = export_workflow_result(
+        wf,
+        config=ExportConfig(output_path=str(wf_jsonl), fmt="jsonl"),
+        section="pathways",
+        write_manifest=False,
+    )
+    assert res_l.manifest_path is None
+    assert len(wf_jsonl.read_text(encoding="utf-8").strip().splitlines()) == 2
+
+    wf_csv = tmp_path / "workflow_targets.csv"
+    res_c = export_workflow_result(
+        wf,
+        config=ExportConfig(output_path=str(wf_csv), fmt="csv"),
+        section="targets",
+        write_manifest=False,
+    )
+    assert res_c.manifest.record_count == 3
+    assert res_c.manifest_path is None
+    assert wf_csv.exists()
+
+
 def test_export_errors_and_filesystem_guards(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     with pytest.raises(TypeError):
         _require_non_empty_text(None, "label")
@@ -225,6 +276,25 @@ def test_export_errors_and_filesystem_guards(tmp_path: Path, monkeypatch: pytest
         export_consistency_report(
             _sample_report(),
             config="bad_cfg",  # type: ignore[arg-type]
+        )
+
+    with pytest.raises(TypeError):
+        export_workflow_result(
+            "bad_wf",  # type: ignore[arg-type]
+            config=ExportConfig(output_path=str(tmp_path / "w1.json")),
+        )
+
+    with pytest.raises(TypeError):
+        export_workflow_result(
+            _sample_workflow(),
+            config="bad_cfg",  # type: ignore[arg-type]
+        )
+
+    with pytest.raises(ValueError):
+        export_workflow_result(
+            _sample_workflow(),
+            config=ExportConfig(output_path=str(tmp_path / "w2.json")),
+            section="invalid",  # type: ignore[arg-type]
         )
 
     with pytest.raises(ValidationError):

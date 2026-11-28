@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 import csv
+import dataclasses
 from datetime import datetime, timezone
 import io
 import json
@@ -13,14 +14,17 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from bioos.ranking_consistency import MultiRunConsistencyReport
+from bioos.target_pathway_workflow import TargetPathwayWorkflowResult
 
 ArtifactKind = Literal[
     "ranked_targets",
     "filtered_pathways",
     "pairwise_consistency",
     "multirun_consistency",
+    "pathway_workflow",
 ]
 ExportFormat = Literal["json", "jsonl", "csv"]
+WorkflowSection = Literal["pathways", "targets"]
 
 
 def _require_non_empty_text(value: Any, label: str) -> str:
@@ -119,6 +123,8 @@ def _sanitize_value(value: Any, precision: int | None) -> Any:
         return round(value, precision) if precision is not None else value
     if isinstance(value, BaseModel):
         return _sanitize_value(value.model_dump(mode="python"), precision)
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return _sanitize_value(dataclasses.asdict(value), precision)
     if isinstance(value, Mapping):
         sanitized_map: dict[str, Any] = {}
         for k, v in value.items():
@@ -142,6 +148,8 @@ def _normalize_records(
         if isinstance(item, BaseModel):
             dumped = item.model_dump(mode="python")
             normalized.append(_sanitize_value(dumped, precision))
+        elif dataclasses.is_dataclass(item) and not isinstance(item, type):
+            normalized.append(_sanitize_value(dataclasses.asdict(item), precision))
         elif isinstance(item, Mapping):
             clean_row: dict[str, Any] = {}
             for key, val in item.items():
@@ -149,7 +157,9 @@ def _normalize_records(
                 clean_row[key_name] = _sanitize_value(val, precision)
             normalized.append(clean_row)
         else:
-            raise TypeError("Каждая запись должна быть словарём/отображением или моделью Pydantic.")
+            raise TypeError(
+                "Каждая запись должна быть словарём/отображением, dataclass или моделью Pydantic."
+            )
     return normalized
 
 
@@ -235,36 +245,13 @@ def _manifest_path_for(output_path: Path) -> Path:
     return output_path.with_name(f"{output_path.stem}.manifest.json")
 
 
-def export_records(
-    records: Iterable[Any],
+def _finalize_export(
     *,
-    artifact_kind: ArtifactKind,
+    rendered: str,
+    manifest: ExportManifest,
     config: ExportConfig,
-    metadata: Mapping[str, Any] | None = None,
-    write_manifest: bool = True,
+    write_manifest: bool,
 ) -> ExportResult:
-    """Экспортирует записи или модели Pydantic в форматах JSON, JSONL или CSV с манифестом."""
-    if not isinstance(config, ExportConfig):
-        raise TypeError("Параметр 'config' должен быть экземпляром ExportConfig.")
-    _require_strict_bool(write_manifest, "write_manifest")
-
-    rows = _normalize_records(records, config.float_precision)
-    manifest = _build_manifest(
-        artifact_kind=artifact_kind,
-        fmt=config.fmt,
-        record_count=len(rows),
-        metadata=metadata,
-        precision=config.float_precision,
-    )
-
-    if config.fmt == "json":
-        payload = {"manifest": manifest.model_dump(mode="python"), "records": rows}
-        rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    elif config.fmt == "jsonl":
-        rendered = _render_jsonl_text(rows)
-    else:
-        rendered = _render_csv_text(rows, config.csv_delimiter)
-
     out_file = Path(config.output_path)
     bytes_written = _write_atomic_text(
         out_file,
@@ -290,6 +277,44 @@ def export_records(
         manifest_path=manifest_file_str,
         bytes_written=bytes_written,
         manifest=manifest,
+    )
+
+
+def export_records(
+    records: Iterable[Any],
+    *,
+    artifact_kind: ArtifactKind,
+    config: ExportConfig,
+    metadata: Mapping[str, Any] | None = None,
+    write_manifest: bool = True,
+) -> ExportResult:
+    """Экспортирует записи, dataclasses или модели Pydantic в форматах JSON, JSONL или CSV с манифестом."""
+    if not isinstance(config, ExportConfig):
+        raise TypeError("Параметр 'config' должен быть экземпляром ExportConfig.")
+    _require_strict_bool(write_manifest, "write_manifest")
+
+    rows = _normalize_records(records, config.float_precision)
+    manifest = _build_manifest(
+        artifact_kind=artifact_kind,
+        fmt=config.fmt,
+        record_count=len(rows),
+        metadata=metadata,
+        precision=config.float_precision,
+    )
+
+    if config.fmt == "json":
+        payload = {"manifest": manifest.model_dump(mode="python"), "records": rows}
+        rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    elif config.fmt == "jsonl":
+        rendered = _render_jsonl_text(rows)
+    else:
+        rendered = _render_csv_text(rows, config.csv_delimiter)
+
+    return _finalize_export(
+        rendered=rendered,
+        manifest=manifest,
+        config=config,
+        write_manifest=write_manifest,
     )
 
 
@@ -325,29 +350,53 @@ def export_consistency_report(
     else:
         rendered = _render_csv_text(summary_rows, config.csv_delimiter)
 
-    out_file = Path(config.output_path)
-    bytes_written = _write_atomic_text(
-        out_file,
-        rendered,
-        overwrite=config.overwrite,
-        ensure_parent_dir=config.ensure_parent_dir,
+    return _finalize_export(
+        rendered=rendered,
+        manifest=manifest,
+        config=config,
+        write_manifest=write_manifest,
     )
 
-    manifest_file_str: str | None = None
-    if write_manifest:
-        m_path = _manifest_path_for(out_file)
-        m_text = json.dumps(manifest.model_dump(mode="python"), ensure_ascii=False, indent=2) + "\n"
-        _write_atomic_text(
-            m_path,
-            m_text,
-            overwrite=config.overwrite,
-            ensure_parent_dir=config.ensure_parent_dir,
-        )
-        manifest_file_str = str(m_path)
 
-    return ExportResult(
-        output_path=str(out_file),
-        manifest_path=manifest_file_str,
-        bytes_written=bytes_written,
+def export_workflow_result(
+    workflow: TargetPathwayWorkflowResult,
+    *,
+    config: ExportConfig,
+    section: WorkflowSection = "pathways",
+    metadata: Mapping[str, Any] | None = None,
+    write_manifest: bool = True,
+) -> ExportResult:
+    """Экспортирует результат сквозного конвейера приоритезации мишеней и агрегации по путям."""
+    if not isinstance(workflow, TargetPathwayWorkflowResult):
+        raise TypeError("Параметр 'workflow' должен быть экземпляром TargetPathwayWorkflowResult.")
+    if not isinstance(config, ExportConfig):
+        raise TypeError("Параметр 'config' должен быть экземпляром ExportConfig.")
+    if section not in ("pathways", "targets"):
+        raise ValueError("Параметр 'section' должен быть равен 'pathways' или 'targets'.")
+    _require_strict_bool(write_manifest, "write_manifest")
+
+    selected_items = workflow.pathways if section == "pathways" else workflow.targets
+    section_rows = _normalize_records(selected_items, config.float_precision)
+    manifest = _build_manifest(
+        artifact_kind="pathway_workflow",
+        fmt=config.fmt,
+        record_count=len(section_rows),
+        metadata=metadata,
+        precision=config.float_precision,
+    )
+
+    if config.fmt == "json":
+        sanitized_workflow = _sanitize_value(workflow.model_dump(mode="python"), config.float_precision)
+        payload = {"manifest": manifest.model_dump(mode="python"), "workflow": sanitized_workflow}
+        rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    elif config.fmt == "jsonl":
+        rendered = _render_jsonl_text(section_rows)
+    else:
+        rendered = _render_csv_text(section_rows, config.csv_delimiter)
+
+    return _finalize_export(
+        rendered=rendered,
         manifest=manifest,
+        config=config,
+        write_manifest=write_manifest,
     )
