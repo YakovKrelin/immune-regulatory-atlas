@@ -4,6 +4,11 @@ from bioos.metrics_ranking import (
     zscore_normalize_metrics,
 )
 from bioos.pathway_aggregation import GroupScoreSummary, aggregate_scored_targets
+from bioos.scoring_summary import (
+    ScoringSummary,
+    flatten_scored_targets,
+    summarize_target_scores,
+)
 from bioos.target_scoring import (
     ScoredTarget,
     prioritize_records,
@@ -13,10 +18,13 @@ from bioos.target_scoring import (
 __all__ = [
     "GroupScoreSummary",
     "ScoredTarget",
+    "ScoringSummary",
     "aggregate_scored_targets",
+    "flatten_scored_targets",
     "min_max_scale_metrics",
     "prioritize_records",
     "rank_flat_records_by_weighted_metrics",
     "rank_targets_by_weighted_metrics",
+    "summarize_target_scores",
     "zscore_normalize_metrics",
 ]
