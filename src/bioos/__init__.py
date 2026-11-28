@@ -4,6 +4,7 @@ from bioos.metrics_ranking import (
     zscore_normalize_metrics,
 )
 from bioos.pathway_aggregation import GroupScoreSummary, aggregate_scored_targets
+from bioos.pathway_filtering import PathwayFilterCriteria, filter_group_summaries
 from bioos.scoring_summary import (
     ScoringSummary,
     flatten_scored_targets,
@@ -17,9 +18,11 @@ from bioos.target_scoring import (
 
 __all__ = [
     "GroupScoreSummary",
+    "PathwayFilterCriteria",
     "ScoredTarget",
     "ScoringSummary",
     "aggregate_scored_targets",
+    "filter_group_summaries",
     "flatten_scored_targets",
     "min_max_scale_metrics",
     "prioritize_records",
