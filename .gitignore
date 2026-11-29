@@ -11,9 +11,10 @@ audit_v02.ps1
 *.docx
 blood_snap.json
 
-*.docx
-blood_snap.json
 
 .bioos_backups/
 pytest_last_run.log
 .coverage
+
+coverage.xml
+htmlcov/
