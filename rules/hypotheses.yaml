@@ -1,0 +1,29 @@
+schema_version: 1
+hypotheses:
+  - id: H1
+    title: Hypoxia-potentiated IL-6 inflammatory state
+    supporting_rules: [R001]
+    programs: [NFKB_ACTIVITY, HIF_PROGRAM]
+    conflicting_hypotheses: [H3]
+    default_rationale: "Co-activation of NF-kB and hypoxia programs supports a combined inflammatory-hypoxic state."
+
+  - id: H2
+    title: Orthogonal macrophage state shift
+    supporting_rules: [R002]
+    programs: [ORTHOGONAL_MACROPHAGE_STATE_PROGRAM]
+    conflicting_hypotheses: []
+    default_rationale: "Orthogonal macrophage markers indicate an alternative state axis."
+
+  - id: H3
+    title: Homeostatic or non-hypoxic baseline state
+    supporting_rules: []
+    programs: [HIF_PROGRAM]
+    conflicting_hypotheses: [H1]
+    default_rationale: "Absence of hypoxia or inflammatory drive favors baseline state."
+
+  - id: H4
+    title: Transitional or unresolved mixed state
+    supporting_rules: [R003, R004, R005]
+    programs: [NFKB_ACTIVITY, HIF_PROGRAM, ORTHOGONAL_MACROPHAGE_STATE_PROGRAM]
+    conflicting_hypotheses: []
+    default_rationale: "Incomplete context or competing signals point to an unresolved state."

@@ -1,0 +1,33 @@
+schema_version: 1
+conflicts:
+  - id: C001
+    kind: direct_program_conflict
+    left:
+      program: NFKB_ACTIVITY
+      state: UP
+    right:
+      program: HIF_PROGRAM
+      state: DOWN
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: "Direct opposition between NFKB_ACTIVITY (UP) and HIF_PROGRAM (DOWN)."
+
+  - id: C002
+    kind: hypothesis_opposition
+    left:
+      hypothesis: H1
+      active: true
+    right:
+      hypothesis: H3
+      active: true
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: "Mutually incompatible hypotheses H1 and H3 cannot both hold."
+
+  - id: C003
+    kind: partial_marker_conflict
+    within_program: true
+    on_mixed_directions: true
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: "Markers within a program show mixed directions."

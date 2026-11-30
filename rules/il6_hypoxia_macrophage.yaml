@@ -1,0 +1,59 @@
+schema_version: 1
+model_id: il6_hypoxia_macrophage
+title: IL-6 and Hypoxia Macrophage State Model
+
+context:
+  required_fields:
+    - timepoint
+    - oxygen_level
+  optional_fields:
+    - stimulus
+
+thresholds:
+  min_program_score: 0.5
+  partial_aggregation_ratio: 0.5
+  conflict_tolerance: 0.0
+
+inference_modes:
+  default: conditional_inference
+  partial_context: weak_inference
+  direct_conflict: hard_abstention
+
+rules:
+  - id: R001
+    description: Sustained IL-6 signaling paired with hypoxia adaptation
+    when_all:
+      - program: NFKB_ACTIVITY
+        direction: UP
+      - program: HIF_PROGRAM
+        direction: UP
+    supports_hypotheses: [H1]
+    rationale_template: "NFKB_ACTIVITY and HIF_PROGRAM align in the {timepoint} window under {oxygen_level}."
+
+  - id: R002
+    description: Orthogonal macrophage polarization signal
+    when_any:
+      - program: ORTHOGONAL_MACROPHAGE_STATE_PROGRAM
+        direction: UP
+      - program: ORTHOGONAL_MACROPHAGE_STATE_PROGRAM
+        direction: DOWN
+    supports_hypotheses: [H2]
+    rationale_template: "Orthogonal macrophage state observed with direction {direction}."
+
+  - id: R003
+    description: Missing timepoint weakens conditional certainty
+    when_missing_context: [timepoint]
+    attach_limitation: L001
+    rationale_template: "Timepoint is not specified; temporal attribution is constrained."
+
+  - id: R004
+    description: Missing oxygen level weakens hypoxia conditioning
+    when_missing_context: [oxygen_level]
+    attach_limitation: L002
+    rationale_template: "Oxygen level is not specified; hypoxia conditioning is constrained."
+
+  - id: R005
+    description: Direct conflict between supporting programs triggers abstention
+    when_conflict: true
+    attach_limitation: L003
+    rationale_template: "Conflicting program signals prevent unambiguous inference."

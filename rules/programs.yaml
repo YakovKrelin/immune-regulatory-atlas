@@ -1,0 +1,43 @@
+schema_version: 1
+programs:
+  NFKB_ACTIVITY:
+    title: NF-kappaB Inflammatory Program
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict
+    markers:
+      - name: IL6
+        expected_direction: UP
+        weight: 1.0
+      - name: NFKBIA
+        expected_direction: DOWN
+        weight: 0.5
+
+  HIF_PROGRAM:
+    title: Hypoxia-Inducible Factor Program
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict
+    markers:
+      - name: HIF1A
+        expected_direction: UP
+        weight: 1.0
+      - name: VEGFA
+        expected_direction: UP
+        weight: 0.7
+
+  ORTHOGONAL_MACROPHAGE_STATE_PROGRAM:
+    title: Orthogonal Macrophage State Program
+    aggregation: directional_majority
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: mixed
+    markers:
+      - name: ARG1
+        expected_direction: UP
+        weight: 1.0
+      - name: NOS2
+        expected_direction: DOWN
+        weight: 1.0

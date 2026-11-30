@@ -25,10 +25,18 @@ hypothesis-engine = "hypothesis_engine_v0_1.cli:main"
 where = ["."]
 include = ["hypothesis_engine_v0_1*"]
 
-[tool.coverage.run]
-source = ["hypothesis_engine_v0_1"]
-branch = true
-
 [tool.mutmut]
 paths_to_mutate = ["hypothesis_engine_v0_1/scoring_rules.py", "scripts/csv_to_observations.py"]
 runner = "pytest -q"
+
+[tool.coverage.run]
+branch = true
+source = ["hypothesis_engine_v0_1"]
+omit = [
+    "hypothesis_engine_v0_1/test_*.py",
+]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = false
