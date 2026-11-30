@@ -18,3 +18,5 @@ pytest_last_run.log
 
 coverage.xml
 htmlcov/
+
+.coverage.*
