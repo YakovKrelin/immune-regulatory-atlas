@@ -1,0 +1,33 @@
+schema_version: 1
+limitations:
+  - limitation_id: L001
+    code: MISSING_TIMEPOINT
+    text: "Unknown timepoint."
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: L002
+    code: MISSING_OXYGEN_LEVEL
+    text: "Unknown oxygen level."
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: L003
+    code: DIRECT_SIGNAL_CONFLICT
+    text: "Conflicting evidence across core programs."
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: high
+    target_mode: hard_abstention
+
+  - limitation_id: L004
+    code: PARTIAL_MARKER_COVERAGE
+    text: "Some expected markers are NOT_MEASURED."
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null

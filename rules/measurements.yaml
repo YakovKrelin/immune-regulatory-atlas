@@ -1,0 +1,37 @@
+schema_version: 1
+allowed_statuses:
+  - UP
+  - DOWN
+  - UNCHANGED
+  - NOT_MEASURED
+
+context_dimensions:
+  timepoint:
+    allowed_values: ["0h", "6h", "12h", "24h", "unknown"]
+    missing_values: [null, "", "unknown"]
+    required_for_strong_inference: true
+
+  oxygen_level:
+    allowed_values: ["normoxia_21pct", "hypoxia_1pct", "hypoxia_5pct", "unknown"]
+    missing_values: [null, "", "unknown"]
+    required_for_strong_inference: true
+
+markers:
+  IL6:
+    unit: log2fc
+    default_missing_status: NOT_MEASURED
+  NFKBIA:
+    unit: log2fc
+    default_missing_status: NOT_MEASURED
+  HIF1A:
+    unit: log2fc
+    default_missing_status: NOT_MEASURED
+  VEGFA:
+    unit: log2fc
+    default_missing_status: NOT_MEASURED
+  ARG1:
+    unit: log2fc
+    default_missing_status: NOT_MEASURED
+  NOS2:
+    unit: log2fc
+    default_missing_status: NOT_MEASURED
