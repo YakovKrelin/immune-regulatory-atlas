@@ -736,3 +736,115 @@ from scripts.csv_to_observations import (
     csv_row_to_weighted_observation,
     evaluate_csv_observations,
 )
+
+def test_csv_to_observations_uncovered_branches(tmp_path: Path):
+    csv_mod = _load_csv_module()
+
+    # Line 43: _parse_float raises ValueError when raw is None and strict=True
+    with pytest.raises(ValueError, match="Invalid score value: None"):
+        csv_mod._parse_float(None, field_name="score", strict=True)
+
+    # Line 59: _parse_float returns None for non-finite float when strict=False
+    assert csv_mod._parse_float("inf", field_name="score", strict=False) is None
+    assert csv_mod._parse_float("-inf", field_name="score", strict=False) is None
+
+    # Line 85: csv_to_observations raises FileNotFoundError for missing file
+    missing_csv = tmp_path / "does_not_exist.csv"
+    with pytest.raises(FileNotFoundError, match="CSV file not found"):
+        csv_mod.csv_to_observations(missing_csv)
+
+    # Line 123: csv_to_observations raises ValueError when CSV has header only
+    header_only_csv = tmp_path / "header_only.csv"
+    header_only_csv.write_text(
+        "entity,log2fc,fdr,timepoint,measurement_level\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="CSV file contains no observation rows"):
+        csv_mod.csv_to_observations(header_only_csv)
+
+    # Line 186: load_weighted_observations_from_csv raises FileNotFoundError for missing file
+    with pytest.raises(FileNotFoundError, match="CSV file not found"):
+        csv_mod.load_weighted_observations_from_csv(missing_csv)
+
+    # Line 202: load_weighted_observations_from_csv raises ValueError on extra unmapped columns
+    extra_col_csv = tmp_path / "extra_col.csv"
+    extra_col_csv.write_text(
+        "observation_id,direction,confidence,source_type\n"
+        "obs_1,up,0.9,literature,extra_col_val\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="Row 1 has extra unmapped columns"):
+        csv_mod.load_weighted_observations_from_csv(extra_col_csv)
+def test_csv_to_observations_remaining_branches(tmp_path: Path):
+    csv_mod = _load_csv_module()
+    valid_dir = sorted(csv_mod.ALLOWED_WEIGHTED_DIRECTIONS)[0]
+
+    # Line 48: _parse_float raises ValueError on blank/null-like input when strict=True
+    with pytest.raises(ValueError, match="Invalid confidence value"):
+        csv_mod._parse_float("na", field_name="confidence", strict=True)
+
+    # Line 58: _parse_float raises ValueError on non-finite float when strict=True
+    with pytest.raises(ValueError, match="Invalid confidence value"):
+        csv_mod._parse_float("inf", field_name="confidence", strict=True)
+
+    # Line 93: csv_to_observations raises ValueError on empty file
+    empty_csv = tmp_path / "empty.csv"
+    empty_csv.write_text("", encoding="utf-8")
+    with pytest.raises(ValueError, match="CSV file is empty or missing header row"):
+        csv_mod.csv_to_observations(empty_csv)
+
+    # Line 101: csv_to_observations raises ValueError when entity is empty
+    empty_entity_csv = tmp_path / "empty_entity.csv"
+    empty_entity_csv.write_text(
+        "entity,log2fc,fdr,timepoint,measurement_level\n"
+        "  ,1.5,0.01,12h,mRNA\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="Row 1 has empty required field 'entity'"):
+        csv_mod.csv_to_observations(empty_entity_csv)
+
+    # Line 163: empty observation_id
+    with pytest.raises(ValueError, match="Empty observation_id is not allowed"):
+        csv_mod.csv_row_to_weighted_observation(
+            {"observation_id": "  ", "direction": valid_dir, "confidence": "0.8", "source_type": "literature"}
+        )
+
+    # Line 165: invalid direction
+    with pytest.raises(ValueError, match="Invalid direction"):
+        csv_mod.csv_row_to_weighted_observation(
+            {"observation_id": "obs_1", "direction": "sideways", "confidence": "0.8", "source_type": "literature"}
+        )
+
+    # Line 167: empty source_type
+    with pytest.raises(ValueError, match="Empty source_type is not allowed"):
+        csv_mod.csv_row_to_weighted_observation(
+            {"observation_id": "obs_1", "direction": valid_dir, "confidence": "0.8", "source_type": "   "}
+        )
+
+    # Line 172: confidence out of bounds [0.0, 1.0]
+    with pytest.raises(ValueError, match="Invalid confidence value out of bounds"):
+        csv_mod.csv_row_to_weighted_observation(
+            {"observation_id": "obs_1", "direction": valid_dir, "confidence": "1.5", "source_type": "literature"}
+        )
+
+    # Line 191: load_weighted_observations_from_csv on empty file
+    with pytest.raises(ValueError, match="CSV file is empty or missing header row"):
+        csv_mod.load_weighted_observations_from_csv(empty_csv)
+
+    # Line 196: load_weighted_observations_from_csv missing required column
+    missing_col_csv = tmp_path / "missing_col.csv"
+    missing_col_csv.write_text(
+        f"observation_id,direction,confidence\nobs_1,{valid_dir},0.8\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="Missing required CSV columns"):
+        csv_mod.load_weighted_observations_from_csv(missing_col_csv)
+
+    # Line 205: load_weighted_observations_from_csv duplicate observation_id
+    dup_id_csv = tmp_path / "dup_id.csv"
+    dup_id_csv.write_text(
+        f"observation_id,direction,confidence,source_type\nobs_1,{valid_dir},0.8,literature\nobs_1,{valid_dir},0.7,assay\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="Duplicate observation_id detected"):
+        csv_mod.load_weighted_observations_from_csv(dup_id_csv)
