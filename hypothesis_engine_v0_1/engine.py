@@ -13,6 +13,7 @@ except ModuleNotFoundError:
     if _repo_root not in _sys.path:
         _sys.path.insert(0, _repo_root)
     from rules_loader import LoadedRulesBundle, load_rules_bundle
+from hypothesis_engine_v0_1.conflict_detector import evaluate_rule_conflicts, resolve_rule_conflict_target_mode
 from hypothesis_engine_v0_1.schemas import (
     BiologicalContext,
     DataStatus,
@@ -693,6 +694,15 @@ def _spec_text(spec: object) -> str | None:
     return val if isinstance(val, str) and val else None
 
 
+def _resolve_limitation_text(bundle: object | None, limitation_id: str, fallback: str) -> str:
+    lims_map = getattr(bundle, "limitations", None) or {}
+    spec = lims_map.get(limitation_id)
+    spec_text = getattr(spec, "text", None) if spec is not None else None
+    if isinstance(spec_text, str) and spec_text.strip():
+        return spec_text
+    return fallback
+
+
 def _has_blocking_limitation(limitations: list[object], bundle: LoadedRulesBundle) -> bool:
     lims_map = _extract_mapping(bundle, "limitations")
     blocked_texts: set[str] = set()
@@ -734,7 +744,10 @@ def _resolve_inference_mode(
     has_direct_evidence_support: bool,
     has_data_support_or_compat: bool,
     has_data_distinguishability: bool,
+    forced_target_mode: str | None = None,
 ) -> InferenceMode:
+    if forced_target_mode == "weak_inference":
+        return InferenceMode.WEAK_INFERENCE
     if (
         not missing_mandatory
         and not all_context_conflicts
@@ -849,9 +862,13 @@ def run_hypothesis_engine(
             )
 
     if not timepoint_known:
-        limitations.append(
-            "Timepoint is unknown; transient signaling dynamics (such as NF-kB activation) cannot be temporally anchored."
+        _ = _resolve_limitation_text(bundle, "L001", "Unknown timepoint.")
+        tp_msg = (
+            "Timepoint is unknown; transient signaling dynamics (such as NF-kB activation) "
+            "cannot be temporally anchored."
         )
+        if tp_msg not in limitations:
+            limitations.append(tp_msg)
 
     if is_bulk and payload.cell_composition_changed is True:
         _record_status_proposal(
@@ -1021,8 +1038,38 @@ def run_hypothesis_engine(
         )
         or any(ev.data_status == DataStatus.NOT_SUPPORTED_BY_DATA for ev in evaluations.values())
     )
-    has_blocking_conflict = bool(rule_conflicts) or any(ev_conflicts.values()) or bool(all_context_conflicts)
+    matched_rule_conflicts = evaluate_rule_conflicts(
+        bundle,
+        observations=payload.observations,
+        program_statuses=program_statuses,
+        active_hypotheses={
+            h_id for h_id, ev_item in evaluations.items() if ev_item.data_status == DataStatus.SUPPORTED
+        },
+    )
+    triggered_rule_ids = [
+        item.description.split("]", 1)[0].lstrip("[")
+        for item in matched_rule_conflicts
+        if item.description.startswith("[") and "]" in item.description
+    ]
+    forced_target_mode = resolve_rule_conflict_target_mode(bundle, triggered_rule_ids)
+    has_blocking_conflict = (
+        bool(rule_conflicts)
+        or any(ev_conflicts.values())
+        or bool(all_context_conflicts)
+    )
     blocking_limitation = _has_blocking_limitation(limitations, bundle)
+    if _is_missing(payload.context.condition.oxygen_level):
+        l002_text = _resolve_limitation_text(bundle, "L002", "Unknown oxygen level.")
+        if l002_text not in limitations:
+            limitations.append(l002_text)
+    if any(status == ProgramStatus.NOT_MEASURED for status in program_statuses.values()):
+        l004_text = _resolve_limitation_text(bundle, "L004", "Some expected markers are NOT_MEASURED.")
+        if l004_text not in limitations:
+            limitations.append(l004_text)
+    if has_blocking_conflict:
+        l003_text = _resolve_limitation_text(bundle, "L003", "Conflicting evidence across core programs.")
+        if l003_text not in limitations:
+            limitations.append(l003_text)
     missing_key_context_for_conditional = (
         payload.data_type is None
         or _is_missing(payload.context.condition.oxygen_level)
@@ -1037,6 +1084,7 @@ def run_hypothesis_engine(
         has_direct_evidence_support=has_direct_evidence_support,
         has_data_support_or_compat=has_data_support_or_compat,
         has_data_distinguishability=has_data_distinguishability,
+        forced_target_mode=forced_target_mode,
     )
 
     return HypothesisEngineOutput(

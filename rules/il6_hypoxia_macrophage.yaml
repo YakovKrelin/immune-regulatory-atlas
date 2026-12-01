@@ -1,4 +1,4 @@
-schema_version: 1
+﻿schema_version: 1
 model_id: il6_hypoxia_macrophage
 title: IL-6 and Hypoxia Macrophage State Model
 
@@ -57,3 +57,8 @@ rules:
     when_conflict: true
     attach_limitation: L003
     rationale_template: "Conflicting program signals prevent unambiguous inference."
+scoring_policy:
+  default_source_weight: 1.0
+  conflict_penalty_factor: 0.5
+  min_support_threshold: 0.5
+  source_weights: {}

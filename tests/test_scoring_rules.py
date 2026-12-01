@@ -90,3 +90,37 @@ def test_validation_rejects_invalid_confidence_and_weights() -> None:
 
     with pytest.raises(ValidationError):
         ScoringPolicy(default_source_weight=-0.2)
+def test_scoring_policy_from_rules_bundle_and_evaluate_with_bundle() -> None:
+    from types import SimpleNamespace
+    from hypothesis_engine_v0_1.scoring_rules import (
+        ScoringPolicy,
+        WeightedObservation,
+        evaluate_weighted_hypothesis,
+        scoring_policy_from_rules_bundle,
+    )
+
+    assert scoring_policy_from_rules_bundle(SimpleNamespace()) == ScoringPolicy()
+
+    bundle_with_spec = SimpleNamespace(
+        scoring_policy=SimpleNamespace(
+            source_weights={"assay": 2.0},
+            default_source_weight=1.0,
+            conflict_penalty_factor=0.5,
+            min_support_threshold=0.4,
+        )
+    )
+    resolved = scoring_policy_from_rules_bundle(bundle_with_spec)
+    assert resolved.source_weights == {"assay": 2.0}
+    assert resolved.min_support_threshold == pytest.approx(0.4)
+
+    obs = [
+        WeightedObservation(
+            observation_id="obs-bundle-1",
+            direction="support",
+            confidence=0.9,
+            source_type="assay",
+        )
+    ]
+    trace = evaluate_weighted_hypothesis(obs, rules_bundle=bundle_with_spec)
+    assert trace.passed_threshold is True
+    assert trace.net_score == pytest.approx(0.9)

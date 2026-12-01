@@ -262,3 +262,80 @@ def test_engine_helper_and_program_panel_branches() -> None:
         min_measured_for_unchanged=1,
     )
     assert eng._resolve_program_panel(missing_prog_panel, dict_spec_bundle) is missing_prog_panel
+def test_load_rules_bundle_scoring_policy_edge_and_error_cases(tmp_path: Path) -> None:
+    import pytest
+    import yaml
+    from rules_loader import RulesValidationError, load_rules_bundle
+
+    repo_rules = Path("rules")
+    for fname in (
+        "hypotheses.yaml",
+        "programs.yaml",
+        "conflicts.yaml",
+        "limitations.yaml",
+        "measurements.yaml",
+    ):
+        (tmp_path / fname).write_text((repo_rules / fname).read_text(encoding="utf-8"), encoding="utf-8")
+
+    base_model = yaml.safe_load((repo_rules / "il6_hypoxia_macrophage.yaml").read_text(encoding="utf-8"))
+
+    # Граничные валидные значения: 0.0 и 1.0 + непустые source_weights
+    valid_model = {
+        **base_model,
+        "scoring_policy": {
+            "default_source_weight": 0.0,
+            "conflict_penalty_factor": 0.0,
+            "min_support_threshold": 1.0,
+            "source_weights": {"assay": 1.5},
+        },
+    }
+    (tmp_path / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(valid_model), encoding="utf-8")
+    loaded = load_rules_bundle(tmp_path)
+    assert loaded.scoring_policy.default_source_weight == pytest.approx(0.0)
+    assert loaded.scoring_policy.conflict_penalty_factor == pytest.approx(0.0)
+    assert loaded.scoring_policy.min_support_threshold == pytest.approx(1.0)
+    assert loaded.scoring_policy.source_weights["assay"] == pytest.approx(1.5)
+
+    invalid_cases = [
+        {**base_model, "scoring_policy": "invalid"},
+        {
+            **base_model,
+            "scoring_policy": {
+                **base_model["scoring_policy"],
+                "default_source_weight": -0.1,
+            },
+        },
+        {
+            **base_model,
+            "scoring_policy": {
+                **base_model["scoring_policy"],
+                "conflict_penalty_factor": 1.2,
+            },
+        },
+        {
+            **base_model,
+            "scoring_policy": {
+                **base_model["scoring_policy"],
+                "min_support_threshold": -0.01,
+            },
+        },
+        {
+            **base_model,
+            "scoring_policy": {
+                **base_model["scoring_policy"],
+                "source_weights": {"": 1.0},
+            },
+        },
+        {
+            **base_model,
+            "scoring_policy": {
+                **base_model["scoring_policy"],
+                "source_weights": {"assay": -2.0},
+            },
+        },
+    ]
+
+    for bad_data in invalid_cases:
+        (tmp_path / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(bad_data), encoding="utf-8")
+        with pytest.raises(RulesValidationError):
+            load_rules_bundle(tmp_path)

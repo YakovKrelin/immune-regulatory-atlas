@@ -76,12 +76,32 @@ def calculate_conflict_penalty(
     return 0.0
 
 
+def scoring_policy_from_rules_bundle(rules_bundle: object) -> ScoringPolicy:
+    """Строит ScoringPolicy из загруженного бандла правил."""
+    spec = getattr(rules_bundle, "scoring_policy", None)
+    if spec is None:
+        return ScoringPolicy()
+    raw_weights = getattr(spec, "source_weights", {}) or {}
+    return ScoringPolicy(
+        source_weights=dict(raw_weights),
+        default_source_weight=float(getattr(spec, "default_source_weight", 1.0)),
+        conflict_penalty_factor=float(getattr(spec, "conflict_penalty_factor", 0.5)),
+        min_support_threshold=float(getattr(spec, "min_support_threshold", 0.5)),
+    )
+
+
 def evaluate_weighted_hypothesis(
     observations: list[WeightedObservation],
     policy: ScoringPolicy | None = None,
+    rules_bundle: object | None = None,
 ) -> ScoringTrace:
     """ыполняет детерминированный расчёт скоринга и формирует трассировку."""
-    active_policy = policy if policy is not None else ScoringPolicy()
+    if policy is not None:
+        active_policy = policy
+    elif rules_bundle is not None:
+        active_policy = scoring_policy_from_rules_bundle(rules_bundle)
+    else:
+        active_policy = ScoringPolicy()
 
     if not observations:
         return ScoringTrace(

@@ -146,6 +146,14 @@ class MeasurementCatalogSpec:
 
 
 @dataclass(frozen=True)
+class ScoringPolicySpec:
+    source_weights: Mapping[str, float]
+    default_source_weight: float
+    conflict_penalty_factor: float
+    min_support_threshold: float
+
+
+@dataclass(frozen=True)
 class LoadedRulesBundle:
     schema_version: int
     model_id: str
@@ -153,6 +161,7 @@ class LoadedRulesBundle:
     required_context_fields: tuple[str, ...]
     optional_context_fields: tuple[str, ...]
     thresholds: Mapping[str, float]
+    scoring_policy: ScoringPolicySpec
     inference_modes: Mapping[str, str]
     rules: Mapping[str, RuleSpec]
     hypotheses: Mapping[str, HypothesisSpec]
@@ -606,6 +615,43 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
             raw=_freeze_mapping(c_map),
         )
 
+    scoring_policy_raw = _require_mapping(model_raw.get("scoring_policy"), "model.scoring_policy")
+    default_source_weight = _require_number(
+        scoring_policy_raw.get("default_source_weight"),
+        "model.scoring_policy.default_source_weight",
+        min_value=0.0,
+    )
+    conflict_penalty_factor = _require_number(
+        scoring_policy_raw.get("conflict_penalty_factor"),
+        "model.scoring_policy.conflict_penalty_factor",
+        min_value=0.0,
+        max_value=1.0,
+    )
+    min_support_threshold = _require_number(
+        scoring_policy_raw.get("min_support_threshold"),
+        "model.scoring_policy.min_support_threshold",
+        min_value=0.0,
+        max_value=1.0,
+    )
+    raw_weights_map = _require_mapping(
+        scoring_policy_raw.get("source_weights", {}),
+        "model.scoring_policy.source_weights",
+    )
+    source_weights: dict[str, float] = {}
+    for w_key, w_val in raw_weights_map.items():
+        w_name = _require_non_empty_str(w_key, "model.scoring_policy.source_weights key")
+        source_weights[w_name] = _require_number(
+            w_val,
+            f"model.scoring_policy.source_weights.{w_name}",
+            min_value=0.0,
+        )
+    scoring_policy = ScoringPolicySpec(
+        source_weights=MappingProxyType(source_weights),
+        default_source_weight=default_source_weight,
+        conflict_penalty_factor=conflict_penalty_factor,
+        min_support_threshold=min_support_threshold,
+    )
+
     return LoadedRulesBundle(
         schema_version=schema_version,
         model_id=model_id,
@@ -613,6 +659,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         required_context_fields=required_ctx,
         optional_context_fields=optional_ctx,
         thresholds=MappingProxyType(thresholds),
+        scoring_policy=scoring_policy,
         inference_modes=MappingProxyType(inference_modes),
         rules=MappingProxyType(rules),
         hypotheses=MappingProxyType(hypotheses),
