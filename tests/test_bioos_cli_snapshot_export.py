@@ -234,3 +234,58 @@ def test_verify_snapshot_edge_cases_and_dataset_json_file(tmp_path, capsys):
     with patch("bioos.cli.urlopen", return_value=_FakeResponse({"evaluated": True})):
         main(["dataset", "--json-file", str(ds_file)])
     assert json.loads(capsys.readouterr().out) == {"evaluated": True}
+
+
+def test_sample_for_annotation_all_type_branches():
+    from typing import Literal
+
+    assert _sample_for_annotation(Literal["a", "b"], "mode", {"mode": "invalid"}) == "a"
+    assert _sample_for_annotation(Literal["x", "y"], "mode", {}) == "x"
+    assert _sample_for_annotation(float, "score", {}) == 1.0
+    assert _sample_for_annotation(int, "count", {}) == 1
+    assert _sample_for_annotation(bool, "flag", {}) is False
+    assert _sample_for_annotation(dict, "meta", {}) == {}
+    assert _sample_for_annotation(list, "items", {}) == []
+    assert _sample_for_annotation(object, "custom", {}) == "custom_val"
+
+
+def test_build_assertion_sample_skips_non_required_fields(monkeypatch):
+    class _FakeField:
+        def __init__(self, required: bool, annotation=str):
+            self._required = required
+            self.annotation = annotation
+
+        def is_required(self) -> bool:
+            return self._required
+
+    class _FakeAssertion:
+        model_fields = {
+            "assertion_id": _FakeField(True, str),
+            "optional_note": _FakeField(False, str),
+        }
+
+        def __init__(self, **kwargs):
+            self.__dict__.update(kwargs)
+
+    monkeypatch.setattr(Assertion, "model_fields", _FakeAssertion.model_fields)
+    monkeypatch.setattr(Assertion, "__init__", _FakeAssertion.__init__)
+    built = _build_model_sample(Assertion, {})
+    assert getattr(built, "assertion_id") == "assertion_id_val"
+    assert not hasattr(built, "optional_note")
+
+
+def test_build_assertion_sample_skips_optional_field_branch(monkeypatch):
+    class _FieldStub:
+        def __init__(self, required: bool, annotation=str):
+            self._required = required
+            self.annotation = annotation
+
+        def is_required(self) -> bool:
+            return self._required
+
+    orig_fields = dict(Assertion.model_fields)
+    patched_fields = dict(orig_fields)
+    patched_fields["optional_note"] = _FieldStub(False, str)
+    monkeypatch.setattr(Assertion, "model_fields", patched_fields)
+    sample = _build_sample_assertion()
+    assert sample is not None

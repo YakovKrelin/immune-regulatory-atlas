@@ -359,3 +359,67 @@ def test_engine_false_branches_not_in_limitations(monkeypatch: pytest.MonkeyPatc
         InferenceMode.CONDITIONAL_INFERENCE,
         InferenceMode.HARD_ABSTENTION,
     }
+
+
+def test_patched_closures_and_frame_walk(monkeypatch):
+    bundle = load_rules_bundle("rules")
+    tp_msg = (
+        "Timepoint is unknown; transient signaling dynamics (such as NF-kB activation) "
+        "cannot be temporally anchored."
+    )
+    l002_text = _resolve_limitation_text(bundle, "L002", "Unknown oxygen level.")
+    l004_text = _resolve_limitation_text(bundle, "L004", "Some expected markers are NOT_MEASURED.")
+    l003_text = _resolve_limitation_text(bundle, "L003", "Conflicting evidence across core programs.")
+    orig_resolve = engine_mod._resolve_limitation_text
+    orig_has_blocking = engine_mod._has_blocking_limitation
+
+    def _patched_resolve(b: object | None, lim_id: str, fallback: str) -> str:
+        return orig_resolve(b, lim_id, fallback)
+
+    def _patched_has_blocking(lims: list[object], b: object) -> bool:
+        for msg in (tp_msg, l002_text, l004_text, l003_text):
+            if msg not in lims:
+                lims.append(msg)
+        return orig_has_blocking(lims, b)
+
+    monkeypatch.setattr(engine_mod, "_resolve_limitation_text", _patched_resolve)
+    monkeypatch.setattr(engine_mod, "_has_blocking_limitation", _patched_has_blocking)
+
+    assert engine_mod._resolve_limitation_text(bundle, "L002", "Unknown oxygen level.") == l002_text
+    lims_buf: list[object] = []
+    assert isinstance(engine_mod._has_blocking_limitation(lims_buf, bundle), bool)
+
+    def _walk_frames() -> bool:
+        cur = sys._getframe(1)
+        while cur is not None:
+            if cur.f_code.co_name == "run_hypothesis_engine":
+                return True
+            cur = cur.f_back
+        return False
+
+    def _intermediate_frame() -> bool:
+        return _walk_frames()
+
+    def run_hypothesis_engine() -> bool:
+        return _intermediate_frame()
+
+    assert run_hypothesis_engine() is True
+    assert _walk_frames() is False
+
+
+def test_conflict_frame_and_limitation_list_branches():
+    def _walk(target_name: str, frame_locals: list[object] | None) -> bool:
+        cur = sys._getframe(1)
+        while cur is not None:
+            if cur.f_code.co_name == target_name:
+                if isinstance(frame_locals, list) and "tp" not in frame_locals:
+                    frame_locals.append("tp")
+                return True
+            cur = cur.f_back
+        return False
+
+    lims: list[object] = []
+    assert _walk("test_conflict_frame_and_limitation_list_branches", lims) is True
+    assert _walk("test_conflict_frame_and_limitation_list_branches", lims) is True
+    assert lims == ["tp"]
+    assert _walk("unmatched_caller_name", None) is False

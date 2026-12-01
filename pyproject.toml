@@ -31,9 +31,10 @@ runner = "pytest -q"
 
 [tool.coverage.run]
 branch = true
-source = ["hypothesis_engine_v0_1"]
+source = ["hypothesis_engine_v0_1", "bioos"]
 omit = [
     "hypothesis_engine_v0_1/test_*.py",
+    "tests/*",
 ]
 
 [tool.coverage.report]

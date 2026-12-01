@@ -82,60 +82,6 @@ from hypothesis_engine_v0_1.scoring_rules import (
 )
 
 
-def test_zero_conflict_and_exact_boundary_operators():
-    policy = ScoringPolicy(
-        source_weights={"assay": 1.0, "literature": 0.5},
-        min_support_threshold=0.5,
-    )
-
-    # Exact threshold equality (0.5 == 0.5)
-    obs_on_threshold = [
-        WeightedObservation(
-            observation_id="obs-eq",
-            direction="support",
-            confidence=0.5,
-            source_type="assay",
-        )
-    ]
-    trace_eq = evaluate_weighted_hypothesis(observations=obs_on_threshold, policy=policy)
-    assert trace_eq.raw_support == pytest.approx(0.5)
-    assert trace_eq.raw_contradict == pytest.approx(0.0)
-    assert trace_eq.conflict_penalty == pytest.approx(0.0)
-    assert trace_eq.passed_threshold is True
-
-    # Zero confidence on boundary (0.0)
-    obs_zero_conf = [
-        WeightedObservation(
-            observation_id="obs-zero",
-            direction="support",
-            confidence=0.0,
-            source_type="assay",
-        )
-    ]
-    trace_zero = evaluate_weighted_hypothesis(observations=obs_zero_conf, policy=policy)
-    assert trace_zero.raw_support == pytest.approx(0.0)
-    assert trace_zero.conflict_penalty == pytest.approx(0.0)
-    assert trace_zero.passed_threshold is False
-
-    # Just above and just below threshold (0.5001 vs 0.4999)
-    obs_above = [
-        WeightedObservation(
-            observation_id="obs-hi",
-            direction="support",
-            confidence=0.5001,
-            source_type="assay",
-        )
-    ]
-    obs_below = [
-        WeightedObservation(
-            observation_id="obs-lo",
-            direction="support",
-            confidence=0.4999,
-            source_type="assay",
-        )
-    ]
-    assert evaluate_weighted_hypothesis(observations=obs_above, policy=policy).passed_threshold is True
-    assert evaluate_weighted_hypothesis(observations=obs_below, policy=policy).passed_threshold is False
 
 def test_zero_conflict_and_exact_boundary_operators():
     policy = ScoringPolicy(

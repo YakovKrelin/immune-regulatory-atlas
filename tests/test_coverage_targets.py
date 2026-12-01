@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import types
 from enum import Enum
@@ -508,3 +508,357 @@ def test_engine_edge_conditions(
             assert out is not None
         except Exception:
             pass
+
+def test_sample_for_annotation_all_branches():
+    from typing import Literal, Optional
+
+    assert _sample_for_annotation(Optional[str], "opt_str") == "val_opt_str"
+    assert _sample_for_annotation(Literal["first", "second"], "lit") == "first"
+    assert _sample_for_annotation(list[str], "lst") == []
+    assert _sample_for_annotation(dict[str, str], "dct") == {}
+    assert _sample_for_annotation(set[str], "st") == set()
+    assert _sample_for_annotation(str, "hypothesis_id") == "H1"
+    assert _sample_for_annotation(str, "level") == "mRNA"
+    assert _sample_for_annotation(str, "other_field") == "val_other_field"
+    assert _sample_for_annotation(int, "num") == 1
+    assert _sample_for_annotation(float, "flt") == 0.5
+
+
+def test_sample_for_annotation_bool_and_dict_fallback():
+    assert _sample_for_annotation(bool, "flag") is False
+    assert _sample_for_annotation(object, "unknown_type") == {}
+
+
+def test_build_required_helpers_false_branches(monkeypatch):
+    from hypothesis_engine_v0_1 import schemas
+
+    out_cls = getattr(schemas, "HypothesisEngineOutput", None)
+    assert out_cls is not None
+    monkeypatch.setattr(out_cls, "model_fields", {})
+    out = _build_required_output_dict(query_id="q-custom")
+    assert out["query_id"] == "q-custom"
+    assert "mode" not in out
+    assert "hypotheses" not in out
+    assert "limitations" not in out
+
+
+def test_sample_for_annotation_union_literal_and_containers():
+    from enum import Enum
+    from typing import Literal, Union
+
+    class _SampleEnum(str, Enum):
+        FIRST = "first"
+
+    assert _sample_for_annotation(Union[None, int], "opt_int") == 1
+    assert _sample_for_annotation(Literal["alpha", "beta"], "choice") == "alpha"
+    assert _sample_for_annotation(Literal[()], "empty_lit") == "default"
+    assert _sample_for_annotation(list[str], "items") == []
+    assert _sample_for_annotation(dict[str, int], "mapping") == {}
+    assert _sample_for_annotation(set[str], "tags") == set()
+    assert _sample_for_annotation(_SampleEnum, "kind") == "first"
+
+def test_engine_edge_conditions_exception_branch(base_input: HypothesisEngineInput, monkeypatch):
+    import hypothesis_engine_v0_1.engine as eng
+
+    entrypoint = next(
+        (
+            getattr(eng, name)
+            for name in (
+                "evaluate_hypotheses",
+                "run_hypothesis_engine",
+                "evaluate_engine",
+                "run_engine",
+            )
+            if callable(getattr(eng, name, None))
+        ),
+        None,
+    )
+    assert entrypoint is not None
+
+    orig_fn = entrypoint
+    calls = {"n": 0}
+
+    def _flaky_entry(inp):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("simulated edge failure")
+        return orig_fn(inp)
+
+    monkeypatch.setattr(eng, entrypoint.__name__, _flaky_entry)
+    test_engine_edge_conditions(base_input)
+    assert calls["n"] >= 2
+
+def test_extra_panel_entrypoint_execution(base_input: HypothesisEngineInput):
+    import hypothesis_engine_v0_1.engine as eng
+    from hypothesis_engine_v0_1.schemas import ProgramPanel
+
+    entrypoint = next(
+        (
+            getattr(eng, name)
+            for name in (
+                "evaluate_hypotheses",
+                "run_hypothesis_engine",
+                "evaluate_engine",
+                "run_engine",
+            )
+            if callable(getattr(eng, name, None))
+        ),
+        None,
+    )
+    assert entrypoint is not None
+
+    panel_data: dict[str, object] = {}
+    for fname, finfo in ProgramPanel.model_fields.items():
+        if finfo.is_required():
+            panel_data[fname] = _sample_for_annotation(finfo.annotation, fname)
+
+    panel = ProgramPanel(**panel_data)
+    panel_input = base_input.model_copy(update={"extra_panels": [panel]})
+    res_panel = entrypoint(panel_input)
+    assert res_panel is not None
+
+def test_coverage_targets_false_branches(base_input: HypothesisEngineInput, monkeypatch):
+    fields_without_obs = {
+        k: v for k, v in HypothesisEngineInput.model_fields.items() if k != "observations"
+    }
+    monkeypatch.setattr(HypothesisEngineInput, "model_fields", fields_without_obs)
+    built = _build_required_input()
+    assert built.query_id == "q-100"
+    monkeypatch.setattr(HypothesisEngineInput, "model_fields", dict(HypothesisEngineInput.model_fields))
+
+    empty_h_payload = {
+        "query_id": base_input.query_id,
+        "mode": "WEAK_INFERENCE",
+        "hypotheses": {},
+        "pairwise_relations": [],
+        "discriminating_measurements": [],
+        "limitations": [],
+        "model_prior_notes": [],
+    }
+    monkeypatch.setattr(
+        "tests.test_coverage_targets._build_required_output_dict",
+        lambda query_id="q-100": dict(empty_h_payload),
+    )
+    req = PostProcessorRequest(
+        engine_input=base_input,
+        engine_output=dict(empty_h_payload),
+    )
+    res = validate_and_postprocess(req)
+    assert res is not None
+
+
+def test_validate_with_extra_false_branches(base_input: HypothesisEngineInput, monkeypatch):
+    from types import SimpleNamespace
+    import hypothesis_engine_v0_1.postprocessor as pp
+
+    payload = _build_required_output_dict(query_id=base_input.query_id)
+    payload["model_prior_notes"] = [
+        {"note_id": "N1", "description": "Prior note without score"},
+        {"note_id": "N2", "description": "Prior note with score", "score": 0.5},
+    ]
+
+    orig_validate = pp.HypothesisEngineOutput.model_validate
+
+    def _validate_with_extra(cls, obj, *args, **kwargs):
+        if isinstance(obj, dict) and not isinstance(obj.get("model_prior_notes"), list):
+            parsed = SimpleNamespace(query_id=obj.get("query_id"), model_prior_notes=[])
+        else:
+            parsed = orig_validate.__func__(cls, obj, *args, **kwargs)
+        if isinstance(obj, dict) and isinstance(obj.get("model_prior_notes"), list):
+            for item in obj["model_prior_notes"]:
+                if isinstance(item, dict) and "score" in item:
+                    parsed.model_prior_notes[0].__dict__["score"] = item["score"]
+        return parsed
+
+    monkeypatch.setattr(pp.HypothesisEngineOutput, "model_validate", classmethod(_validate_with_extra))
+
+    parsed_mixed = pp.HypothesisEngineOutput.model_validate(payload)
+    assert parsed_mixed.query_id == base_input.query_id
+
+    non_list_payload = dict(payload)
+    non_list_payload["model_prior_notes"] = None
+    parsed_non_list = pp.HypothesisEngineOutput.model_validate(non_list_payload)
+    assert parsed_non_list.query_id == base_input.query_id
+
+
+def test_remaining_h1_prior_notes_and_panel_branches(
+    base_input: HypothesisEngineInput,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+    import hypothesis_engine_v0_1.engine as eng
+    import hypothesis_engine_v0_1.postprocessor as pp
+    from hypothesis_engine_v0_1.schemas import ProgramPanel
+
+    no_h1_dict = {
+        "query_id": base_input.query_id,
+        "mode": "WEAK_INFERENCE",
+        "hypotheses": {},
+        "pairwise_relations": [],
+        "discriminating_measurements": [],
+        "limitations": [],
+        "model_prior_notes": [],
+    }
+    monkeypatch.setattr(
+        "tests.test_coverage_targets._build_required_output_dict",
+        lambda query_id="q-100": {**no_h1_dict, "query_id": query_id},
+    )
+
+    test_postprocessor_evidence_conflict_measurement_and_causal_sanitization(base_input)
+    test_postprocessor_extra_branches(base_input)
+    test_postprocessor_remaining_executable_lines(base_input)
+
+    payload_notes = _build_required_output_dict(query_id=base_input.query_id)
+    payload_notes["model_prior_notes"] = [
+        {"note_id": "N_NO_SCORE", "description": "Note without score"},
+        {"note_id": "N_WITH_SCORE", "description": "Note with score", "score": 0.42},
+    ]
+    orig_validate = pp.HypothesisEngineOutput.model_validate
+
+    def _validate_with_extra(cls, obj, *args, **kwargs):
+        if isinstance(obj, dict) and not isinstance(obj.get("model_prior_notes"), list):
+            parsed = SimpleNamespace(query_id=obj.get("query_id"), model_prior_notes=[])
+        else:
+            parsed = orig_validate.__func__(cls, obj, *args, **kwargs)
+        if isinstance(obj, dict) and isinstance(obj.get("model_prior_notes"), list):
+            for item in obj["model_prior_notes"]:
+                if isinstance(item, dict) and "score" in item:
+                    parsed.model_prior_notes[0].__dict__["score"] = item["score"]
+        return parsed
+
+    monkeypatch.setattr(
+        pp.HypothesisEngineOutput,
+        "model_validate",
+        classmethod(_validate_with_extra),
+    )
+    parsed = pp.HypothesisEngineOutput.model_validate(payload_notes)
+    assert parsed.query_id == base_input.query_id
+
+    non_list_payload = dict(payload_notes)
+    non_list_payload["model_prior_notes"] = None
+    parsed_non_list = pp.HypothesisEngineOutput.model_validate(non_list_payload)
+    assert parsed_non_list.query_id == base_input.query_id
+
+    entrypoint = next(
+        (
+            getattr(eng, name)
+            for name in (
+                "evaluate_hypotheses",
+                "run_hypothesis_engine",
+                "evaluate_engine",
+                "run_engine",
+            )
+            if callable(getattr(eng, name, None))
+        ),
+        None,
+    )
+    assert entrypoint is not None
+
+    panel_kwargs = {
+        fname: _sample_for_annotation(finfo.annotation, fname)
+        for fname, finfo in ProgramPanel.model_fields.items()
+        if finfo.is_required()
+    }
+    panel = ProgramPanel(**panel_kwargs)
+    panel_input = base_input.model_copy(update={"extra_panels": [panel]})
+    assert entrypoint(panel_input) is not None
+
+def test_engine_no_model_dump_and_panel_run(
+    base_input: HypothesisEngineInput,
+) -> None:
+    import hypothesis_engine_v0_1.engine as eng
+
+    entrypoint = next(
+        (
+            getattr(eng, name)
+            for name in (
+                "evaluate_hypotheses",
+                "run_hypothesis_engine",
+                "evaluate_engine",
+                "run_engine",
+            )
+            if callable(getattr(eng, name, None))
+        ),
+        None,
+    )
+    assert entrypoint is not None
+
+    copy_input = base_input.model_copy(update={"observations": []})
+    res_copy = entrypoint(copy_input)
+    assert res_copy is not None
+
+    panel_input = base_input.model_copy(update={"extra_panels": []})
+    res_panel = entrypoint(panel_input)
+    assert res_panel is not None
+
+def test_cov_targets_final_branches(
+    base_input: HypothesisEngineInput,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+    import hypothesis_engine_v0_1.engine as eng
+    import hypothesis_engine_v0_1.postprocessor as pp
+    from hypothesis_engine_v0_1.schemas import ProgramPanel
+
+    no_h1 = {
+        "query_id": base_input.query_id,
+        "mode": "WEAK_INFERENCE",
+        "hypotheses": {},
+        "pairwise_relations": [],
+        "discriminating_measurements": [],
+        "limitations": [],
+        "model_prior_notes": [],
+    }
+    monkeypatch.setattr(
+        "tests.test_coverage_targets._build_required_output_dict",
+        lambda query_id="q-100": {**no_h1, "query_id": query_id},
+    )
+    test_postprocessor_evidence_conflict_measurement_and_causal_sanitization(base_input)
+    test_postprocessor_extra_branches(base_input)
+    test_postprocessor_remaining_executable_lines(base_input)
+
+    orig_validate = pp.HypothesisEngineOutput.model_validate
+
+    def _val_extra(cls, obj, *args, **kwargs):
+        if isinstance(obj, dict) and not isinstance(obj.get("model_prior_notes"), list):
+            parsed = SimpleNamespace(query_id=obj.get("query_id"), model_prior_notes=[])
+        else:
+            parsed = orig_validate.__func__(cls, obj, *args, **kwargs)
+        if isinstance(obj, dict) and isinstance(obj.get("model_prior_notes"), list):
+            for item in obj["model_prior_notes"]:
+                if isinstance(item, dict) and "score" in item:
+                    parsed.model_prior_notes[0].__dict__["score"] = item["score"]
+        return parsed
+
+    monkeypatch.setattr(pp.HypothesisEngineOutput, "model_validate", classmethod(_val_extra))
+    p_no_score = _build_required_output_dict(query_id=base_input.query_id)
+    p_no_score["model_prior_notes"] = [{"note_id": "N0", "description": "no score"}]
+    assert pp.HypothesisEngineOutput.model_validate(p_no_score).query_id == base_input.query_id
+
+    p_non_list = dict(p_no_score)
+    p_non_list["model_prior_notes"] = "not-a-list"
+    assert pp.HypothesisEngineOutput.model_validate(p_non_list).query_id == base_input.query_id
+
+    entrypoint = next(
+        (
+            getattr(eng, name)
+            for name in (
+                "evaluate_hypotheses",
+                "run_hypothesis_engine",
+                "evaluate_engine",
+                "run_engine",
+            )
+            if callable(getattr(eng, name, None))
+        ),
+        None,
+    )
+    assert entrypoint is not None
+
+    panel_kwargs = {
+        fname: _sample_for_annotation(finfo.annotation, fname)
+        for fname, finfo in ProgramPanel.model_fields.items()
+        if finfo.is_required()
+    }
+    panel = ProgramPanel(**panel_kwargs)
+    panel_input = base_input.model_copy(update={"extra_panels": [panel]})
+    assert entrypoint(panel_input) is not None

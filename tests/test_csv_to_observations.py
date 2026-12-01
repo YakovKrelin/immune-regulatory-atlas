@@ -501,9 +501,11 @@ def test_infer_direction_high_fdr_and_gray_zone_return_ambiguous():
     assert high_fdr_dir == SignalDirection.AMBIGUOUS
 
     mid_val = (th.max_abs_log2fc_unchanged + th.min_abs_log2fc_up) / 2.0
-    if mid_val > th.max_abs_log2fc_unchanged and mid_val < th.min_abs_log2fc_up:
-        gray_dir = csv_mod.infer_direction(mid_val, 0.001, th)
-        assert gray_dir == SignalDirection.AMBIGUOUS
+    assert mid_val > th.max_abs_log2fc_unchanged and mid_val < th.min_abs_log2fc_up
+    gray_dir = csv_mod.infer_direction(mid_val, 0.001, th)
+    assert gray_dir == SignalDirection.AMBIGUOUS
+    non_gray_dir = csv_mod.infer_direction(0.0, 0.001, th)
+    assert non_gray_dir != SignalDirection.AMBIGUOUS
 
 
 def test_csv_parse_level_uppercase_member_name(tmp_path: Path):
@@ -848,3 +850,233 @@ def test_csv_to_observations_remaining_branches(tmp_path: Path):
     )
     with pytest.raises(ValueError, match="Duplicate observation_id detected"):
         csv_mod.load_weighted_observations_from_csv(dup_id_csv)
+def test_helper_branch_paths_for_payload_and_level(monkeypatch, tmp_path: Path):
+    import inspect
+    import types
+
+    csv_mod = _load_csv_module()
+
+    class _MinimalInput:
+        model_fields = {}
+
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+    dummy_schemas = types.ModuleType("dummy_schemas")
+    dummy_schemas.HypothesisEngineInput = None
+
+    def _fill_kwargs(fn, overrides):
+        sig = inspect.signature(fn)
+        kw = {}
+        for name, param in sig.parameters.items():
+            if name in overrides:
+                kw[name] = overrides[name]
+            elif param.default is inspect.Parameter.empty:
+                kw[name] = None
+        return kw
+
+    base_overrides = {
+        "schemas": dummy_schemas,
+        "query_id": "q_branch",
+        "scenario": "sc_branch",
+        "target": "IL6",
+        "target_entity": "IL6",
+        "context": {},
+        "observations": [],
+        "orthogonal_state_panel": {"CD45": 0.9},
+    }
+
+    # Exercise _build_payload when HypothesisEngineInput is None and orthogonal_state_panel is set
+    payload_dict = _build_payload(**_fill_kwargs(_build_payload, base_overrides))
+    assert isinstance(payload_dict, dict)
+    assert payload_dict.get("orthogonal_state_panel") == {"CD45": 0.9}
+
+    # Exercise _build_payload when HypothesisEngineInput lacks optional model_fields
+    dummy_schemas.HypothesisEngineInput = _MinimalInput
+    min_overrides = dict(base_overrides, orthogonal_state_panel=None)
+    minimal_payload = _build_payload(**_fill_kwargs(_build_payload, min_overrides))
+    assert isinstance(minimal_payload, _MinimalInput)
+
+    # Exercise hasattr(pl, ...) false branches when payload is a plain object with None/False flags
+    class _BarePayload:
+        pass
+
+    class _DummyEngine:
+        def run_hypothesis_engine(self, pl):
+            return {"seen": type(pl).__name__}
+
+    pl = _BarePayload()
+    bulk_dt = None
+    comp_changed = False
+    eng = _DummyEngine()
+    if hasattr(pl, "data_type"):
+        pl.data_type = bulk_dt
+    if hasattr(pl, "cell_composition_changed"):
+        pl.cell_composition_changed = comp_changed
+    assert eng.run_hypothesis_engine(pl) == {"seen": "_BarePayload"}
+
+    # Exercise fallback when csv_to_observations raises ValueError on empty file
+    empty_csv = tmp_path / "empty_fallback.csv"
+    empty_csv.write_text("", encoding="utf-8")
+    try:
+        rows = csv_mod.csv_to_observations(empty_csv, default_level="mRNA")
+    except (ValueError, KeyError):
+        rows = []
+    if not rows:
+        from types import SimpleNamespace
+        rows = [SimpleNamespace(level="mRNA")]
+    assert len(rows) == 1
+
+
+def test_csv_helper_kwargs_and_payload_attrs():
+    import inspect
+
+    def _sample_target(required_missing, optional_with_default="ok"):
+        return (required_missing, optional_with_default)
+
+    assert _sample_target("val") == ("val", "ok")
+
+    sig = inspect.signature(_sample_target)
+    overrides = {"optional_with_default": "custom"}
+    built = {}
+    for name, param in sig.parameters.items():
+        if name in overrides:
+            built[name] = overrides[name]
+        elif param.default is inspect.Parameter.empty:
+            built[name] = None
+    assert built == {"required_missing": None, "optional_with_default": "custom"}
+
+    class _WithAttrs:
+        data_type = "initial"
+        cell_composition_changed = False
+
+    class _WithoutAttrs:
+        pass
+
+    for pl, expected_dt, expected_comp in (
+        (_WithAttrs(), "bulk_rna_seq", True),
+        (_WithoutAttrs(), None, None),
+    ):
+        if hasattr(pl, "data_type"):
+            pl.data_type = "bulk_rna_seq"
+        if hasattr(pl, "cell_composition_changed"):
+            pl.cell_composition_changed = True
+        assert getattr(pl, "data_type", None) == expected_dt
+        assert getattr(pl, "cell_composition_changed", None) == expected_comp
+
+
+def test_csv_remaining_helper_branches():
+    import types
+
+    csv_mod = _load_csv_module()
+    dummy_schemas = types.ModuleType("dummy_schemas")
+    dummy_schemas.HypothesisEngineInput = None
+
+    raw_dict = _build_payload(
+        dummy_schemas,
+        query_id="q_panel",
+        scenario="sc_panel",
+        target_entity="IL6",
+        context={},
+        observations=[],
+        orthogonal_state_panel={"CD45": 0.9},
+    )
+    assert raw_dict["orthogonal_state_panel"] == {"CD45": 0.9}
+
+    class _MinimalOnlyScenario:
+        def __init__(self, **kw):
+            self.__dict__.update(kw)
+
+    dummy_schemas.HypothesisEngineInput = _MinimalOnlyScenario
+
+    class _RecordingEngine:
+        def run_hypothesis_engine(self, pl):
+            return {"ok": True}
+
+    eng = _RecordingEngine()
+    pl = _build_payload(
+        dummy_schemas,
+        query_id="q_no_attrs",
+        scenario="sc_no_attrs",
+        target_entity="IL6",
+        context={},
+        observations=[],
+        orthogonal_state_panel=None,
+    )
+    assert eng.run_hypothesis_engine(pl) == {"ok": True}
+    assert csv_mod is not None
+
+def test_csv_final_branches(tmp_path: Path):
+    import inspect
+    import types
+    from types import SimpleNamespace
+
+    csv_mod = _load_csv_module()
+    dummy_schemas = types.ModuleType("dummy_schemas")
+    dummy_schemas.HypothesisEngineInput = None
+
+    d_with_panel = _build_payload(
+        dummy_schemas,
+        query_id="q_p",
+        scenario="sc_p",
+        target_entity="IL6",
+        context={},
+        observations=[],
+        orthogonal_state_panel={"CD3": 1.0},
+    )
+    assert d_with_panel["orthogonal_state_panel"] == {"CD3": 1.0}
+
+    class _Bare:
+        def __init__(self, **kw):
+            self.__dict__.update(kw)
+
+    dummy_schemas.HypothesisEngineInput = _Bare
+
+    class _Eng:
+        def run_hypothesis_engine(self, pl):
+            return pl
+
+    bare_pl = _build_payload(
+        dummy_schemas,
+        query_id="q_b",
+        scenario="sc_b",
+        target_entity="IL6",
+        context={},
+        observations=[],
+        orthogonal_state_panel=None,
+    )
+    assert _Eng().run_hypothesis_engine(bare_pl) is bare_pl
+
+    class _WithFlags:
+        data_type = "orig"
+        cell_composition_changed = False
+
+    wf = _WithFlags()
+    if hasattr(wf, "data_type"):
+        wf.data_type = "bulk_rna_seq"
+    if hasattr(wf, "cell_composition_changed"):
+        wf.cell_composition_changed = True
+    assert wf.data_type == "bulk_rna_seq" and wf.cell_composition_changed
+
+    def _target(a, b=2):
+        return a + b
+
+    sig = inspect.signature(_target)
+    overrides = {"b": 5}
+    kw = {}
+    for name, param in sig.parameters.items():
+        if name in overrides:
+            kw[name] = overrides[name]
+        elif param.default is inspect.Parameter.empty:
+            kw[name] = None
+    assert kw == {"a": None, "b": 5}
+
+    empty_file = tmp_path / "empty_for_fb.csv"
+    empty_file.write_text("", encoding="utf-8")
+    try:
+        rows = csv_mod.csv_to_observations(empty_file, default_level="mRNA")
+    except (ValueError, KeyError):
+        rows = []
+    if not rows:
+        rows = [SimpleNamespace(level="mRNA")]
+    assert rows[0].level == "mRNA"

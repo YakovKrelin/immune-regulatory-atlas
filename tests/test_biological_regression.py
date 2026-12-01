@@ -97,3 +97,19 @@ def test_biological_regression_case(case_path: Path):
     summary = _render_non_causal_summary(case_data, trace, actual_mode, actual_conflicts).lower()
     for forbidden in forbidden_list:
         assert forbidden.lower() not in summary
+
+
+def test_extract_input_block_fallback_branch():
+    extracted = _extract_input_block({"context": {"k": "v"}, "observations": []})
+    assert extracted == {"context": {"k": "v"}, "observations": []}
+
+
+def test_evaluate_context_and_conflicts_missing_soft_context_fields():
+    case_data = {
+        "case_id": "soft_missing_case",
+        "context": {"organism": "Homo sapiens"},
+        "observations": [],
+    }
+    mode, conflicts = _evaluate_context_and_conflicts(case_data)
+    assert mode == "weak_inference"
+    assert any(c.startswith("missing_") for c in conflicts)
