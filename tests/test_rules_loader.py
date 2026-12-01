@@ -161,8 +161,7 @@ def test_engine_sys_path_fallback_when_root_already_in_path(monkeypatch: pytest.
         return real_import(name, globals, locals, fromlist, level)
 
     monkeypatch.setattr(builtins, "__import__", _import_blocking_rules_loader)
-    if repo_root not in sys.path:
-        monkeypatch.setattr(sys, "path", [repo_root, *sys.path])
+    monkeypatch.setattr(sys, "path", [repo_root, *[p for p in sys.path if p != repo_root]])
 
     spec = importlib.util.spec_from_file_location("_engine_fallback_existing_path", engine_file)
     assert spec is not None and spec.loader is not None
@@ -339,3 +338,307 @@ def test_load_rules_bundle_scoring_policy_edge_and_error_cases(tmp_path: Path) -
         (tmp_path / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(bad_data), encoding="utf-8")
         with pytest.raises(RulesValidationError):
             load_rules_bundle(tmp_path)
+
+def test_helper_functions_and_freeze_mapping_branches() -> None:
+    from types import MappingProxyType
+    import pytest
+    import rules_loader as rl
+
+    frozen = rl._freeze_mapping({"nested": {"a": 1}, "items": [{"k": "v"}, "plain"], "num": 5})
+    assert isinstance(frozen, MappingProxyType)
+    assert frozen["items"] == (MappingProxyType({"k": "v"}), "plain")
+
+    with pytest.raises(rl.RulesValidationError, match="must be a list of strings"):
+        rl._require_str_list("not-a-list", "field")
+
+    with pytest.raises(rl.RulesValidationError, match="must not be empty"):
+        rl._require_str_list([], "field", allow_empty=False)
+
+    with pytest.raises(rl.RulesValidationError, match="must be a number"):
+        rl._require_number(True, "weight")
+
+
+def test_load_yaml_file_missing_invalid_syntax_and_schema_version(tmp_path: Path) -> None:
+    import pytest
+    import yaml
+    import rules_loader as rl
+
+    rules_src = Path(__file__).resolve().parent.parent / "rules"
+    copied = _copy_rules(rules_src, tmp_path)
+
+    (copied / "conflicts.yaml").unlink()
+    with pytest.raises(rl.RulesValidationError, match="Required rule file not found"):
+        rl.load_rules_bundle(copied)
+
+    restored = _copy_rules(rules_src, tmp_path)
+    (restored / "programs.yaml").write_text("programs: [unclosed\n", encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="Invalid YAML syntax"):
+        rl.load_rules_bundle(restored)
+
+    fixed = _copy_rules(rules_src, tmp_path)
+    hyp_data = yaml.safe_load((fixed / "hypotheses.yaml").read_text(encoding="utf-8"))
+    hyp_data["schema_version"] = 2
+    (fixed / "hypotheses.yaml").write_text(yaml.safe_dump(hyp_data), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="schema_version must be 1"):
+        rl.load_rules_bundle(fixed)
+
+
+def test_measurements_and_context_dimensions_validation_branches(tmp_path: Path) -> None:
+    import pytest
+    import yaml
+    import rules_loader as rl
+
+    rules_src = Path(__file__).resolve().parent.parent / "rules"
+
+    bad_cases: list[tuple[dict, str]] = []
+
+    base = yaml.safe_load((rules_src / "measurements.yaml").read_text(encoding="utf-8"))
+    first_dim = next(iter(base["context_dimensions"]))
+    first_marker = next(iter(base["markers"]))
+
+    c1 = yaml.safe_load(yaml.safe_dump(base))
+    c1["context_dimensions"][first_dim]["missing_values"] = "not-a-list"
+    bad_cases.append((c1, "missing_values must be a list"))
+
+    c2 = yaml.safe_load(yaml.safe_dump(base))
+    c2["context_dimensions"][first_dim]["missing_values"] = [123]
+    bad_cases.append((c2, "must be string or null"))
+
+    c3 = yaml.safe_load(yaml.safe_dump(base))
+    c3["context_dimensions"][first_dim]["required_for_strong_inference"] = "yes"
+    bad_cases.append((c3, "required_for_strong_inference must be a boolean"))
+
+    c4 = yaml.safe_load(yaml.safe_dump(base))
+    c4["markers"][first_marker]["default_missing_status"] = "UNKNOWN_STATUS_XYZ"
+    bad_cases.append((c4, "not in allowed_statuses"))
+
+    for payload, err_match in bad_cases:
+        copied = _copy_rules(rules_src, tmp_path / f"case_{abs(hash(err_match))}")
+        (copied / "measurements.yaml").write_text(yaml.safe_dump(payload), encoding="utf-8")
+        with pytest.raises(rl.RulesValidationError, match=err_match):
+            rl.load_rules_bundle(copied)
+
+def test_programs_and_limitations_validation_branches(tmp_path: Path) -> None:
+    import copy
+    import pytest
+    import yaml
+    import rules_loader as rl
+
+    rules_src = Path(__file__).resolve().parent.parent / "rules"
+    base_prog = yaml.safe_load((rules_src / "programs.yaml").read_text(encoding="utf-8"))
+    base_meas = yaml.safe_load((rules_src / "measurements.yaml").read_text(encoding="utf-8"))
+    base_lim = yaml.safe_load((rules_src / "limitations.yaml").read_text(encoding="utf-8"))
+
+    first_prog_id = next(iter(base_prog["programs"]))
+    first_marker = next(iter(base_meas["markers"]))
+
+    prog_cases: list[tuple[dict, str]] = []
+
+    p1 = copy.deepcopy(base_prog)
+    p1["programs"][first_prog_id]["aggregation"] = "bad_agg"
+    prog_cases.append((p1, "aggregation 'bad_agg' is not supported"))
+
+    p2 = copy.deepcopy(base_prog)
+    p2["programs"][first_prog_id]["min_active_markers"] = 0
+    prog_cases.append((p2, "min_active_markers must be an integer >= 1"))
+
+    p3 = copy.deepcopy(base_prog)
+    p3["programs"][first_prog_id]["allow_partial"] = "true"
+    prog_cases.append((p3, "allow_partial must be a boolean"))
+
+    p4 = copy.deepcopy(base_prog)
+    p4["programs"][first_prog_id]["on_conflict"] = "bad_policy"
+    prog_cases.append((p4, "on_conflict 'bad_policy' is not supported"))
+
+    p5 = copy.deepcopy(base_prog)
+    p5["programs"][first_prog_id]["markers"] = []
+    prog_cases.append((p5, "markers must be a non-empty list"))
+
+    p6 = copy.deepcopy(base_prog)
+    p6["programs"][first_prog_id]["markers"][0]["name"] = "NO_SUCH_MARKER"
+    prog_cases.append((p6, "not defined in measurements.yaml"))
+
+    p7 = copy.deepcopy(base_prog)
+    p7["programs"][first_prog_id]["markers"].append(
+        {"name": first_marker, "expected_direction": "UP", "weight": 1.0}
+    )
+    prog_cases.append((p7, "Duplicate marker"))
+
+    p8 = copy.deepcopy(base_prog)
+    p8["programs"][first_prog_id]["markers"][0]["expected_direction"] = "SIDEWAYS"
+    prog_cases.append((p8, "must be UP or DOWN"))
+
+    for idx, (payload, match) in enumerate(prog_cases):
+        copied = _copy_rules(rules_src, tmp_path / f"prog_{idx}")
+        (copied / "programs.yaml").write_text(yaml.safe_dump(payload), encoding="utf-8")
+        with pytest.raises(rl.RulesValidationError, match=match):
+            rl.load_rules_bundle(copied)
+
+    lim_cases: list[tuple[dict, str]] = []
+
+    l1 = copy.deepcopy(base_lim)
+    l1["limitations"] = []
+    lim_cases.append((l1, "limitations.limitations must be a non-empty list"))
+
+    l2 = copy.deepcopy(base_lim)
+    l2["limitations"].append(copy.deepcopy(l2["limitations"][0]))
+    lim_cases.append((l2, "Duplicate limitation_id"))
+
+    l3 = copy.deepcopy(base_lim)
+    l3["limitations"][0]["affects_mode"] = 1
+    lim_cases.append((l3, "affects_mode must be a boolean"))
+
+    l4 = copy.deepcopy(base_lim)
+    l4["limitations"][0]["blocks_conditional_inference"] = "no"
+    lim_cases.append((l4, "blocks_conditional_inference must be a boolean"))
+
+    l5 = copy.deepcopy(base_lim)
+    l5["limitations"][0]["severity"] = "critical"
+    lim_cases.append((l5, "severity 'critical' is invalid"))
+
+    l6 = copy.deepcopy(base_lim)
+    l6["limitations"][0]["affects_mode"] = False
+    l6["limitations"][0]["target_mode"] = "bad_mode"
+    lim_cases.append((l6, "target_mode 'bad_mode' is invalid"))
+
+    for idx, (payload, match) in enumerate(lim_cases):
+        copied = _copy_rules(rules_src, tmp_path / f"lim_{idx}")
+        (copied / "limitations.yaml").write_text(yaml.safe_dump(payload), encoding="utf-8")
+        with pytest.raises(rl.RulesValidationError, match=match):
+            rl.load_rules_bundle(copied)
+
+
+def test_model_rules_hypotheses_and_conflicts_validation_branches(tmp_path: Path) -> None:
+    import copy
+    import pytest
+    import yaml
+    import rules_loader as rl
+
+    rules_src = Path(__file__).resolve().parent.parent / "rules"
+    base_model = yaml.safe_load((rules_src / "il6_hypoxia_macrophage.yaml").read_text(encoding="utf-8"))
+    base_hyp = yaml.safe_load((rules_src / "hypotheses.yaml").read_text(encoding="utf-8"))
+    base_conf = yaml.safe_load((rules_src / "conflicts.yaml").read_text(encoding="utf-8"))
+
+    ok_dir = _copy_rules(rules_src, tmp_path / "ok_case")
+    m_ok = copy.deepcopy(base_model)
+    m_ok["rules"][0]["attach_limitation"] = None
+    c_ok = copy.deepcopy(base_conf)
+    c_ok["conflicts"][0]["left"] = None
+    c_ok["conflicts"][0]["right"] = None
+    (ok_dir / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(m_ok), encoding="utf-8")
+    (ok_dir / "conflicts.yaml").write_text(yaml.safe_dump(c_ok), encoding="utf-8")
+    loaded_ok = rl.load_rules_bundle(ok_dir)
+    assert loaded_ok.rules[m_ok["rules"][0]["id"]].attach_limitation is None
+
+    model_bad: list[tuple[dict, str]] = []
+
+    m1 = copy.deepcopy(base_model)
+    m1["context"]["required_fields"] = ["unknown_ctx_dim"]
+    model_bad.append((m1, "is not in measurements.context_dimensions"))
+
+    m2 = copy.deepcopy(base_model)
+    first_mode_key = next(iter(m2["inference_modes"]))
+    m2["inference_modes"][first_mode_key] = "invalid_mode"
+    model_bad.append((m2, "is invalid"))
+
+    m3 = copy.deepcopy(base_model)
+    m3["rules"] = []
+    model_bad.append((m3, "model.rules must be a non-empty list"))
+
+    m4 = copy.deepcopy(base_model)
+    m4["rules"].append(copy.deepcopy(m4["rules"][0]))
+    model_bad.append((m4, "Duplicate rule id"))
+
+    m5 = copy.deepcopy(base_model)
+    m5["rules"][0]["when_all"] = "not-a-list"
+    model_bad.append((m5, "when_all must be a list"))
+
+    m6 = copy.deepcopy(base_model)
+    m6["rules"][0]["when_all"] = [{"program": m6["rules"][0]["when_all"][0]["program"], "direction": "BAD"}]
+    model_bad.append((m6, "has invalid direction 'BAD'"))
+
+    m7 = copy.deepcopy(base_model)
+    m7["rules"][0]["when_missing_context"] = ["no_such_ctx"]
+    model_bad.append((m7, "references unknown context field 'no_such_ctx'"))
+
+    m8 = copy.deepcopy(base_model)
+    m8["rules"][0]["when_conflict"] = "yes"
+    model_bad.append((m8, "when_conflict must be a boolean"))
+
+    m9 = copy.deepcopy(base_model)
+    m9["rules"][0]["attach_limitation"] = "L_NO_SUCH"
+    model_bad.append((m9, "references unknown limitation 'L_NO_SUCH'"))
+
+    m10 = copy.deepcopy(base_model)
+    m10["rules"][0]["supports_hypotheses"] = ["H_UNKNOWN"]
+    model_bad.append((m10, "supports unknown hypothesis 'H_UNKNOWN'"))
+
+    for idx, (payload, match) in enumerate(model_bad):
+        copied = _copy_rules(rules_src, tmp_path / f"model_bad_{idx}")
+        (copied / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(payload), encoding="utf-8")
+        with pytest.raises(rl.RulesValidationError, match=match):
+            rl.load_rules_bundle(copied)
+
+    hyp_bad: list[tuple[dict, str]] = []
+
+    h1 = copy.deepcopy(base_hyp)
+    h1["hypotheses"] = []
+    hyp_bad.append((h1, "hypotheses.hypotheses must be a non-empty list"))
+
+    h2 = copy.deepcopy(base_hyp)
+    h2["hypotheses"].append(copy.deepcopy(h2["hypotheses"][0]))
+    hyp_bad.append((h2, "Duplicate hypothesis id"))
+
+    h3 = copy.deepcopy(base_hyp)
+    h3["hypotheses"][0]["supporting_rules"] = ["R_UNKNOWN"]
+    hyp_bad.append((h3, "references unknown supporting rule 'R_UNKNOWN'"))
+
+    h4 = copy.deepcopy(base_hyp)
+    h4["hypotheses"][0]["programs"] = ["P_UNKNOWN"]
+    hyp_bad.append((h4, "references unknown program 'P_UNKNOWN'"))
+
+    h5 = copy.deepcopy(base_hyp)
+    h5["hypotheses"][0]["conflicting_hypotheses"] = ["H_UNKNOWN"]
+    hyp_bad.append((h5, "conflicts with unknown hypothesis 'H_UNKNOWN'"))
+
+    for idx, (payload, match) in enumerate(hyp_bad):
+        copied = _copy_rules(rules_src, tmp_path / f"hyp_bad_{idx}")
+        (copied / "hypotheses.yaml").write_text(yaml.safe_dump(payload), encoding="utf-8")
+        with pytest.raises(rl.RulesValidationError, match=match):
+            rl.load_rules_bundle(copied)
+
+    conf_bad: list[tuple[dict, str]] = []
+
+    c1 = copy.deepcopy(base_conf)
+    c1["conflicts"] = "not-a-list"
+    conf_bad.append((c1, "conflicts.conflicts must be a list"))
+
+    c2 = copy.deepcopy(base_conf)
+    c2["conflicts"].append(copy.deepcopy(c2["conflicts"][0]))
+    conf_bad.append((c2, "Duplicate conflict id"))
+
+    c3 = copy.deepcopy(base_conf)
+    c3["conflicts"][0]["kind"] = "unknown_kind"
+    conf_bad.append((c3, "kind 'unknown_kind' is not supported"))
+
+    c4 = copy.deepcopy(base_conf)
+    c4["conflicts"][0]["blocks_conditional_inference"] = "no"
+    conf_bad.append((c4, "blocks_conditional_inference must be a boolean"))
+
+    c5 = copy.deepcopy(base_conf)
+    c5["conflicts"][0]["target_mode"] = "bad_target_mode"
+    conf_bad.append((c5, "target_mode 'bad_target_mode' is invalid"))
+
+    c6 = copy.deepcopy(base_conf)
+    c6["conflicts"][0]["left"] = {"program": "P_UNKNOWN"}
+    conf_bad.append((c6, "references unknown program 'P_UNKNOWN' in left"))
+
+    c7 = copy.deepcopy(base_conf)
+    c7["conflicts"][0]["right"] = {"hypothesis": "H_UNKNOWN"}
+    conf_bad.append((c7, "references unknown hypothesis 'H_UNKNOWN' in right"))
+
+    for idx, (payload, match) in enumerate(conf_bad):
+        copied = _copy_rules(rules_src, tmp_path / f"conf_bad_{idx}")
+        (copied / "conflicts.yaml").write_text(yaml.safe_dump(payload), encoding="utf-8")
+        with pytest.raises(rl.RulesValidationError, match=match):
+            rl.load_rules_bundle(copied)
