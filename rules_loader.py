@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
@@ -146,11 +148,38 @@ class MeasurementCatalogSpec:
 
 
 @dataclass(frozen=True)
+class OxygenThresholdsSpec:
+    detector_low_pct_max: float = 5.0
+    detector_low_condition_token: str = "normox"
+    detector_high_pct_min: float = 18.0
+    detector_high_condition_token: str = "hypox"
+    engine_hypoxia_condition_token: str = "hypoxia"
+    engine_hypoxia_pct_min: float = 10.0
+    engine_normoxia_condition_token: str = "normoxia"
+    engine_normoxia_pct_max: float = 5.0
+
+
+@dataclass(frozen=True)
+class NegativeEvidenceTokensSpec:
+    retracted: tuple[str, ...] = ("retract",)
+    no_effect: tuple[str, ...] = ("no effect", "null effect")
+    not_replicated: tuple[str, ...] = ("not replicated", "failed to replicate")
+    refuted: tuple[str, ...] = ("refut", "contradict")
+
+
+@dataclass(frozen=True)
 class ScoringPolicySpec:
     source_weights: Mapping[str, float]
     default_source_weight: float
     conflict_penalty_factor: float
     min_support_threshold: float
+
+
+@dataclass(frozen=True)
+class GovernanceSpec:
+    rule_set_id: str
+    version: str
+    status: str
 
 
 @dataclass(frozen=True)
@@ -169,6 +198,13 @@ class LoadedRulesBundle:
     conflicts: Mapping[str, ConflictSpec]
     limitations: Mapping[str, LimitationSpec]
     measurements: MeasurementCatalogSpec
+    oxygen_thresholds: OxygenThresholdsSpec = OxygenThresholdsSpec()
+    negative_evidence_tokens: NegativeEvidenceTokensSpec = NegativeEvidenceTokensSpec()
+    governance: GovernanceSpec = GovernanceSpec(
+        rule_set_id="il6_hypoxia_macrophage_rules",
+        version="0.1.0",
+        status="active",
+    )
 
 
 def _load_yaml_file(path: Path) -> dict[str, Any]:
@@ -182,11 +218,172 @@ def _load_yaml_file(path: Path) -> dict[str, Any]:
     return _require_mapping(data, f"Top-level content of {path.name}")
 
 
+def _reject_unknown_keys(
+    mapping: Mapping[str, Any],
+    allowed_keys: set[str] | frozenset[str],
+    context_label: str,
+) -> None:
+    unknown = sorted(str(k) for k in mapping.keys() if k not in allowed_keys)
+    if unknown:
+        raise RulesValidationError(f"{context_label} contains unknown key(s): {', '.join(unknown)}.")
+
+
 def _validate_schema_version(data: Mapping[str, Any], filename: str, expected: int = 1) -> int:
     version = data.get("schema_version")
     if isinstance(version, bool) or not isinstance(version, int) or version != expected:
         raise RulesValidationError(f"{filename}: schema_version must be {expected}.")
     return version
+
+
+
+def _parse_oxygen_thresholds(raw_val: Any) -> OxygenThresholdsSpec:
+    if raw_val is None:
+        return OxygenThresholdsSpec()
+    cfg = _require_mapping(raw_val, "measurements.oxygen_thresholds")
+    spec = OxygenThresholdsSpec(
+        detector_low_pct_max=_require_number(
+            cfg.get("detector_low_pct_max", 5.0),
+            "measurements.oxygen_thresholds.detector_low_pct_max",
+            min_value=0.0,
+        ),
+        detector_low_condition_token=_require_non_empty_str(
+            cfg.get("detector_low_condition_token", "normox"),
+            "measurements.oxygen_thresholds.detector_low_condition_token",
+        ).strip().lower(),
+        detector_high_pct_min=_require_number(
+            cfg.get("detector_high_pct_min", 18.0),
+            "measurements.oxygen_thresholds.detector_high_pct_min",
+            min_value=0.0,
+        ),
+        detector_high_condition_token=_require_non_empty_str(
+            cfg.get("detector_high_condition_token", "hypox"),
+            "measurements.oxygen_thresholds.detector_high_condition_token",
+        ).strip().lower(),
+        engine_hypoxia_condition_token=_require_non_empty_str(
+            cfg.get("engine_hypoxia_condition_token", "hypoxia"),
+            "measurements.oxygen_thresholds.engine_hypoxia_condition_token",
+        ).strip().lower(),
+        engine_hypoxia_pct_min=_require_number(
+            cfg.get("engine_hypoxia_pct_min", 10.0),
+            "measurements.oxygen_thresholds.engine_hypoxia_pct_min",
+            min_value=0.0,
+        ),
+        engine_normoxia_condition_token=_require_non_empty_str(
+            cfg.get("engine_normoxia_condition_token", "normoxia"),
+            "measurements.oxygen_thresholds.engine_normoxia_condition_token",
+        ).strip().lower(),
+        engine_normoxia_pct_max=_require_number(
+            cfg.get("engine_normoxia_pct_max", 5.0),
+            "measurements.oxygen_thresholds.engine_normoxia_pct_max",
+            min_value=0.0,
+        ),
+    )
+    if spec.detector_low_pct_max >= spec.detector_high_pct_min:
+        raise RulesValidationError(
+            "measurements.oxygen_thresholds.detector_low_pct_max must be less than detector_high_pct_min."
+        )
+    if spec.engine_normoxia_pct_max >= spec.engine_hypoxia_pct_min:
+        raise RulesValidationError(
+            "measurements.oxygen_thresholds.engine_normoxia_pct_max must be less than engine_hypoxia_pct_min."
+        )
+    return spec
+
+
+def _normalize_token_tuple(raw_items: Any, field_name: str, seen: set[str]) -> tuple[str, ...]:
+    normalized: list[str] = []
+    for item in _require_str_list(raw_items, field_name):
+        tok = item.strip().lower()
+        if not tok:
+            raise RulesValidationError(f"{field_name} cannot contain blank or whitespace-only tokens.")
+        if tok in seen:
+            raise RulesValidationError(f"Duplicate negative evidence token '{tok}' in {field_name}.")
+        seen.add(tok)
+        normalized.append(tok)
+    return tuple(normalized)
+
+
+def _parse_negative_evidence_tokens(raw_val: Any) -> NegativeEvidenceTokensSpec:
+    if raw_val is None:
+        return NegativeEvidenceTokensSpec()
+    cfg = _require_mapping(raw_val, "conflicts.negative_evidence_tokens")
+    seen: set[str] = set()
+    return NegativeEvidenceTokensSpec(
+        retracted=_normalize_token_tuple(
+            cfg.get("retracted", ["retract"]),
+            "conflicts.negative_evidence_tokens.retracted",
+            seen,
+        ),
+        no_effect=_normalize_token_tuple(
+            cfg.get("no_effect", ["no effect", "null effect"]),
+            "conflicts.negative_evidence_tokens.no_effect",
+            seen,
+        ),
+        not_replicated=_normalize_token_tuple(
+            cfg.get("not_replicated", ["not replicated", "failed to replicate"]),
+            "conflicts.negative_evidence_tokens.not_replicated",
+            seen,
+        ),
+        refuted=_normalize_token_tuple(
+            cfg.get("refuted", ["refut", "contradict"]),
+            "conflicts.negative_evidence_tokens.refuted",
+            seen,
+        ),
+    )
+
+
+def compute_rules_bundle_hash(bundle: LoadedRulesBundle) -> str:
+    canonical_payload = {
+        "schema_version": bundle.schema_version,
+        "model_id": bundle.model_id,
+        "title": bundle.title,
+        "required_context_fields": list(bundle.required_context_fields),
+        "optional_context_fields": list(bundle.optional_context_fields),
+        "thresholds": dict(sorted(bundle.thresholds.items())),
+        "governance": {
+            "rule_set_id": bundle.governance.rule_set_id,
+            "version": bundle.governance.version,
+            "status": bundle.governance.status,
+        },
+        "oxygen_thresholds": {
+            "detector_low_pct_max": bundle.oxygen_thresholds.detector_low_pct_max,
+            "detector_low_condition_token": bundle.oxygen_thresholds.detector_low_condition_token,
+            "detector_high_pct_min": bundle.oxygen_thresholds.detector_high_pct_min,
+            "detector_high_condition_token": bundle.oxygen_thresholds.detector_high_condition_token,
+            "engine_hypoxia_condition_token": bundle.oxygen_thresholds.engine_hypoxia_condition_token,
+            "engine_hypoxia_pct_min": bundle.oxygen_thresholds.engine_hypoxia_pct_min,
+            "engine_normoxia_condition_token": bundle.oxygen_thresholds.engine_normoxia_condition_token,
+            "engine_normoxia_pct_max": bundle.oxygen_thresholds.engine_normoxia_pct_max,
+        },
+        "negative_evidence_tokens": {
+            "retracted": list(bundle.negative_evidence_tokens.retracted),
+            "no_effect": list(bundle.negative_evidence_tokens.no_effect),
+            "not_replicated": list(bundle.negative_evidence_tokens.not_replicated),
+            "refuted": list(bundle.negative_evidence_tokens.refuted),
+        },
+        "rule_ids": sorted(bundle.rules.keys()),
+        "hypothesis_ids": sorted(bundle.hypotheses.keys()),
+        "program_ids": sorted(bundle.programs.keys()),
+        "conflict_ids": sorted(bundle.conflicts.keys()),
+        "limitation_ids": sorted(bundle.limitations.keys()),
+    }
+    encoded = json.dumps(canonical_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _parse_governance(raw_val: Any) -> GovernanceSpec:
+    if raw_val is None:
+        return GovernanceSpec(
+            rule_set_id="default_rule_set",
+            version="0.1.0",
+            status="draft",
+        )
+    cfg = _require_mapping(raw_val, "model.governance")
+    _reject_unknown_keys(cfg, {"rule_set_id", "version", "status"}, "model.governance")
+    return GovernanceSpec(
+        rule_set_id=_require_non_empty_str(cfg.get("rule_set_id"), "model.governance.rule_set_id"),
+        version=_require_non_empty_str(cfg.get("version"), "model.governance.version"),
+        status=_require_non_empty_str(cfg.get("status"), "model.governance.status"),
+    )
 
 
 def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
@@ -202,6 +399,20 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     measurements_raw = _load_yaml_file(base_path / "measurements.yaml")
 
     schema_version = _validate_schema_version(model_raw, "il6_hypoxia_macrophage.yaml")
+    _reject_unknown_keys(
+        model_raw,
+        {"schema_version", "model_id", "title", "context", "thresholds", "inference_modes", "rules", "scoring_policy", "governance"},
+        "il6_hypoxia_macrophage.yaml",
+    )
+    _reject_unknown_keys(hypotheses_raw, {"schema_version", "hypotheses"}, "hypotheses.yaml")
+    _reject_unknown_keys(programs_raw, {"schema_version", "programs"}, "programs.yaml")
+    _reject_unknown_keys(conflicts_raw, {"schema_version", "conflicts", "negative_evidence_tokens"}, "conflicts.yaml")
+    _reject_unknown_keys(limitations_raw, {"schema_version", "limitations"}, "limitations.yaml")
+    _reject_unknown_keys(
+        measurements_raw,
+        {"schema_version", "allowed_statuses", "context_dimensions", "markers", "oxygen_thresholds"},
+        "measurements.yaml",
+    )
     _validate_schema_version(hypotheses_raw, "hypotheses.yaml")
     _validate_schema_version(programs_raw, "programs.yaml")
     _validate_schema_version(conflicts_raw, "conflicts.yaml")
@@ -216,6 +427,11 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     for dim_name, dim_cfg_raw in ctx_dims_raw.items():
         dim_key = _require_non_empty_str(dim_name, "context_dimensions key")
         dim_cfg = _require_mapping(dim_cfg_raw, f"context_dimensions.{dim_key}")
+        _reject_unknown_keys(
+            dim_cfg,
+            {"allowed_values", "missing_values", "required_for_strong_inference"},
+            f"context_dimensions.{dim_key}",
+        )
         allowed_vals = _require_str_list(dim_cfg.get("allowed_values"), f"context_dimensions.{dim_key}.allowed_values")
         raw_missing = dim_cfg.get("missing_values")
         if not isinstance(raw_missing, list):
@@ -247,6 +463,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     for m_name, m_cfg_raw in markers_catalog_raw.items():
         m_key = _require_non_empty_str(m_name, "measurements.markers key")
         m_cfg = _require_mapping(m_cfg_raw, f"measurements.markers.{m_key}")
+        _reject_unknown_keys(m_cfg, {"unit", "default_missing_status"}, f"measurements.markers.{m_key}")
         unit = _require_non_empty_str(m_cfg.get("unit"), f"measurements.markers.{m_key}.unit")
         default_status = _require_non_empty_str(
             m_cfg.get("default_missing_status"),
@@ -258,6 +475,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
             )
         markers_catalog[m_key] = _freeze_mapping({"unit": unit, "default_missing_status": default_status})
 
+    oxygen_thresholds = _parse_oxygen_thresholds(measurements_raw.get("oxygen_thresholds"))
     measurements_spec = MeasurementCatalogSpec(
         allowed_statuses=allowed_statuses,
         context_dimensions=MappingProxyType(context_dimensions),
@@ -269,6 +487,11 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     for prog_id_raw, prog_cfg_raw in programs_raw_map.items():
         prog_id = _require_non_empty_str(prog_id_raw, "programs key")
         prog_cfg = _require_mapping(prog_cfg_raw, f"programs.{prog_id}")
+        _reject_unknown_keys(
+            prog_cfg,
+            {"title", "aggregation", "min_active_markers", "allow_partial", "on_conflict", "markers"},
+            f"programs.{prog_id}",
+        )
         title = _require_non_empty_str(prog_cfg.get("title"), f"programs.{prog_id}.title")
         aggregation = _require_non_empty_str(prog_cfg.get("aggregation"), f"programs.{prog_id}.aggregation")
         if aggregation not in ALLOWED_AGGREGATIONS:
@@ -294,6 +517,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         program_markers: list[MarkerSpec] = []
         for idx, m_item_raw in enumerate(markers_list_raw):
             m_item = _require_mapping(m_item_raw, f"programs.{prog_id}.markers[{idx}]")
+            _reject_unknown_keys(m_item, {"name", "expected_direction", "weight"}, f"programs.{prog_id}.markers[{idx}]")
             m_name = _require_non_empty_str(m_item.get("name"), f"programs.{prog_id}.markers[{idx}].name")
             if m_name not in markers_catalog:
                 raise RulesValidationError(
@@ -337,6 +561,11 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     limitations: dict[str, LimitationSpec] = {}
     for idx, lim_raw in enumerate(limitations_list_raw):
         lim = _require_mapping(lim_raw, f"limitations[{idx}]")
+        _reject_unknown_keys(
+            lim,
+            {"limitation_id", "code", "text", "affects_mode", "blocks_conditional_inference", "severity", "target_mode"},
+            f"limitations[{idx}]",
+        )
         lim_id = _require_non_empty_str(lim.get("limitation_id"), f"limitations[{idx}].limitation_id")
         if lim_id in limitations:
             raise RulesValidationError(f"Duplicate limitation_id '{lim_id}'.")
@@ -378,6 +607,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     model_title = _require_non_empty_str(model_raw.get("title"), "model.title")
 
     ctx_cfg = _require_mapping(model_raw.get("context"), "model.context")
+    _reject_unknown_keys(ctx_cfg, {"required_fields", "optional_fields"}, "model.context")
     required_ctx = _require_str_list(ctx_cfg.get("required_fields"), "model.context.required_fields")
     optional_ctx = _require_str_list(ctx_cfg.get("optional_fields"), "model.context.optional_fields", allow_empty=True)
     for field_name in required_ctx:
@@ -408,6 +638,11 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     rules: dict[str, RuleSpec] = {}
     for idx, r_raw in enumerate(rules_list_raw):
         r_map = _require_mapping(r_raw, f"model.rules[{idx}]")
+        _reject_unknown_keys(
+            r_map,
+            {"id", "description", "rationale_template", "when_all", "when_any", "when_missing_context", "when_conflict", "supports_hypotheses", "attach_limitation"},
+            f"model.rules[{idx}]",
+        )
         rule_id = _require_non_empty_str(r_map.get("id"), f"model.rules[{idx}].id")
         if rule_id in rules:
             raise RulesValidationError(f"Duplicate rule id '{rule_id}'.")
@@ -501,6 +736,11 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     hypotheses: dict[str, HypothesisSpec] = {}
     for idx, h_raw in enumerate(hyp_list_raw):
         h_map = _require_mapping(h_raw, f"hypotheses[{idx}]")
+        _reject_unknown_keys(
+            h_map,
+            {"id", "title", "default_rationale", "supporting_rules", "programs", "conflicting_hypotheses"},
+            f"hypotheses[{idx}]",
+        )
         hyp_id = _require_non_empty_str(h_map.get("id"), f"hypotheses[{idx}].id")
         if hyp_id in hypotheses:
             raise RulesValidationError(f"Duplicate hypothesis id '{hyp_id}'.")
@@ -568,9 +808,25 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     if not isinstance(conflicts_list_raw, list):
         raise RulesValidationError("conflicts.conflicts must be a list.")
 
+    negative_evidence_tokens = _parse_negative_evidence_tokens(conflicts_raw.get("negative_evidence_tokens"))
     conflicts: dict[str, ConflictSpec] = {}
     for idx, c_raw in enumerate(conflicts_list_raw):
         c_map = _require_mapping(c_raw, f"conflicts[{idx}]")
+        _reject_unknown_keys(
+            c_map,
+            {
+                "id",
+                "kind",
+                "blocks_conditional_inference",
+                "target_mode",
+                "rationale",
+                "left",
+                "right",
+                "within_program",
+                "on_mixed_directions",
+            },
+            f"conflicts[{idx}]",
+        )
         c_id = _require_non_empty_str(c_map.get("id"), f"conflicts[{idx}].id")
         if c_id in conflicts:
             raise RulesValidationError(f"Duplicate conflict id '{c_id}'.")
@@ -593,6 +849,11 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
             if side_raw is None:
                 continue
             side_map = _require_mapping(side_raw, f"conflicts[{idx}].{side_name}")
+            _reject_unknown_keys(
+                side_map,
+                {"program", "hypothesis", "state", "active"},
+                f"conflicts[{idx}].{side_name}",
+            )
             if "program" in side_map:
                 p_ref = _require_non_empty_str(side_map["program"], f"conflicts[{idx}].{side_name}.program")
                 if p_ref not in programs:
@@ -616,6 +877,12 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         )
 
     scoring_policy_raw = _require_mapping(model_raw.get("scoring_policy"), "model.scoring_policy")
+    _reject_unknown_keys(
+        scoring_policy_raw,
+        {"default_source_weight", "conflict_penalty_factor", "min_support_threshold", "source_weights"},
+        "model.scoring_policy",
+    )
+    governance = _parse_governance(model_raw.get("governance"))
     default_source_weight = _require_number(
         scoring_policy_raw.get("default_source_weight"),
         "model.scoring_policy.default_source_weight",
@@ -667,4 +934,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         conflicts=MappingProxyType(conflicts),
         limitations=MappingProxyType(limitations),
         measurements=measurements_spec,
+        oxygen_thresholds=oxygen_thresholds,
+        negative_evidence_tokens=negative_evidence_tokens,
+        governance=governance,
     )

@@ -7,12 +7,12 @@ from hypothesis_engine_v0_1.il1_hypoxia_pilot import evaluate_il6_hypoxia_pilot
 import sys as _sys
 
 try:
-    from rules_loader import LoadedRulesBundle, load_rules_bundle
+    from rules_loader import LoadedRulesBundle, load_rules_bundle, compute_rules_bundle_hash
 except ModuleNotFoundError:
     _repo_root = str(Path(__file__).resolve().parent.parent)
     if _repo_root not in _sys.path:
         _sys.path.insert(0, _repo_root)
-    from rules_loader import LoadedRulesBundle, load_rules_bundle
+    from rules_loader import LoadedRulesBundle, load_rules_bundle, compute_rules_bundle_hash
 from hypothesis_engine_v0_1.conflict_detector import evaluate_rule_conflicts, resolve_rule_conflict_target_mode
 from hypothesis_engine_v0_1.schemas import (
     BiologicalContext,
@@ -104,21 +104,30 @@ def _find_missing_context_fields(payload: HypothesisEngineInput) -> list[str]:
     return missing
 
 
-def _find_context_conflicts(payload: HypothesisEngineInput) -> list[str]:
+def _find_context_conflicts(
+    payload: HypothesisEngineInput,
+    rules_bundle: object | None = None,
+) -> list[str]:
     conflicts: list[str] = []
+    ox_cfg = getattr(rules_bundle, "oxygen_thresholds", None) if rules_bundle is not None else None
+    hyp_tok = str(getattr(ox_cfg, "engine_hypoxia_condition_token", "hypoxia")).lower()
+    hyp_pct_min = float(getattr(ox_cfg, "engine_hypoxia_pct_min", 10.0))
+    norm_tok = str(getattr(ox_cfg, "engine_normoxia_condition_token", "normoxia")).lower()
+    norm_pct_max = float(getattr(ox_cfg, "engine_normoxia_pct_max", 5.0))
+
     oxygen = (payload.context.condition.oxygen or "").strip().lower()
     oxygen_level = payload.context.condition.oxygen_level
     pct = parse_oxygen_percent(oxygen_level)
 
-    if "hypoxia" in oxygen and pct is not None and pct >= 10.0:
+    if hyp_tok in oxygen and pct is not None and pct >= hyp_pct_min:
         conflicts.append(
             f"Mandatory context conflict: condition.oxygen is '{payload.context.condition.oxygen}' "
-            f"while oxygen_level has {pct}% O2 (>= 10%)."
+            f"while oxygen_level has {pct:g}% O2 (>= {hyp_pct_min:g}%)."
         )
-    if "normoxia" in oxygen and pct is not None and pct <= 5.0:
+    if norm_tok in oxygen and pct is not None and pct <= norm_pct_max:
         conflicts.append(
             f"Mandatory context conflict: condition.oxygen is '{payload.context.condition.oxygen}' "
-            f"while oxygen_level has {pct}% O2 (<= 5%)."
+            f"while oxygen_level has {pct:g}% O2 (<= {norm_pct_max:g}%)."
         )
     if payload.timepoint_known is False and not _is_missing(payload.context.timepoint):
         conflicts.append(
@@ -753,7 +762,7 @@ def run_hypothesis_engine(
     _pilot_il1, _pilot_hyps = _resolve_pilot_fields(payload)
     missing_mandatory = _find_missing_mandatory_fields(payload)
     missing_context = _find_missing_context_fields(payload)
-    context_conflicts = _find_context_conflicts(payload)
+    context_conflicts = _find_context_conflicts(payload, bundle)
     obs_grouped, obs_conflicts = _group_observations_by_timepoint_and_entity(
         payload.observations, payload.context.timepoint
     )
@@ -772,6 +781,7 @@ def run_hypothesis_engine(
             query_id=payload.query_id,
             scenario=payload.scenario,
             rule_set_version=RULE_SET_VERSION,
+        rules_bundle_hash=compute_rules_bundle_hash(bundle),
             mode=InferenceMode.HARD_ABSTENTION,
             abstention_reason=" ".join(reason_parts),
             missing_mandatory_fields=missing_mandatory,
@@ -1073,6 +1083,7 @@ def run_hypothesis_engine(
         query_id=payload.query_id,
         scenario=payload.scenario,
         rule_set_version=RULE_SET_VERSION,
+        rules_bundle_hash=compute_rules_bundle_hash(bundle),
         mode=mode,
         abstention_reason=None,
         missing_mandatory_fields=missing_mandatory,

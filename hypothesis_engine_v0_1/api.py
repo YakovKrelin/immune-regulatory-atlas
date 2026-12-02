@@ -30,6 +30,7 @@ class EvaluateAndRenderResponse(BaseModel):
     input_hash: str
     output_hash: str
     explanation_hash: str | None = None
+    rules_bundle_hash: str | None = None
 
 
 def get_llm_client() -> ExplanationLLMClient | None:
@@ -75,6 +76,7 @@ def evaluate_and_render_route(
         input_hash=input_hash,
         output_hash=output_hash,
         explanation_hash=render_res.explanation_hash,
+        rules_bundle_hash=engine_output.rules_bundle_hash,
     )
 
 

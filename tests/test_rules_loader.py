@@ -642,3 +642,148 @@ def test_model_rules_hypotheses_and_conflicts_validation_branches(tmp_path: Path
         (copied / "conflicts.yaml").write_text(yaml.safe_dump(payload), encoding="utf-8")
         with pytest.raises(rl.RulesValidationError, match=match):
             rl.load_rules_bundle(copied)
+def test_custom_oxygen_thresholds_and_negative_evidence_tokens_yaml(tmp_path: Path) -> None:
+    import shutil
+    from rules_loader import RulesValidationError, load_rules_bundle
+
+    repo_root = Path(__file__).resolve().parent.parent
+    rules_dir = tmp_path / "rules"
+    shutil.copytree(repo_root / "rules", rules_dir)
+
+    meas_text = (rules_dir / "measurements.yaml").read_text(encoding="utf-8")
+    meas_text = meas_text.replace("detector_low_pct_max: 5.0", "detector_low_pct_max: 8.0")
+    meas_text = meas_text.replace("engine_hypoxia_pct_min: 10.0", "engine_hypoxia_pct_min: 12.0")
+    (rules_dir / "measurements.yaml").write_text(meas_text, encoding="utf-8")
+
+    conf_text = (rules_dir / "conflicts.yaml").read_text(encoding="utf-8")
+    conf_text = conf_text.replace('- "retract"', '- "retract"\n    - "withdrawn_paper"')
+    (rules_dir / "conflicts.yaml").write_text(conf_text, encoding="utf-8")
+
+    bundle = load_rules_bundle(rules_dir)
+    assert bundle.oxygen_thresholds.detector_low_pct_max == 8.0
+    assert bundle.oxygen_thresholds.engine_hypoxia_pct_min == 12.0
+    assert "withdrawn_paper" in bundle.negative_evidence_tokens.retracted
+
+    bad_dir = tmp_path / "bad_rules"
+    shutil.copytree(rules_dir, bad_dir)
+    bad_meas = (bad_dir / "measurements.yaml").read_text(encoding="utf-8")
+    (bad_dir / "measurements.yaml").write_text(
+        bad_meas.replace("detector_low_pct_max: 8.0", "detector_low_pct_max: -1.0"),
+        encoding="utf-8",
+    )
+    try:
+        load_rules_bundle(bad_dir)
+        raise AssertionError("Expected RulesValidationError for negative detector_low_pct_max")
+    except RulesValidationError:
+        pass
+def test_oxygen_and_token_validation_and_bundle_hash(tmp_path: Path) -> None:
+    import shutil
+    from rules_loader import RulesValidationError, compute_rules_bundle_hash, load_rules_bundle
+
+    repo_root = Path(__file__).resolve().parent.parent
+    base_dir = tmp_path / "rules"
+    shutil.copytree(repo_root / "rules", base_dir)
+
+    b1 = load_rules_bundle(base_dir)
+    b2 = load_rules_bundle(base_dir)
+    h1 = compute_rules_bundle_hash(b1)
+    assert len(h1) == 64
+    assert h1 == compute_rules_bundle_hash(b2)
+
+    # Conflicting detector thresholds: low >= high
+    bad_ox_dir = tmp_path / "bad_ox"
+    shutil.copytree(base_dir, bad_ox_dir)
+    meas_txt = (bad_ox_dir / "measurements.yaml").read_text(encoding="utf-8")
+    (bad_ox_dir / "measurements.yaml").write_text(
+        meas_txt.replace("detector_low_pct_max: 5.0", "detector_low_pct_max: 20.0"),
+        encoding="utf-8",
+    )
+    try:
+        load_rules_bundle(bad_ox_dir)
+        raise AssertionError("Expected RulesValidationError when detector_low_pct_max >= detector_high_pct_min")
+    except RulesValidationError:
+        pass
+
+    # Duplicate negative evidence token across categories
+    dup_tok_dir = tmp_path / "dup_tok"
+    shutil.copytree(base_dir, dup_tok_dir)
+    conf_txt = (dup_tok_dir / "conflicts.yaml").read_text(encoding="utf-8")
+    (dup_tok_dir / "conflicts.yaml").write_text(
+        conf_txt.replace('  refuted:\n    - "refut"', '  refuted:\n    - "retract"'),
+        encoding="utf-8",
+    )
+    try:
+        load_rules_bundle(dup_tok_dir)
+        raise AssertionError("Expected RulesValidationError for duplicate negative evidence token")
+    except RulesValidationError:
+        pass
+
+
+def test_remaining_loader_branches_governance_and_unknown_keys(tmp_path: Path) -> None:
+    import yaml
+    import copy
+    import rules_loader as rl
+
+    rules_src = Path(__file__).resolve().parent.parent / "rules"
+
+    # Branch 219 & 285: omitted/null optional sections return defaults
+    opt_dir = _copy_rules(rules_src, tmp_path / "optional_none")
+    meas_data = yaml.safe_load((opt_dir / "measurements.yaml").read_text(encoding="utf-8"))
+    meas_data.pop("oxygen_thresholds", None)
+    (opt_dir / "measurements.yaml").write_text(yaml.safe_dump(meas_data), encoding="utf-8")
+
+    conf_data = yaml.safe_load((opt_dir / "conflicts.yaml").read_text(encoding="utf-8"))
+    conf_data.pop("negative_evidence_tokens", None)
+    (opt_dir / "conflicts.yaml").write_text(yaml.safe_dump(conf_data), encoding="utf-8")
+
+    opt_bundle = rl.load_rules_bundle(opt_dir)
+    assert opt_bundle.oxygen_thresholds == rl.OxygenThresholdsSpec()
+    assert opt_bundle.negative_evidence_tokens == rl.NegativeEvidenceTokensSpec()
+    assert opt_bundle.governance.rule_set_id == "il6_hypoxia_macrophage_rules"
+
+    # Branch 264: engine_normoxia_pct_max >= engine_hypoxia_pct_min raises RulesValidationError
+    bad_eng_ox = _copy_rules(rules_src, tmp_path / "bad_eng_ox")
+    m_bad = yaml.safe_load((bad_eng_ox / "measurements.yaml").read_text(encoding="utf-8"))
+    m_bad["oxygen_thresholds"]["engine_normoxia_pct_max"] = 10.0
+    m_bad["oxygen_thresholds"]["engine_hypoxia_pct_min"] = 10.0
+    (bad_eng_ox / "measurements.yaml").write_text(yaml.safe_dump(m_bad), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="engine_normoxia_pct_max must be less than engine_hypoxia_pct_min"):
+        rl.load_rules_bundle(bad_eng_ox)
+
+    # Branch 275: blank/whitespace token in negative_evidence_tokens raises RulesValidationError
+    blank_tok_dir = _copy_rules(rules_src, tmp_path / "blank_tok")
+    c_blank = yaml.safe_load((blank_tok_dir / "conflicts.yaml").read_text(encoding="utf-8"))
+    c_blank["negative_evidence_tokens"]["retracted"] = ["   "]
+    (blank_tok_dir / "conflicts.yaml").write_text(yaml.safe_dump(c_blank), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="must be a non-empty string"):
+        rl.load_rules_bundle(blank_tok_dir)
+
+    # Strict unknown-key rejection
+    unk_dir = _copy_rules(rules_src, tmp_path / "unknown_key")
+    m_unk = copy.deepcopy(yaml.safe_load((unk_dir / "il6_hypoxia_macrophage.yaml").read_text(encoding="utf-8")))
+    m_unk["unexpected_top_key"] = True
+    (unk_dir / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(m_unk), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="unknown key"):
+        rl.load_rules_bundle(unk_dir)
+
+def test_rules_loader_governance_none_and_token_normalization_edge(tmp_path: Path, monkeypatch) -> None:
+    import yaml
+    import rules_loader as rl
+
+    rules_src = Path(__file__).resolve().parent.parent / "rules"
+
+    # Cover line 375: _parse_governance when raw_val is None
+    none_gov_dir = _copy_rules(rules_src, tmp_path / "none_gov")
+    model_data = yaml.safe_load((none_gov_dir / "il6_hypoxia_macrophage.yaml").read_text(encoding="utf-8"))
+    model_data.pop("governance", None)
+    (none_gov_dir / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(model_data), encoding="utf-8")
+
+    bundle = rl.load_rules_bundle(none_gov_dir)
+    assert bundle.governance.rule_set_id == "default_rule_set"
+    assert bundle.governance.version == "0.1.0"
+    assert bundle.governance.status == "draft"
+
+    # Cover line 297: blank token after strip().lower() inside _normalize_token_tuple
+    monkeypatch.setattr(rl, "_require_str_list", lambda raw, label, allow_empty=False: ["   "])
+    with pytest.raises(rl.RulesValidationError, match="cannot contain blank or whitespace-only tokens"):
+        rl._normalize_token_tuple(["   "], "conflicts.negative_evidence_tokens.retracted", set())

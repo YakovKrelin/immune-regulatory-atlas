@@ -3,9 +3,9 @@
 from collections.abc import Mapping
 from typing import Any
 
-import src.bioos.results_export as results_export_mod
-from src.bioos.results_export import ExportConfig, ExportResult, export_workflow_result
-from src.bioos.target_pathway_workflow import (
+import bioos.results_export as results_export_mod
+from bioos.results_export import ExportConfig, ExportResult, export_workflow_result
+from bioos.target_pathway_workflow import (
     TargetPathwayWorkflowResult,
     prioritize_and_aggregate_targets,
 )

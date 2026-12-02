@@ -2,6 +2,8 @@
 
 import csv
 import json
+from dataclasses import dataclass
+from types import SimpleNamespace
 from pathlib import Path
 from typing import Any
 
@@ -25,8 +27,8 @@ from hypothesis_engine_v0_1.scoring_rules import (
     WeightedObservation,
     evaluate_weighted_hypothesis,
 )
-from src.bioos.engine_bridge import run_engine_to_bioos_export
-from src.bioos.results_export import ExportConfig
+from bioos.engine_bridge import run_engine_to_bioos_export
+from bioos.results_export import ExportConfig
 
 
 def _first_level(*candidates: str) -> MeasurementLevel:
@@ -505,3 +507,104 @@ def test_macrophage_missing_marker_scenario(tmp_path: Path) -> None:
     assert engine_output.query_id == "q_macrophage_missing_marker_03"
     assert len(workflow_result.targets) > 0
     _assert_manifest_and_export_file(export_result, export_path, tmp_path)
+
+
+@dataclass
+class _PlainHypothesisItem:
+    hypothesis_id: str
+    score: float
+    pathway: str
+    decision_status: str
+
+
+@dataclass
+class _LegacyWorkflowShim:
+    targets: list[dict[str, object]]
+    pathways: list[dict[str, object]]
+    summary: dict[str, object]
+
+
+class _UnstructuredObj:
+    __slots__ = ()
+
+
+def test_engine_bridge_fallback_branches(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import bioos.engine_bridge as bridge_mod
+
+    assert bridge_mod._as_dict({"a": 1}) == {"a": 1}
+    assert bridge_mod._as_dict(SimpleNamespace(x=2, y="ok")) == {"x": 2, "y": "ok"}
+    assert bridge_mod._as_dict(_UnstructuredObj()) == {}
+
+    class _AltWorkflowResult:
+        model_fields = {"targets": None, "pathways": None, "summary": None}
+
+        def __init__(self, targets=None, pathways=None, summary=None) -> None:
+            self.targets = targets or []
+            self.pathways = pathways or []
+            self.summary = summary
+
+    monkeypatch.setattr(bridge_mod.results_export_mod, "TargetPathwayWorkflowResult", _AltWorkflowResult, raising=False)
+
+    shim_with_fields = _LegacyWorkflowShim(
+        targets=[{"target_id": "STAT3", "score": 0.9}],
+        pathways=[{"pathway": "axis_a", "score": 0.9}],
+        summary={"count": 1},
+    )
+    coerced_fields = bridge_mod._coerce_for_export_workflow_result(shim_with_fields)  # type: ignore[arg-type]
+    assert isinstance(coerced_fields, _AltWorkflowResult)
+    assert coerced_fields.targets == shim_with_fields.targets
+
+    coerced_empty = bridge_mod._coerce_for_export_workflow_result(SimpleNamespace())  # type: ignore[arg-type]
+    assert isinstance(coerced_empty, _AltWorkflowResult)
+    assert coerced_empty.targets == []
+
+    seq_engine_output = SimpleNamespace(
+        mode="conditional_inference",
+        hypotheses=[
+            _PlainHypothesisItem(
+                hypothesis_id="H_STAT3",
+                score=0.75,
+                pathway="axis_a",
+                decision_status="SUPPORTED",
+            ),
+            {"score": 0.4, "group": "axis_b", "evidence_conflict": True},
+        ],
+    )
+    records = bridge_mod.adapt_engine_outputs_to_workflow_records(
+        engine_output=seq_engine_output,
+        scoring_traces_by_target={"H_STAT3": {"net_score": 0.9, "conflict_penalty": 0.1}},
+        default_group="fallback_group",
+    )
+    assert [r["target_id"] for r in records] == ["H_STAT3", "hyp_1"]
+    assert records[0]["metrics"]["net_score"] == 0.9
+    assert records[1]["metrics"]["conflict_penalty"] == 1.0
+    assert records[1]["group"] == "axis_b"
+
+    def _fake_prioritize(*, records, weights, group_mapping, default_group):
+        return _LegacyWorkflowShim(
+            targets=[{"target_id": r["target_id"], "group": r["group"], "score": r["metrics"]["net_score"]} for r in records],
+            pathways=[{"group": default_group, "count": len(records)}],
+            summary={"total_targets": len(records)},
+        )
+
+    export_path = tmp_path / "fallback_bridge_export.json"
+    monkeypatch.setattr(bridge_mod, "prioritize_and_aggregate_targets", _fake_prioritize)
+    monkeypatch.setattr(
+        bridge_mod,
+        "export_workflow_result",
+        lambda wf, config: SimpleNamespace(
+            manifest=SimpleNamespace(format=config.fmt, output_path=str(export_path), record_count=len(wf.targets)),
+            manifest_path=None,
+        ),
+    )
+    export_path.write_text(json.dumps({"ok": True}), encoding="utf-8")
+
+    wf_res, exp_res = run_engine_to_bioos_export(
+        engine_output=seq_engine_output,
+        weights={"net_score": 1.0},
+        group_mapping={"H_STAT3": "axis_a"},
+        export_config=ExportConfig(output_path=str(export_path), fmt="json"),
+        default_group="fallback_group",
+    )
+    assert len(wf_res.targets) == 2
+    _assert_manifest_and_export_file(exp_res, export_path, tmp_path, expected_fmt="json")

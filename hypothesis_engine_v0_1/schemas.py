@@ -345,6 +345,7 @@ class HypothesisEngineOutput(BaseModel):
     query_id: str
     scenario: str
     rule_set_version: str = "IL6_hypoxia_macrophage_v0.1"
+    rules_bundle_hash: str | None = None
     mode: InferenceMode
     abstention_reason: str | None = None
     missing_mandatory_fields: list[str] = Field(default_factory=list)

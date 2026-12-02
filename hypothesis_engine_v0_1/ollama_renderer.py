@@ -25,6 +25,7 @@ class RenderedReportResult(BaseModel):
     used_fallback: bool
     payload: LLMExplanationPayload
     validation_issues: list[PostValidationIssue] = Field(default_factory=list)
+    rules_bundle_hash: str | None = None
 
 
 def get_configured_ollama_model() -> str:
@@ -118,6 +119,7 @@ def render_with_ollama_guardrail(
     model: str | None = None,
     ollama_url: str | None = None,
     chat_caller: Callable[..., str] | None = None,
+    rules_bundle_hash: str | None = None,
 ) -> RenderedReportResult:
     selected_model = (model or "").strip() or get_configured_ollama_model()
     endpoint = (ollama_url or "").strip() or os.getenv("IRA_OLLAMA_URL", DEFAULT_OLLAMA_URL)
@@ -133,7 +135,8 @@ def render_with_ollama_guardrail(
         "Never state causal claims when perturbation evidence is False. "
         "Never introduce new hypotheses."
     )
-    user_prompt = f"query_id={query_id}; mode={mode}; context={context_summary}"
+    bundle_suffix = f"; rules_bundle_hash={rules_bundle_hash}" if rules_bundle_hash else ""
+    user_prompt = f"query_id={query_id}; mode={mode}; context={context_summary}{bundle_suffix}"
 
     fallback_payload = build_deterministic_fallback(
         query_id=query_id,
@@ -168,6 +171,7 @@ def render_with_ollama_guardrail(
                 used_fallback=False,
                 payload=val_res.sanitized_payload,
                 validation_issues=[],
+                rules_bundle_hash=rules_bundle_hash,
             )
         return RenderedReportResult(
             query_id=query_id,
@@ -175,6 +179,7 @@ def render_with_ollama_guardrail(
             used_fallback=True,
             payload=fallback_payload,
             validation_issues=val_res.issues,
+            rules_bundle_hash=rules_bundle_hash,
         )
     except (RuntimeError, ValueError, TypeError, json.JSONDecodeError, ValidationError) as exc:
         return RenderedReportResult(
@@ -182,6 +187,7 @@ def render_with_ollama_guardrail(
             model_used=selected_model,
             used_fallback=True,
             payload=fallback_payload,
+            rules_bundle_hash=rules_bundle_hash,
             validation_issues=[
                 PostValidationIssue(
                     code="missing_or_unknown_citation",

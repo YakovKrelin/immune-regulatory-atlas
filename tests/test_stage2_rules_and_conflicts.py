@@ -899,15 +899,20 @@ def _load_real_bundle_for_test() -> object:
     for candidate in sorted(repo_root.rglob("rules_loader.py")):
         spec = importlib.util.spec_from_file_location("loaded_rules_loader_mod", candidate)
         if spec and spec.loader:
+            import sys
             mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod)
-            load_fn = getattr(mod, "load_rules_bundle", None)
-            if callable(load_fn):
-                for rdir in rules_candidates:
-                    try:
-                        return load_fn(rdir)
-                    except Exception:
-                        continue
+            sys.modules[mod.__name__] = mod
+            try:
+                spec.loader.exec_module(mod)
+                load_fn = getattr(mod, "load_rules_bundle", None)
+                if callable(load_fn):
+                    for rdir in rules_candidates:
+                        try:
+                            return load_fn(rdir)
+                        except Exception:
+                            continue
+            finally:
+                sys.modules.pop(mod.__name__, None)
 
     raise AssertionError("Could not load real rules bundle with rules_dir")
 

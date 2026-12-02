@@ -31,3 +31,15 @@ conflicts:
     blocks_conditional_inference: false
     target_mode: weak_inference
     rationale: "Markers within a program show mixed directions."
+negative_evidence_tokens:
+  retracted:
+    - "retract"
+  no_effect:
+    - "no effect"
+    - "null effect"
+  not_replicated:
+    - "not replicated"
+    - "failed to replicate"
+  refuted:
+    - "refut"
+    - "contradict"

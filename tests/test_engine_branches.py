@@ -957,3 +957,31 @@ def test_last_partial_branches_markers_orth_and_last_elements() -> None:
     ]
     out = run_hypothesis_engine(payload)
     assert out.hypotheses["H4"].decision_status == DecisionStatus.WEAKLY_SUPPORTED
+def test_engine_respects_custom_oxygen_thresholds_bundle() -> None:
+    from types import SimpleNamespace
+    from hypothesis_engine_v0_1.engine import _find_context_conflicts
+
+    custom_bundle = SimpleNamespace(
+        oxygen_thresholds=SimpleNamespace(
+            engine_hypoxia_condition_token="hypoxia",
+            engine_hypoxia_pct_min=15.0,
+            engine_normoxia_condition_token="normoxia",
+            engine_normoxia_pct_max=3.0,
+        )
+    )
+
+    below_custom_hypoxia = _make_payload(oxygen="Hypoxia", oxygen_level="12% O2")
+    assert _find_context_conflicts(below_custom_hypoxia, custom_bundle) == []
+
+    above_custom_hypoxia = _make_payload(oxygen="Hypoxia", oxygen_level="16% O2")
+    conflicts_hyp = _find_context_conflicts(above_custom_hypoxia, custom_bundle)
+    assert len(conflicts_hyp) == 1
+    assert ">= 15%" in conflicts_hyp[0]
+
+    above_custom_normoxia = _make_payload(oxygen="Normoxia", oxygen_level="4% O2")
+    assert _find_context_conflicts(above_custom_normoxia, custom_bundle) == []
+
+    below_custom_normoxia = _make_payload(oxygen="Normoxia", oxygen_level="2% O2")
+    conflicts_norm = _find_context_conflicts(below_custom_normoxia, custom_bundle)
+    assert len(conflicts_norm) == 1
+    assert "<= 3%" in conflicts_norm[0]

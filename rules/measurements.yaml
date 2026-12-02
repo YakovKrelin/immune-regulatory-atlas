@@ -35,3 +35,12 @@ markers:
   NOS2:
     unit: log2fc
     default_missing_status: NOT_MEASURED
+oxygen_thresholds:
+  detector_low_pct_max: 5.0
+  detector_low_condition_token: "normox"
+  detector_high_pct_min: 18.0
+  detector_high_condition_token: "hypox"
+  engine_hypoxia_condition_token: "hypoxia"
+  engine_hypoxia_pct_min: 10.0
+  engine_normoxia_condition_token: "normoxia"
+  engine_normoxia_pct_max: 5.0

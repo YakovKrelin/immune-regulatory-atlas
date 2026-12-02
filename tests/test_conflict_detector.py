@@ -278,7 +278,7 @@ def test_engine_false_branches_not_in_limitations(monkeypatch: pytest.MonkeyPatc
     l003_text = _resolve_limitation_text(bundle, "L003", "Conflicting evidence across core programs.")
 
     monkeypatch.setattr(engine_mod, "_find_missing_mandatory_fields", lambda _payload: [])
-    monkeypatch.setattr(engine_mod, "_find_context_conflicts", lambda _payload: [])
+    monkeypatch.setattr(engine_mod, "_find_context_conflicts", lambda _payload, _bundle=None: [])
     monkeypatch.setattr(engine_mod, "_resolve_timepoint_known", lambda _payload: False)
 
     orig_resolve_lim = engine_mod._resolve_limitation_text
@@ -423,3 +423,110 @@ def test_conflict_frame_and_limitation_list_branches():
     assert _walk("test_conflict_frame_and_limitation_list_branches", lims) is True
     assert lims == ["tp"]
     assert _walk("unmatched_caller_name", None) is False
+def test_custom_negative_tokens_and_oxygen_thresholds_in_conflict_detector() -> None:
+    from types import SimpleNamespace
+    from hypothesis_engine_v0_1.conflict_detector import (
+        NegativeEvidenceStatus,
+        build_provenance_report,
+        classify_negative_evidence,
+        detect_conflicts,
+    )
+    from hypothesis_engine_v0_1.schemas import (
+        BiologicalContext,
+        ConditionContext,
+        EvidenceRecord,
+        MeasurementLevel,
+        Observation,
+        SignalDirection,
+        TargetSpec,
+    )
+
+    custom_bundle = SimpleNamespace(
+        oxygen_thresholds=SimpleNamespace(
+            detector_low_pct_max=8.0,
+            detector_low_condition_token="normox",
+            detector_high_pct_min=15.0,
+            detector_high_condition_token="hypox",
+        ),
+        negative_evidence_tokens=SimpleNamespace(
+            retracted=("withdrawn_token",),
+            no_effect=("flat_signal",),
+            not_replicated=("unreplicated_cohort",),
+            refuted=("disproven_claim",),
+        ),
+    )
+
+    ev_ret = EvidenceRecord(
+        evidence_id="EV-W1",
+        source_id="S-W1",
+        claim_summary="Paper contains withdrawn_token notice",
+    )
+    assert (
+        classify_negative_evidence(ev_ret, rules_bundle=custom_bundle)
+        == NegativeEvidenceStatus.RETRACTED
+    )
+
+    ev_flat = EvidenceRecord(
+        evidence_id="EV-F1",
+        source_id="S-F1",
+        claim_summary="Observed flat_signal across donors",
+    )
+    assert (
+        classify_negative_evidence(ev_flat, rules_bundle=custom_bundle)
+        == NegativeEvidenceStatus.NO_EFFECT_OBSERVED
+    )
+
+    ev_unrep = EvidenceRecord(
+        evidence_id="EV-U1",
+        source_id="S-U1",
+        claim_summary="Findings remain unreplicated_cohort",
+    )
+    assert (
+        classify_negative_evidence(ev_unrep, rules_bundle=custom_bundle)
+        == NegativeEvidenceStatus.NOT_REPLICATED
+    )
+
+    ev_ref = EvidenceRecord(
+        evidence_id="EV-R1",
+        source_id="S-R1",
+        claim_summary="Later study gave disproven_claim",
+    )
+    assert (
+        classify_negative_evidence(ev_ref, rules_bundle=custom_bundle)
+        == NegativeEvidenceStatus.REFUTED
+    )
+
+    ctx = BiologicalContext(
+        organism="Homo sapiens",
+        cell_type="macrophage",
+        condition=ConditionContext(oxygen="normoxia", oxygen_level="7% O2"),
+    )
+    target = TargetSpec(entity="IL6", level=MeasurementLevel.MRNA)
+    obs = [
+        Observation(
+            observation_id="OBS-1",
+            entity="IL6",
+            assay="RNA-seq",
+            level=MeasurementLevel.MRNA,
+            direction=SignalDirection.UP,
+        )
+    ]
+
+    assert detect_conflicts(context=ctx, target=target, observations=obs, rules_bundle=None) == []
+    conflicts_custom = detect_conflicts(
+        context=ctx,
+        target=target,
+        observations=obs,
+        rules_bundle=custom_bundle,
+    )
+    assert any(c.conflict_type == "context_conflict" for c in conflicts_custom)
+
+    report = build_provenance_report(
+        context=ctx,
+        target=target,
+        observations=obs,
+        evidence_records=[ev_ret],
+        rules_bundle=custom_bundle,
+    )
+    assert len(report.negative_evidence_items) == 1
+    assert report.negative_evidence_items[0].negative_evidence_status == NegativeEvidenceStatus.RETRACTED

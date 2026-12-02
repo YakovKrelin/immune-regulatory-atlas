@@ -40,6 +40,7 @@ class RenderReportResponse(BaseModel):
     input_hash: str
     output_hash: str
     explanation_hash: str | None = None
+    rules_bundle_hash: str | None = None
 
 
 def render_deterministic_markdown(
@@ -50,6 +51,11 @@ def render_deterministic_markdown(
     lines: list[str] = [
         f"## Hypothesis Engine Summary: `{output.query_id}`",
         f"- **Scenario:** `{output.scenario}` (`{output.rule_set_version}`)",
+        *(
+            [f"- **Rules Bundle Hash:** `{output.rules_bundle_hash}`"]
+            if getattr(output, "rules_bundle_hash", None)
+            else []
+        ),
         f"- **Inference Mode:** `{output.mode.value}`",
     ]
 
@@ -157,4 +163,5 @@ def render_hypothesis_report(
         input_hash=post_res.input_hash,
         output_hash=post_res.output_hash,
         explanation_hash=post_res.explanation_hash,
+        rules_bundle_hash=request.engine_output.rules_bundle_hash,
     )

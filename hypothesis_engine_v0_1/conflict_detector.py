@@ -63,20 +63,31 @@ class ConflictAndProvenanceReport(BaseModel):
     provenance_records: list[ProvenanceRecord] = Field(default_factory=list)
 
 
+def _negative_tokens_from_bundle(rules_bundle: object | None) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    neg_cfg = getattr(rules_bundle, "negative_evidence_tokens", None) if rules_bundle is not None else None
+    retracted = tuple(getattr(neg_cfg, "retracted", None) or ("retract",))
+    no_effect = tuple(getattr(neg_cfg, "no_effect", None) or ("no effect", "null effect"))
+    not_replicated = tuple(getattr(neg_cfg, "not_replicated", None) or ("not replicated", "failed to replicate"))
+    refuted = tuple(getattr(neg_cfg, "refuted", None) or ("refut", "contradict"))
+    return retracted, no_effect, not_replicated, refuted
+
+
 def classify_negative_evidence(
     evidence: EvidenceRecord,
     *,
     replicated: bool | None = None,
     effect_observed: bool | None = None,
+    rules_bundle: object | None = None,
 ) -> NegativeEvidenceStatus:
+    retracted_toks, no_effect_toks, not_rep_toks, refuted_toks = _negative_tokens_from_bundle(rules_bundle)
     text = f"{evidence.claim_summary} {evidence.evidence_type} {evidence.assertion_method}".lower()
-    if "retract" in text:
+    if any(tok in text for tok in retracted_toks):
         return NegativeEvidenceStatus.RETRACTED
-    if effect_observed is False or "no effect" in text or "null effect" in text:
+    if effect_observed is False or any(tok in text for tok in no_effect_toks):
         return NegativeEvidenceStatus.NO_EFFECT_OBSERVED
-    if replicated is False or "not replicated" in text or "failed to replicate" in text:
+    if replicated is False or any(tok in text for tok in not_rep_toks):
         return NegativeEvidenceStatus.NOT_REPLICATED
-    if "refut" in text or "contradict" in text or bool(evidence.contradicts_hypothesis_ids):
+    if any(tok in text for tok in refuted_toks) or bool(evidence.contradicts_hypothesis_ids):
         return NegativeEvidenceStatus.REFUTED
     return NegativeEvidenceStatus.INSUFFICIENT_EVIDENCE
 
@@ -89,6 +100,7 @@ def detect_conflicts(
     evidence_records: list[EvidenceRecord] | None = None,
     data_type: DataType | None = None,
     cell_composition_changed: bool | None = None,
+    rules_bundle: object | None = None,
 ) -> list[DetectedConflict]:
     conflicts: list[DetectedConflict] = []
     ev_list = evidence_records or []
@@ -154,14 +166,20 @@ def detect_conflicts(
                 )
             )
 
+    ox_cfg = getattr(rules_bundle, "oxygen_thresholds", None) if rules_bundle is not None else None
+    low_pct_max = float(getattr(ox_cfg, "detector_low_pct_max", 5.0))
+    low_cond_tok = str(getattr(ox_cfg, "detector_low_condition_token", "normox")).lower()
+    high_pct_min = float(getattr(ox_cfg, "detector_high_pct_min", 18.0))
+    high_cond_tok = str(getattr(ox_cfg, "detector_high_condition_token", "hypox")).lower()
+
     ox_pct = parse_oxygen_percent(context.condition.oxygen_level or context.condition.oxygen)
     cond_text = " ".join(
         part.strip().lower()
         for part in (context.condition.oxygen, context.condition.oxygen_level, context.condition.stimulus)
         if part and part.strip()
     )
-    if (ox_pct is not None and ox_pct < 5.0 and "normox" in cond_text) or (
-        ox_pct is not None and ox_pct >= 18.0 and "hypox" in cond_text
+    if (ox_pct is not None and ox_pct < low_pct_max and low_cond_tok in cond_text) or (
+        ox_pct is not None and ox_pct >= high_pct_min and high_cond_tok in cond_text
     ):
         conflicts.append(
             DetectedConflict(
@@ -367,6 +385,7 @@ def build_provenance_report(
     model_prior_notes: list[ModelPriorKnowledgeNote] | None = None,
     data_type: DataType | None = None,
     cell_composition_changed: bool | None = None,
+    rules_bundle: object | None = None,
 ) -> ConflictAndProvenanceReport:
     ev_list = evidence_records or []
     prior_list = model_prior_notes or []
@@ -377,6 +396,7 @@ def build_provenance_report(
         evidence_records=ev_list,
         data_type=data_type,
         cell_composition_changed=cell_composition_changed,
+        rules_bundle=rules_bundle,
     )
 
     records: list[ProvenanceRecord] = []
@@ -396,14 +416,16 @@ def build_provenance_report(
             )
         )
 
+    retracted_toks, no_effect_toks, not_rep_toks, refuted_toks = _negative_tokens_from_bundle(rules_bundle)
+    all_neg_tokens = (*retracted_toks, *no_effect_toks, *not_rep_toks, *refuted_toks)
     for ev in ev_list:
         neg_status: NegativeEvidenceStatus | None = None
         is_neg = bool(ev.contradicts_hypothesis_ids) or any(
             token in f"{ev.claim_summary} {ev.evidence_type}".lower()
-            for token in ("no effect", "null", "refut", "retract", "not replicated")
+            for token in all_neg_tokens
         )
         if is_neg:
-            neg_status = classify_negative_evidence(ev)
+            neg_status = classify_negative_evidence(ev, rules_bundle=rules_bundle)
         rec = ProvenanceRecord(
             claim=ev.claim_summary,
             source_type="evidence_record",
