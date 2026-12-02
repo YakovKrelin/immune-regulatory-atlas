@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from enum import Enum
 from typing import Literal
 from pydantic import BaseModel, Field
@@ -203,6 +204,158 @@ def detect_conflicts(
             )
 
     return conflicts
+
+
+def _extract_program_direction(program_entry: object) -> str | None:
+    if program_entry is None:
+        return None
+    if isinstance(program_entry, str):
+        return program_entry.strip().upper() or None
+    if isinstance(program_entry, dict):
+        raw_dir = program_entry.get("direction") or program_entry.get("state") or program_entry.get("status")
+    else:
+        raw_dir = (
+            getattr(program_entry, "direction", None)
+            or getattr(program_entry, "state", None)
+            or getattr(program_entry, "status", None)
+        )
+    if raw_dir is None:
+        return None
+    val = getattr(raw_dir, "value", raw_dir)
+    return str(val).strip().upper() or None
+
+
+def _matches_side(side_cfg: object, *, program_statuses: dict[str, object], active_hypotheses: set[str]) -> str | None:
+    if not isinstance(side_cfg, Mapping):
+        return None
+    prog = side_cfg.get("program")
+    if isinstance(prog, str) and prog:
+        expected_state = str(side_cfg.get("state", "")).strip().upper()
+        actual_state = _extract_program_direction(program_statuses.get(prog))
+        if expected_state and actual_state == expected_state:
+            return prog
+        return None
+    hyp = side_cfg.get("hypothesis")
+    if isinstance(hyp, str) and hyp:
+        expected_active = side_cfg.get("active", True)
+        is_active = hyp in active_hypotheses
+        if bool(is_active) == bool(expected_active):
+            return hyp
+    return None
+
+
+def evaluate_rule_conflicts(
+    rules_bundle: object | None,
+    *,
+    observations: list[Observation] | None = None,
+    program_statuses: dict[str, object] | None = None,
+    active_hypotheses: set[str] | list[str] | tuple[str, ...] | None = None,
+) -> list[DetectedConflict]:
+    """Оценивает декларативные правила конфликтов (C001-C003) из бандла правил."""
+    if rules_bundle is None:
+        return []
+    conflicts_map = getattr(rules_bundle, "conflicts", None)
+    if not conflicts_map:
+        return []
+
+    prog_map = program_statuses or {}
+    hyp_set = set(active_hypotheses or ())
+    obs_list = observations or []
+    results: list[DetectedConflict] = []
+
+    for conflict_id, spec in conflicts_map.items():
+        kind = getattr(spec, "kind", "")
+        raw = getattr(spec, "raw", {}) or {}
+        rationale = getattr(spec, "rationale", "") or f"Conflict rule {conflict_id} triggered."
+        blocks_cond = bool(getattr(spec, "blocks_conditional_inference", False))
+        severity: Literal["low", "medium", "high"] = "high" if blocks_cond else "medium"
+
+        if kind == "direct_program_conflict":
+            left_match = _matches_side(raw.get("left"), program_statuses=prog_map, active_hypotheses=hyp_set)
+            right_match = _matches_side(raw.get("right"), program_statuses=prog_map, active_hypotheses=hyp_set)
+            if left_match and right_match:
+                results.append(
+                    DetectedConflict(
+                        conflict_type="rule_conflict",
+                        severity=severity,
+                        involved_ids=[left_match, right_match],
+                        description=f"[{conflict_id}] {rationale}",
+                    )
+                )
+        elif kind == "hypothesis_opposition":
+            left_match = _matches_side(raw.get("left"), program_statuses=prog_map, active_hypotheses=hyp_set)
+            right_match = _matches_side(raw.get("right"), program_statuses=prog_map, active_hypotheses=hyp_set)
+            if left_match and right_match:
+                results.append(
+                    DetectedConflict(
+                        conflict_type="rule_conflict",
+                        severity=severity,
+                        involved_ids=[left_match, right_match],
+                        description=f"[{conflict_id}] {rationale}",
+                    )
+                )
+        elif kind == "partial_marker_conflict":
+            if bool(raw.get("within_program")) and bool(raw.get("on_mixed_directions")):
+                by_entity_dirs: dict[str, set[str]] = {}
+                by_entity_obs: dict[str, list[str]] = {}
+                for obs in obs_list:
+                    direction = obs.resolve_direction()
+                    if direction not in {SignalDirection.UP, SignalDirection.DOWN}:
+                        continue
+                    key = resolve_biological_entity(obs.entity).canonical_id
+                    by_entity_dirs.setdefault(key, set()).add(direction.value.upper())
+                    by_entity_obs.setdefault(key, []).append(obs.observation_id)
+                matched_any = False
+                for entity_key, dirs in by_entity_dirs.items():
+                    if "UP" in dirs and "DOWN" in dirs:
+                        matched_any = True
+                        results.append(
+                            DetectedConflict(
+                                conflict_type="rule_conflict",
+                                severity=severity,
+                                involved_ids=by_entity_obs[entity_key],
+                                description=f"[{conflict_id}] ({entity_key}): {rationale}",
+                            )
+                        )
+                if not matched_any:
+                    all_dirs = {d for dirs in by_entity_dirs.values() for d in dirs}
+                    if "UP" in all_dirs and "DOWN" in all_dirs:
+                        all_obs_ids = [oid for oids in by_entity_obs.values() for oid in oids]
+                        results.append(
+                            DetectedConflict(
+                                conflict_type="rule_conflict",
+                                severity=severity,
+                                involved_ids=all_obs_ids,
+                                description=f"[{conflict_id}]: {rationale}",
+                            )
+                        )
+
+    return results
+
+
+def resolve_rule_conflict_target_mode(
+    rules_bundle: object | None,
+    triggered_conflict_ids: list[str] | set[str] | tuple[str, ...],
+) -> str | None:
+    """Возвращает приоритетный target_mode ('hard_abstention' или 'weak_inference') для сработавших правил."""
+    if rules_bundle is None or not triggered_conflict_ids:
+        return None
+    conflicts_map = getattr(rules_bundle, "conflicts", None)
+    if not conflicts_map:
+        return None
+    modes: list[str] = []
+    for cid in triggered_conflict_ids:
+        spec = conflicts_map.get(cid)
+        if spec is None:
+            continue
+        target_mode = getattr(spec, "target_mode", None)
+        if isinstance(target_mode, str) and target_mode:
+            modes.append(target_mode)
+    if "hard_abstention" in modes:
+        return "hard_abstention"
+    if "weak_inference" in modes:
+        return "weak_inference"
+    return None
 
 
 def build_provenance_report(

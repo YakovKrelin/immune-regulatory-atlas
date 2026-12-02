@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
@@ -29,10 +29,7 @@ class EvidenceStatus(str, Enum):
     DEPRECATED = "deprecated"
 
 
-class InferenceMode(str, Enum):
-    CONDITIONAL_INFERENCE = "conditional_inference"
-    WEAK_INFERENCE = "weak_inference"
-    HARD_ABSTENTION = "hard_abstention"
+from immune_regulatory_atlas.inference_modes import InferenceMode
 
 
 CompatibilityLevel = Literal["high", "moderate", "low", "indeterminate"]
@@ -218,11 +215,20 @@ def evaluate_pilot_scenario(
 
     hypotheses = [h1, h2, h3]
 
+    from bioos.experimental.pilot_context_bridge import evaluate_pilot_graduated_evaluation
+
+    graduated = evaluate_pilot_graduated_evaluation(
+        context=context,
+        observations=observations,
+        missing_items=missing,
+        active_conflicts=[],
+        has_supported_signal=bool(observations),
+    )
     compatible_count = sum(1 for h in hypotheses if h.compatibility_level in {"high", "moderate"})
-    if compatible_count >= 2 or conflicts:
+    if conflicts or compatible_count >= 2:
         mode = InferenceMode.WEAK_INFERENCE
     else:
-        mode = InferenceMode.CONDITIONAL_INFERENCE
+        mode = graduated.mode
 
     recommended_tests = [
         "Viral PCR or check for infectious stimulus",
@@ -267,3 +273,4 @@ if __name__ == "__main__":
     for h in report.hypotheses:
         print(f"- [{h.hypothesis_id}] {h.title} | compatibility={h.compatibility_level}")
     print("Next tests:", report.recommended_next_tests)
+

@@ -134,6 +134,6 @@ def test_integration_v0_2_hypotheses_and_snapshot_sha256_integrity() -> None:
         "/v1/snapshots/verify",
         json={"snapshot": snapshot_obj},
     )
-    if verify_resp.status_code == 200:
-        verify_body = verify_resp.json()
-        assert verify_body.get("valid") is True or verify_body.get("verification", {}).get("valid") is True
+    assert verify_resp.status_code == 200
+    verify_body = verify_resp.json()
+    assert verify_body.get("valid") is True or verify_body.get("verification", {}).get("valid") is True

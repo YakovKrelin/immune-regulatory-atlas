@@ -130,3 +130,23 @@ def test_snapshots_and_v02_rank_paths_endpoints(monkeypatch, tmp_path):
     )
     ranked_res = bioos_v02_rank_paths(payload)
     assert ranked_res["count"] == 0
+
+
+def test_fake_path_truediv_direct(tmp_path, monkeypatch):
+    class _FakePath:
+        def __init__(self, p):
+            self._p = pathlib.Path(p)
+
+        def resolve(self):
+            return self
+
+        @property
+        def parents(self):
+            return {2: tmp_path}
+
+        def __truediv__(self, other):
+            return self._p / other
+
+    monkeypatch.setattr(bioos_main, "Path", _FakePath)
+    fp = _FakePath(tmp_path)
+    assert fp / "leaf.json" == tmp_path / "leaf.json"

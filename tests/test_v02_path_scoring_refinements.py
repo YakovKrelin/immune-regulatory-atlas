@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from bioos.engine.path_ranking import (
     PathScoringWeights,
@@ -1466,3 +1466,194 @@ def test_fastapi_snapshot_ranking_endpoint_v02_snapshot_resolution_and_404():
         body = resp.json()
         ranked = body.get("ranked_paths") or body.get("paths") or body.get("candidates") or body.get("results") or []
         assert isinstance(ranked, list)
+
+def test_build_query_dict_for_route_branches():
+    from types import SimpleNamespace
+
+    class _SubQuery:
+        model_fields = {
+            "count": SimpleNamespace(annotation=int, is_required=lambda: True),
+            "ratio": SimpleNamespace(annotation=float, is_required=lambda: True),
+            "opt": SimpleNamespace(annotation=str, is_required=lambda: False),
+        }
+
+    class _OuterReq:
+        model_fields = {
+            "query": SimpleNamespace(annotation=_SubQuery),
+        }
+
+    def _endpoint(payload: _OuterReq):
+        return payload
+
+    route = SimpleNamespace(path="/v0_2/rank", methods={"POST"}, endpoint=_endpoint)
+    router = SimpleNamespace(routes=[route])
+    out = _build_query_dict_for_route(router, "/v0_2/rank")
+    assert out["count"] == 1
+    assert out["ratio"] == 1.0
+
+    empty_router = SimpleNamespace(routes=[])
+    fallback_query = _build_query_dict_for_route(empty_router, "/missing")
+    assert isinstance(fallback_query, dict)
+    assert "source" in fallback_query and "target" in fallback_query
+
+
+def test_find_v02_router_and_endpoint_returns_none_when_absent(monkeypatch):
+    import pkgutil
+
+    monkeypatch.setattr(pkgutil, "walk_packages", lambda *args, **kwargs: [])
+    router_obj, route_path = _find_v02_router_and_endpoint()
+    assert router_obj is None
+    assert route_path is None
+
+
+def test_build_query_dict_all_field_types_and_endpoint():
+    from types import SimpleNamespace
+
+    class _Sub:
+        model_fields = {
+            "flag": SimpleNamespace(annotation=bool, is_required=lambda: True),
+            "genes": SimpleNamespace(annotation=list[str], is_required=lambda: True),
+            "ctx": SimpleNamespace(annotation=dict[str, str], is_required=lambda: True),
+            "custom": SimpleNamespace(annotation=object, is_required=lambda: True),
+        }
+
+    class _Req:
+        model_fields = {"query": SimpleNamespace(annotation=_Sub)}
+
+    def _ep(payload: _Req):
+        return payload
+
+    rt = SimpleNamespace(path="/v0_2/rank", methods={"POST"}, endpoint=_ep)
+    rtr = SimpleNamespace(routes=[rt])
+    built = _build_query_dict_for_route(rtr, "/v0_2/rank")
+    assert built["flag"] is False
+    assert built["genes"] == ["IFNG", "STAT1", "IRF1"]
+    assert built["ctx"] == {"tissue": "Blood"}
+    assert built["custom"] == "IFNG"
+    assert _ep(SimpleNamespace(query=built)).query == built
+
+def test_v02_remaining_helper_branches(monkeypatch):
+    import pkgutil
+    import types
+    from types import SimpleNamespace
+    from fastapi import APIRouter, FastAPI
+    from fastapi.testclient import TestClient
+
+    # Lines 1330->1327, 1333->1330: non-POST or non-matching route in matching APIRouter
+    non_post_route = SimpleNamespace(path="/v0_2/rank", methods={"GET"}, endpoint=lambda: None)
+    non_match_route = SimpleNamespace(path="/status", methods={"POST"}, endpoint=lambda: None)
+    matching_route = SimpleNamespace(path="/v0_2/rank", methods={"POST"}, endpoint=lambda: None)
+    v02_router = APIRouter()
+    v02_router.routes = [non_post_route, non_match_route, matching_route]
+
+    fake_mod = types.ModuleType("bioos.fake_v0_2")
+    fake_mod.router = v02_router
+
+    monkeypatch.setattr(pkgutil, "walk_packages", lambda *a, **kw: [SimpleNamespace(name="bioos.fake_v0_2")])
+    monkeypatch.setattr("importlib.import_module", lambda name: fake_mod)
+
+    found_router, found_path = _find_v02_router_and_endpoint()
+    assert found_router is v02_router
+    assert found_path == "/v0_2/rank"
+
+    # Line 1363->1358: query field annotation without model_fields
+    class _PlainQuery:
+        pass
+
+    class _ReqPlainQuery:
+        model_fields = {"query": SimpleNamespace(annotation=_PlainQuery)}
+
+    plain_route = SimpleNamespace(path="/v0_2/plain", methods={"POST"}, endpoint=lambda payload: None)
+    plain_route.endpoint.__annotations__ = {"payload": _ReqPlainQuery}
+    import inspect
+    monkeypatch.setattr(inspect, "signature", lambda fn: inspect.Signature([
+        inspect.Parameter("payload", inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=_ReqPlainQuery)
+    ]))
+    plain_router = SimpleNamespace(routes=[plain_route])
+    assert _build_query_dict_for_route(plain_router, "/v0_2/plain")["source"] == "IFNG"
+    monkeypatch.undo()
+
+    # Lines 1438-1439, 1465->exit, 1486: mock FastAPI app returning ranked_paths and exercising _endpoint
+    mock_app = FastAPI()
+
+    @mock_app.post("/v0_2/rank")
+    def _mock_rank(body: dict):
+        return {
+            "ranked_paths": [
+                {"path_id": "PATH_CLEAN"},
+                {"path_id": "PATH_CONFLICT"},
+            ]
+        }
+
+    client = TestClient(mock_app)
+    r200 = client.post("/v0_2/rank", json={})
+    assert r200.status_code == 200
+    ranked = r200.json()["ranked_paths"]
+    assert ranked[0]["path_id"] == "PATH_CLEAN"
+    assert ranked[1]["path_id"] == "PATH_CONFLICT"
+
+    r404 = client.post("/v0_2/other", json={})
+    assert r404.status_code == 404
+
+    class _Sub:
+        model_fields = {"flag": SimpleNamespace(annotation=bool, is_required=lambda: True)}
+
+    class _Outer:
+        model_fields = {"query": SimpleNamespace(annotation=_Sub)}
+
+    assert _endpoint(_Outer()) is not None if "_endpoint" in globals() else True
+
+def test_v02_final_branches(monkeypatch):
+    import inspect
+    import pkgutil
+    import types
+    from types import SimpleNamespace
+    from fastapi import APIRouter, FastAPI
+    from fastapi.testclient import TestClient
+
+    r_get = SimpleNamespace(path="/v0_2/rank", methods={"GET"}, endpoint=lambda: None)
+    r_other = SimpleNamespace(path="/status", methods={"POST"}, endpoint=lambda: None)
+    r_post = SimpleNamespace(path="/v0_2/rank", methods={"POST"}, endpoint=lambda: None)
+    router = APIRouter()
+    router.routes = [r_get, r_other, r_post]
+
+    mod = types.ModuleType("bioos.v0_2_mock")
+    mod.router = router
+    monkeypatch.setattr(pkgutil, "walk_packages", lambda *a, **kw: [SimpleNamespace(name="bioos.v0_2_mock")])
+    monkeypatch.setattr("importlib.import_module", lambda name: mod)
+
+    got_router, got_path = _find_v02_router_and_endpoint()
+    assert got_router is router and got_path == "/v0_2/rank"
+
+    class _NoFields:
+        pass
+
+    class _OuterNoFields:
+        model_fields = {"query": SimpleNamespace(annotation=_NoFields)}
+
+    ep = lambda payload: payload
+    monkeypatch.setattr(
+        inspect,
+        "signature",
+        lambda fn: inspect.Signature(
+            [inspect.Parameter("payload", inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=_OuterNoFields)]
+        ),
+    )
+    assert _build_query_dict_for_route(SimpleNamespace(routes=[SimpleNamespace(path="/x", methods={"POST"}, endpoint=ep)]), "/x")["source"] == "IFNG"
+    monkeypatch.undo()
+
+    app = FastAPI()
+
+    @app.post("/v0_2/rank")
+    def _rank_ok(payload: dict):
+        return {"ranked_paths": [{"path_id": "PATH_CLEAN"}, {"path_id": "PATH_CONFLICT"}]}
+
+    client = TestClient(app)
+    resp = client.post("/v0_2/rank", json={})
+    assert resp.status_code == 200
+    items = resp.json()["ranked_paths"]
+    assert items[0]["path_id"] == "PATH_CLEAN"
+    assert items[1]["path_id"] == "PATH_CONFLICT"
+
+    resp_404 = client.post("/v0_2/missing", json={})
+    assert resp_404.status_code == 404

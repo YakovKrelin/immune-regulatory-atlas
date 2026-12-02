@@ -1,0 +1,60 @@
+name: Coverage
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  test-coverage:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          if (Test-Path "requirements.txt") {
+            pip install -r requirements.txt
+          }
+          if (Test-Path "pyproject.toml") {
+            pip install -e ".[test]" 2>$null
+            if ($LASTEXITCODE -ne 0) {
+              pip install -e .
+            }
+          }
+          pip install pyyaml "coverage[toml]" pytest fastapi uvicorn httpx
+
+      - name: Run pytest under coverage
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m coverage erase
+          python -m coverage run -m pytest -v
+          python -m coverage report
+
+      - name: Clean up coverage and test artifacts
+        if: always()
+        shell: pwsh
+        run: |
+          $paths = @(".coverage", "coverage.xml", "htmlcov", ".pytest_cache")
+          foreach ($p in $paths) {
+            if (Test-Path -LiteralPath $p) {
+              Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue
+            }
+          }
+          Get-ChildItem -Force -Filter ".coverage.*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue

@@ -46,8 +46,10 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
+          $ErrorActionPreference = "Stop"
           $port = 8010
           $baseUrl = "http://127.0.0.1:$port"
+          $snapshotPath = Join-Path (Get-Location).Path "scripts\latest_bioos_snapshot.json"
           $serverProc = Start-Process `
             -FilePath "python" `
             -ArgumentList "-m", "uvicorn", "bioos.main:app", "--host", "127.0.0.1", "--port", "$port" `
@@ -72,10 +74,16 @@ jobs:
               throw "Uvicorn did not become ready at $baseUrl/health within 15 seconds."
             }
 
-            & ".\scripts\run_bioos_checks.ps1" -BaseUrl $baseUrl -ProjectRoot (Get-Location).Path
+            & ".\scripts\run_bioos_checks.ps1" -BaseUrl $baseUrl -ProjectRoot (Get-Location).Path -OutSnapshot $snapshotPath
+            if ($LASTEXITCODE -ne 0) {
+              throw "run_bioos_checks.ps1 failed with exit code $LASTEXITCODE."
+            }
           }
           finally {
             if ($serverProc -and -not $serverProc.HasExited) {
               Stop-Process -Id $serverProc.Id -Force -ErrorAction SilentlyContinue
+            }
+            if (Test-Path -LiteralPath $snapshotPath) {
+              Remove-Item -LiteralPath $snapshotPath -Force -ErrorAction SilentlyContinue
             }
           }

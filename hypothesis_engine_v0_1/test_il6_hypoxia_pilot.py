@@ -199,12 +199,13 @@ def test_run_hypothesis_engine_populates_il1_pathway_and_pilot_hypotheses() -> N
         }
     )
     out = run_hypothesis_engine(payload)
-    assert out.il1_pathway is not None
-    assert out.il1_pathway.il1b_priming_status == "observed"
-    assert out.pilot_hypotheses is not None
-    assert out.pilot_hypotheses["H1"].name == "HIF-associated IL6 regulation"
-    assert out.pilot_hypotheses["H4"].name == "Cell-composition shift"
-    assert out.pilot_hypotheses["H5"].active is True
+    assert out.pilot_analysis is not None
+    assert out.pilot_analysis.il1_pathway is not None
+    assert out.pilot_analysis.il1_pathway.il1b_priming_status == "observed"
+    assert out.pilot_analysis.pilot_hypotheses is not None
+    assert out.pilot_analysis.pilot_hypotheses["H1"].name == "HIF-associated IL6 regulation"
+    assert out.pilot_analysis.pilot_hypotheses["H4"].name == "Cell-composition shift"
+    assert out.pilot_analysis.pilot_hypotheses["H5"].active is True
 
 
 def test_il1a_non_up_direction_branch() -> None:
@@ -241,3 +242,9 @@ def test_il1a_non_up_direction_branch() -> None:
     )
     assert res["mode"] != "hard_abstention"
     assert isinstance(res.get("il1_pathway"), dict)
+
+
+def test_build_pilot_analysis_none_branch() -> None:
+    from hypothesis_engine_v0_1.engine import _build_pilot_analysis
+
+    assert _build_pilot_analysis(None, None) is None

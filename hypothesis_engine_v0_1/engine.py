@@ -1,8 +1,19 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from pathlib import Path
 
 from hypothesis_engine_v0_1.il1_hypoxia_pilot import evaluate_il6_hypoxia_pilot
+import sys as _sys
+
+try:
+    from rules_loader import LoadedRulesBundle, load_rules_bundle
+except ModuleNotFoundError:
+    _repo_root = str(Path(__file__).resolve().parent.parent)
+    if _repo_root not in _sys.path:
+        _sys.path.insert(0, _repo_root)
+    from rules_loader import LoadedRulesBundle, load_rules_bundle
+from hypothesis_engine_v0_1.conflict_detector import evaluate_rule_conflicts, resolve_rule_conflict_target_mode
 from hypothesis_engine_v0_1.schemas import (
     BiologicalContext,
     DataStatus,
@@ -12,6 +23,7 @@ from hypothesis_engine_v0_1.schemas import (
     EvidenceStatus,
     HypothesisEngineInput,
     HypothesisEngineOutput,
+    PilotAnalysis,
     HypothesisEvaluation,
     InferenceMode,
     MeasurementLevel,
@@ -457,18 +469,32 @@ def _build_pairwise_relations(
     h4 = evaluations["H4"]
 
     nfkb_act = program_statuses["NFKB_ACTIVITY"]
-    nfkb_tgt = program_statuses["NFKB_TARGET_PROGRAM"]
-    hif_prog = program_statuses["HIF_PROGRAM"]
+    relations.append(evaluate_pairwise_relation(h1, h2, program_statuses, measurement_by_id))
+    relations.append(evaluate_pairwise_relation(h1, h4, program_statuses, measurement_by_id))
+    relations.append(evaluate_pairwise_relation(h2, h4, program_statuses, measurement_by_id))
+    relations.append(evaluate_pairwise_relation(h1, h3, program_statuses, measurement_by_id))
+    return relations
 
-    if (
-        h1.data_status == DataStatus.COMPATIBLE
-        and h2.data_status == DataStatus.COMPATIBLE
-        and nfkb_act == ProgramStatus.UP
-        and nfkb_tgt == ProgramStatus.UP
-        and hif_prog == ProgramStatus.UP
-    ):
-        relations.append(
-            PairwiseRelation(
+
+def evaluate_pairwise_relation(
+    first: HypothesisEvaluation,
+    second: HypothesisEvaluation,
+    program_statuses: dict[str, ProgramStatus],
+    measurement_by_id: dict[str, str],
+) -> PairwiseRelation:
+    pair_ids = (first.hypothesis_id, second.hypothesis_id)
+    if pair_ids == ("H1", "H2"):
+        nfkb_act = program_statuses["NFKB_ACTIVITY"]
+        nfkb_tgt = program_statuses["NFKB_TARGET_PROGRAM"]
+        hif_prog = program_statuses["HIF_PROGRAM"]
+        if (
+            first.data_status == DataStatus.COMPATIBLE
+            and second.data_status == DataStatus.COMPATIBLE
+            and nfkb_act == ProgramStatus.UP
+            and nfkb_tgt == ProgramStatus.UP
+            and hif_prog == ProgramStatus.UP
+        ):
+            return PairwiseRelation(
                 hypotheses=("H1", "H2"),
                 relation=PairwiseRelationType.NON_EXCLUSIVE_NOT_SEPARABLE,
                 reason=(
@@ -477,13 +503,11 @@ def _build_pairwise_relations(
                 ),
                 discriminating_measurement_id=measurement_by_id.get("M_PATHWAY_PERTURBATION"),
             )
-        )
-    elif {h1.data_status, h2.data_status} & {DataStatus.COMPATIBLE, DataStatus.SUPPORTED} and (
-        DataStatus.NOT_SUPPORTED_BY_DATA in {h1.data_status, h2.data_status}
-        or DataStatus.CONTRADICTED in {h1.data_status, h2.data_status}
-    ):
-        relations.append(
-            PairwiseRelation(
+        if {first.data_status, second.data_status} & {DataStatus.COMPATIBLE, DataStatus.SUPPORTED} and (
+            DataStatus.NOT_SUPPORTED_BY_DATA in {first.data_status, second.data_status}
+            or DataStatus.CONTRADICTED in {first.data_status, second.data_status}
+        ):
+            return PairwiseRelation(
                 hypotheses=("H1", "H2"),
                 relation=PairwiseRelationType.DISTINGUISHABLE_WITH_CURRENT_DATA,
                 reason=(
@@ -492,76 +516,241 @@ def _build_pairwise_relations(
                 ),
                 discriminating_measurement_id=measurement_by_id.get("M_PATHWAY_PERTURBATION"),
             )
-        )
-    else:
-        relations.append(
-            PairwiseRelation(
-                hypotheses=("H1", "H2"),
-                relation=PairwiseRelationType.NOT_ASSESSED,
-                reason="Insufficient paired evidence to establish separation or non-separable co-contribution.",
-                discriminating_measurement_id=measurement_by_id.get("M_NFKB_PROGRAM"),
-            )
+        return PairwiseRelation(
+            hypotheses=("H1", "H2"),
+            relation=PairwiseRelationType.NOT_ASSESSED,
+            reason="Insufficient paired evidence to establish separation or non-separable co-contribution.",
+            discriminating_measurement_id=measurement_by_id.get("M_NFKB_PROGRAM"),
         )
 
-    for other_h in (h1, h2):
-        if other_h.data_status in {DataStatus.COMPATIBLE, DataStatus.SUPPORTED} and h4.data_status in {
+    if second.hypothesis_id == "H4" and first.hypothesis_id in {"H1", "H2"}:
+        if first.data_status in {DataStatus.COMPATIBLE, DataStatus.SUPPORTED} and second.data_status in {
             DataStatus.COMPATIBLE,
             DataStatus.SUPPORTED,
         }:
-            relations.append(
-                PairwiseRelation(
-                    hypotheses=(other_h.hypothesis_id, "H4"),
-                    relation=PairwiseRelationType.INDISTINGUISHABLE_WITH_CURRENT_DATA,
-                    reason=(
-                        f"Both {other_h.hypothesis_id} and H4 are consistent with bulk data; "
-                        "cell-level resolution is required to separate per-cell activation from composition shift."
-                    ),
-                    discriminating_measurement_id=measurement_by_id.get("M_CELL_COMPOSITION"),
-                )
+            return PairwiseRelation(
+                hypotheses=(first.hypothesis_id, "H4"),
+                relation=PairwiseRelationType.INDISTINGUISHABLE_WITH_CURRENT_DATA,
+                reason=(
+                    f"Both {first.hypothesis_id} and H4 are consistent with bulk data; "
+                    "cell-level resolution is required to separate per-cell activation from composition shift."
+                ),
+                discriminating_measurement_id=measurement_by_id.get("M_CELL_COMPOSITION"),
             )
-        else:
-            relations.append(
-                PairwiseRelation(
-                    hypotheses=(other_h.hypothesis_id, "H4"),
-                    relation=PairwiseRelationType.NOT_ASSESSED,
-                    reason=f"Insufficient paired data to separate {other_h.hypothesis_id} and H4.",
-                    discriminating_measurement_id=measurement_by_id.get("M_CELL_COMPOSITION"),
-                )
-            )
+        return PairwiseRelation(
+            hypotheses=(first.hypothesis_id, "H4"),
+            relation=PairwiseRelationType.NOT_ASSESSED,
+            reason=f"Insufficient paired data to separate {first.hypothesis_id} and H4.",
+            discriminating_measurement_id=measurement_by_id.get("M_CELL_COMPOSITION"),
+        )
 
-    if h1.data_status in {DataStatus.COMPATIBLE, DataStatus.SUPPORTED} and h3.data_status in {
+    if first.data_status in {DataStatus.COMPATIBLE, DataStatus.SUPPORTED} and second.data_status in {
         DataStatus.COMPATIBLE,
         DataStatus.SUPPORTED,
     }:
-        relations.append(
-            PairwiseRelation(
-                hypotheses=("H1", "H3"),
-                relation=PairwiseRelationType.NON_EXCLUSIVE_NOT_SEPARABLE,
-                reason="Both NF-kB and orthogonal macrophage-state shifts may co-occur without mutual exclusion.",
-                discriminating_measurement_id=measurement_by_id.get("M_PATHWAY_PERTURBATION"),
-            )
+        return PairwiseRelation(
+            hypotheses=("H1", "H3"),
+            relation=PairwiseRelationType.NON_EXCLUSIVE_NOT_SEPARABLE,
+            reason="Both NF-kB and orthogonal macrophage-state shifts may co-occur without mutual exclusion.",
+            discriminating_measurement_id=measurement_by_id.get("M_PATHWAY_PERTURBATION"),
         )
-    else:
-        relations.append(
-            PairwiseRelation(
-                hypotheses=("H1", "H3"),
-                relation=PairwiseRelationType.NOT_ASSESSED,
-                reason="Insufficient paired data to compare H1 and H3.",
-                discriminating_measurement_id=measurement_by_id.get("M_ORTHOGONAL_STATE"),
-            )
-        )
-
-    return relations
+    return PairwiseRelation(
+        hypotheses=("H1", "H3"),
+        relation=PairwiseRelationType.NOT_ASSESSED,
+        reason="Insufficient paired data to compare H1 and H3.",
+        discriminating_measurement_id=measurement_by_id.get("M_ORTHOGONAL_STATE"),
+    )
 
 
 def _resolve_pilot_fields(payload: HypothesisEngineInput):
     res = evaluate_il6_hypoxia_pilot(payload.model_dump())
-    if not isinstance(res, dict) or res.get("mode") == "hard_abstention":
+    if res.get("mode") == "hard_abstention":
         return None, None
     return res.get("il1_pathway"), res.get("hypotheses")
 
 
-def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOutput:
+def _build_pilot_analysis(
+    pilot_il1: object,
+    pilot_hyps: object,
+) -> PilotAnalysis | None:
+    if pilot_il1 is None and pilot_hyps is None:
+        return None
+    return PilotAnalysis(
+        il1_pathway=pilot_il1,  # type: ignore[arg-type]
+        pilot_hypotheses=pilot_hyps,  # type: ignore[arg-type]
+    )
+
+
+_DEFAULT_RULES_BUNDLE: LoadedRulesBundle | None = None
+
+
+def get_default_rules_bundle(rules_bundle: LoadedRulesBundle | None = None) -> LoadedRulesBundle:
+    global _DEFAULT_RULES_BUNDLE
+    if rules_bundle is not None:
+        return rules_bundle
+    if _DEFAULT_RULES_BUNDLE is None:
+        default_rules_dir = Path(__file__).resolve().parent.parent / "rules"
+        _DEFAULT_RULES_BUNDLE = load_rules_bundle(default_rules_dir)
+    return _DEFAULT_RULES_BUNDLE
+
+
+def _extract_mapping(bundle: LoadedRulesBundle, attr_name: str) -> dict[str, object]:
+    raw = getattr(bundle, attr_name, None)
+    if isinstance(raw, dict):
+        return raw
+    return {}
+
+
+def _extract_spec_field(spec: object, field_names: tuple[str, ...]) -> str | None:
+    for name in field_names:
+        val = getattr(spec, name, None) if not isinstance(spec, dict) else spec.get(name)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return None
+
+
+def _rule_rationale(bundle: LoadedRulesBundle, rule_id: str, fallback: str) -> str:
+    rules_map = _extract_mapping(bundle, "rules")
+    spec = rules_map.get(rule_id)
+    if spec is None:
+        return fallback
+    template = _extract_spec_field(spec, ("rationale_template", "rationale", "description"))
+    if template is None or "{" in template or "}" in template:
+        return fallback
+    return template
+
+
+def _limitation_text(bundle: LoadedRulesBundle, limitation_id: str, fallback: str) -> str:
+    lims_map = _extract_mapping(bundle, "limitations")
+    spec = lims_map.get(limitation_id)
+    if spec is None:
+        return fallback
+    text_val = _extract_spec_field(spec, ("text", "message", "description"))
+    if text_val is None or "{" in text_val or "}" in text_val:
+        return fallback
+    return text_val
+
+
+def _resolve_program_panel(
+    panel: ProgramPanel,
+    bundle: LoadedRulesBundle,
+) -> ProgramPanel:
+    programs_map = _extract_mapping(bundle, "programs")
+    prog_id = getattr(panel, "program_id", None)
+    spec = programs_map.get(prog_id) if isinstance(prog_id, str) else None
+    if spec is None:
+        return panel
+
+    def _int_override(field: str, current: int) -> int:
+        raw_val = spec.get(field) if isinstance(spec, dict) else getattr(spec, field, None)
+        if isinstance(raw_val, int) and not isinstance(raw_val, bool):
+            return raw_val
+        return current
+
+    min_core_up = _int_override("min_core_up", panel.min_core_up)
+    min_total_up = _int_override("min_total_up", panel.min_total_up)
+    min_measured_un = _int_override("min_measured_for_unchanged", panel.min_measured_for_unchanged)
+    if (
+        min_core_up == panel.min_core_up
+        and min_total_up == panel.min_total_up
+        and min_measured_un == panel.min_measured_for_unchanged
+    ):
+        return panel
+    return panel.model_copy(
+        update={
+            "min_core_up": min_core_up,
+            "min_total_up": min_total_up,
+            "min_measured_for_unchanged": min_measured_un,
+        }
+    )
+
+
+def _spec_blocks_conditional(spec: object) -> bool:
+    if isinstance(spec, dict):
+        return spec.get("blocks_conditional_inference") is True
+    return getattr(spec, "blocks_conditional_inference", None) is True
+
+
+def _spec_text(spec: object) -> str | None:
+    val = spec.get("text") if isinstance(spec, dict) else getattr(spec, "text", None)
+    return val if isinstance(val, str) and val else None
+
+
+def _resolve_limitation_text(bundle: object | None, limitation_id: str, fallback: str) -> str:
+    lims_map = getattr(bundle, "limitations", None) or {}
+    spec = lims_map.get(limitation_id)
+    spec_text = getattr(spec, "text", None) if spec is not None else None
+    if isinstance(spec_text, str) and spec_text.strip():
+        return spec_text
+    return fallback
+
+
+def _has_blocking_limitation(limitations: list[object], bundle: LoadedRulesBundle) -> bool:
+    lims_map = _extract_mapping(bundle, "limitations")
+    blocked_texts: set[str] = set()
+    for spec in lims_map.values():
+        if _spec_blocks_conditional(spec):
+            spec_t = _spec_text(spec)
+            if spec_t is not None:
+                blocked_texts.add(spec_t)
+
+    for item in limitations:
+        if isinstance(item, dict):
+            if item.get("blocks_conditional_inference") is True:
+                return True
+            lim_id = item.get("limitation_id")
+            item_text = item.get("text")
+        elif isinstance(item, str):
+            lim_id = None
+            item_text = item
+        else:
+            if getattr(item, "blocks_conditional_inference", None) is True:
+                return True
+            lim_id = getattr(item, "limitation_id", None)
+            item_text = getattr(item, "text", None)
+
+        if isinstance(lim_id, str) and lim_id in lims_map and _spec_blocks_conditional(lims_map[lim_id]):
+            return True
+        if isinstance(item_text, str) and item_text in blocked_texts:
+            return True
+    return False
+
+
+def _resolve_inference_mode(
+    *,
+    missing_mandatory: list[str],
+    all_context_conflicts: list[object],
+    missing_key_context_for_conditional: bool,
+    has_blocking_conflict: bool,
+    has_blocking_limitation: bool,
+    has_direct_evidence_support: bool,
+    has_data_support_or_compat: bool,
+    has_data_distinguishability: bool,
+    forced_target_mode: str | None = None,
+) -> InferenceMode:
+    if forced_target_mode == "weak_inference":
+        return InferenceMode.WEAK_INFERENCE
+    if (
+        not missing_mandatory
+        and not all_context_conflicts
+        and not missing_key_context_for_conditional
+        and not has_blocking_conflict
+        and not has_blocking_limitation
+        and has_direct_evidence_support
+        and has_data_support_or_compat
+        and has_data_distinguishability
+    ):
+        return InferenceMode.CONDITIONAL_INFERENCE
+    return InferenceMode.WEAK_INFERENCE
+
+
+def run_hypothesis_engine(
+    payload: HypothesisEngineInput,
+    rules_bundle: LoadedRulesBundle | None = None,
+) -> HypothesisEngineOutput:
+    bundle = get_default_rules_bundle(rules_bundle)
+    _ = bundle.model_id
+    _pilot_il1, _pilot_hyps = _resolve_pilot_fields(payload)
     missing_mandatory = _find_missing_mandatory_fields(payload)
     missing_context = _find_missing_context_fields(payload)
     context_conflicts = _find_context_conflicts(payload)
@@ -603,13 +792,10 @@ def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOut
             },
             limitations=["Hard abstention triggered; hypothesis evaluation was not performed."],
             model_prior_notes=list(payload.model_prior_notes),
-            il1_pathway=None,
-            pilot_hypotheses=None,
+            pilot_analysis=_build_pilot_analysis(_pilot_il1, _pilot_hyps),
         )
 
-    _pilot_il1, _pilot_hyps = _resolve_pilot_fields(payload)
-
-    nfkb_act = _evaluate_program(payload.nfkb_activity_panel, payload.observations, payload.context.timepoint)
+    nfkb_act = _evaluate_program(_resolve_program_panel(payload.nfkb_activity_panel, bundle), payload.observations, payload.context.timepoint)
     nfkb_tgt = _evaluate_program(payload.nfkb_target_panel, payload.observations, payload.context.timepoint)
     hif_prog = _evaluate_program(payload.hif_panel, payload.observations, payload.context.timepoint)
     orth_prog = _evaluate_program(
@@ -658,9 +844,13 @@ def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOut
             )
 
     if not timepoint_known:
-        limitations.append(
-            "Timepoint is unknown; transient signaling dynamics (such as NF-kB activation) cannot be temporally anchored."
+        _ = _resolve_limitation_text(bundle, "L001", "Unknown timepoint.")
+        tp_msg = (
+            "Timepoint is unknown; transient signaling dynamics (such as NF-kB activation) "
+            "cannot be temporally anchored."
         )
+        if tp_msg not in limitations:
+            limitations.append(tp_msg)
 
     if is_bulk and payload.cell_composition_changed is True:
         _record_status_proposal(
@@ -668,8 +858,12 @@ def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOut
             "H4",
             "R001",
             DataStatus.COMPATIBLE,
-            "Composition change in bulk data is compatible with a population-shift explanation, "
-            "but does not by itself prove causality.",
+            _rule_rationale(
+                bundle,
+                "R001",
+                "Composition change in bulk data is compatible with a population-shift explanation, "
+                "but does not by itself prove causality.",
+            ),
         )
         limitations.append(
             "Bulk data shows composition change; per-cell attribution to H1-H3 remains limited without single-cell or sorted data."
@@ -691,14 +885,22 @@ def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOut
             "H2",
             "R002",
             DataStatus.COMPATIBLE,
-            "HIF program is up under hypoxia with known timepoint, consistent with H2 but not proving causality.",
+            _rule_rationale(
+                bundle,
+                "R002",
+                "HIF program is up under hypoxia with known timepoint, consistent with H2 but not proving causality.",
+            ),
         )
         _record_status_proposal(
             proposals_by_h,
             "H1",
             "R002",
             DataStatus.NOT_SUPPORTED_BY_DATA,
-            "NF-kB target program is unchanged at the known timepoint (does not exclude transient earlier activation).",
+            _rule_rationale(
+                bundle,
+                "R002",
+                "NF-kB target program is unchanged at the known timepoint (does not exclude transient earlier activation).",
+            ),
         )
         limitations.append(
             "NF-kB activation may be transient; an unchanged signature at the measured timepoint does not exclude earlier initiation."
@@ -715,7 +917,11 @@ def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOut
                 h_id,
                 "R003",
                 DataStatus.COMPATIBLE,
-                "Both NF-kB and HIF programs are up; pathways may cooperate and are not separable from current data.",
+                _rule_rationale(
+                    bundle,
+                    "R003",
+                    "Both NF-kB and HIF programs are up; pathways may cooperate and are not separable from current data.",
+                ),
             )
 
     if (
@@ -728,7 +934,11 @@ def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOut
             "H1",
             "R004",
             DataStatus.COMPATIBLE,
-            "NF-kB activity and target program are up while HIF program is not elevated.",
+            _rule_rationale(
+                bundle,
+                "R004",
+                "NF-kB activity and target program are up while HIF program is not elevated.",
+            ),
         )
         if hif_prog == ProgramStatus.NOT_MEASURED:
             _record_status_proposal(
@@ -736,7 +946,7 @@ def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOut
                 "H2",
                 "R004",
                 DataStatus.NOT_ASSESSED,
-                "HIF program was not measured.",
+                _rule_rationale(bundle, "R004", "HIF program was not measured."),
             )
 
     if orth_prog == ProgramStatus.UP and payload.cell_composition_changed is not True:
@@ -745,7 +955,11 @@ def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOut
             "H3",
             "R005",
             DataStatus.COMPATIBLE,
-            "Orthogonal macrophage state program is up without confirmed composition shift.",
+            _rule_rationale(
+                bundle,
+                "R005",
+                "Orthogonal macrophage state program is up without confirmed composition shift.",
+            ),
         )
     elif orth_prog == ProgramStatus.NOT_MEASURED:
         limitations.append("No orthogonal macrophage-state markers were measured to assess H3.")
@@ -806,25 +1020,54 @@ def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOut
         )
         or any(ev.data_status == DataStatus.NOT_SUPPORTED_BY_DATA for ev in evaluations.values())
     )
-    has_blocking_conflict = bool(rule_conflicts) or any(ev_conflicts.values()) or bool(all_context_conflicts)
+    matched_rule_conflicts = evaluate_rule_conflicts(
+        bundle,
+        observations=payload.observations,
+        program_statuses=program_statuses,
+        active_hypotheses={
+            h_id for h_id, ev_item in evaluations.items() if ev_item.data_status == DataStatus.SUPPORTED
+        },
+    )
+    triggered_rule_ids = [
+        item.description.split("]", 1)[0].lstrip("[")
+        for item in matched_rule_conflicts
+        if item.description.startswith("[") and "]" in item.description
+    ]
+    forced_target_mode = resolve_rule_conflict_target_mode(bundle, triggered_rule_ids)
+    has_blocking_conflict = (
+        bool(rule_conflicts)
+        or any(ev_conflicts.values())
+        or bool(all_context_conflicts)
+    )
+    blocking_limitation = _has_blocking_limitation(limitations, bundle)
+    if _is_missing(payload.context.condition.oxygen_level):
+        l002_text = _resolve_limitation_text(bundle, "L002", "Unknown oxygen level.")
+        if l002_text not in limitations:
+            limitations.append(l002_text)
+    if any(status == ProgramStatus.NOT_MEASURED for status in program_statuses.values()):
+        l004_text = _resolve_limitation_text(bundle, "L004", "Some expected markers are NOT_MEASURED.")
+        if l004_text not in limitations:
+            limitations.append(l004_text)
+    if has_blocking_conflict:
+        l003_text = _resolve_limitation_text(bundle, "L003", "Conflicting evidence across core programs.")
+        if l003_text not in limitations:
+            limitations.append(l003_text)
     missing_key_context_for_conditional = (
         payload.data_type is None
         or _is_missing(payload.context.condition.oxygen_level)
         or not timepoint_known
     )
-
-    if (
-        not missing_mandatory
-        and not all_context_conflicts
-        and not missing_key_context_for_conditional
-        and not has_blocking_conflict
-        and has_direct_evidence_support
-        and has_data_support_or_compat
-        and has_data_distinguishability
-    ):
-        mode = InferenceMode.CONDITIONAL_INFERENCE
-    else:
-        mode = InferenceMode.WEAK_INFERENCE
+    mode = _resolve_inference_mode(
+        missing_mandatory=missing_mandatory,
+        all_context_conflicts=all_context_conflicts,
+        missing_key_context_for_conditional=missing_key_context_for_conditional,
+        has_blocking_conflict=has_blocking_conflict,
+        has_blocking_limitation=blocking_limitation,
+        has_direct_evidence_support=has_direct_evidence_support,
+        has_data_support_or_compat=has_data_support_or_compat,
+        has_data_distinguishability=has_data_distinguishability,
+        forced_target_mode=forced_target_mode,
+    )
 
     return HypothesisEngineOutput(
         query_id=payload.query_id,
@@ -842,7 +1085,5 @@ def run_hypothesis_engine(payload: HypothesisEngineInput) -> HypothesisEngineOut
         discriminating_measurements=measurements,
         limitations=limitations,
         model_prior_notes=list(payload.model_prior_notes),
-        il1_pathway=_pilot_il1,
-        pilot_hypotheses=_pilot_hyps,
+        pilot_analysis=_build_pilot_analysis(_pilot_il1, _pilot_hyps),
     )
-

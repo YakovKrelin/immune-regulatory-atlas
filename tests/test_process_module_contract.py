@@ -1,4 +1,4 @@
-﻿import json
+import json
 from pathlib import Path
 
 import pytest
@@ -63,3 +63,21 @@ def test_biological_cases_structure_and_declared_in_contract():
 
     for case_id in contract.regression_cases:
         assert (CASES_DIR / f"{case_id}.json").exists(), f"Missing case file for {case_id}"
+
+import pytest
+from pydantic import ValidationError
+
+from process_module_contract import ContextOperator, ContextRule
+
+
+def test_context_rule_value_presence_validation() -> None:
+    # MISSING and PRESENT must not specify a value
+    for op in (ContextOperator.MISSING, ContextOperator.PRESENT):
+        with pytest.raises(ValidationError, match="must not specify a value"):
+            ContextRule(field="cytokine_level", operator=op, value="high")
+
+    # Non-presence operators require a value
+    value_ops = [member for member in ContextOperator if member not in (ContextOperator.MISSING, ContextOperator.PRESENT)]
+    for op in value_ops:
+        with pytest.raises(ValidationError, match="requires a value"):
+            ContextRule(field="cytokine_level", operator=op, value=None)

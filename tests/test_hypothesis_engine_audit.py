@@ -47,22 +47,17 @@ def _panel(
 
 def _obs(
     entity: str,
-    direction: SignalDirection | str = SignalDirection.UP,
-    *,
-    level: MeasurementLevel | str | None = MeasurementLevel.MRNA,
-    timepoint: str | None = "6h",
+    direction: SignalDirection,
+    level: MeasurementLevel = MeasurementLevel.MRNA,
+    observation_id: str = "obs-audit",
+    assay: str = "RNA-seq",
 ) -> Observation:
-    resolved_dir = (
-        direction
-        if isinstance(direction, SignalDirection)
-        else SignalDirection(direction)
-    )
-    return Observation.model_construct(
+    return Observation(
+        observation_id=observation_id,
         entity=entity,
         level=level,
-        direction=resolved_dir,
-        timepoint=timepoint,
-        resolve_direction=lambda d=resolved_dir: d,
+        direction=direction,
+        assay=assay,
     )
 
 
@@ -184,8 +179,7 @@ def test_engine_hard_abstention_on_context_conflict(monkeypatch: pytest.MonkeyPa
     assert out.mode == InferenceMode.HARD_ABSTENTION
     assert out.abstention_reason is not None
     assert "oxygen_level" in out.abstention_reason or "Hypoxia" in out.abstention_reason
-    assert out.il1_pathway is None
-    assert out.pilot_hypotheses is None
+    assert out.pilot_analysis is None
     for h_eval in out.hypotheses.values():
         assert h_eval.data_status == DataStatus.NOT_ASSESSED
         assert h_eval.decision_status == DecisionStatus.NOT_ASSESSED

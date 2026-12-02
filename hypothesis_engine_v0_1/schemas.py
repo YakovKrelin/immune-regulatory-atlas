@@ -336,6 +336,11 @@ class PilotHypothesisSummary(BaseModel):
     active: bool | None = None
 
 
+class PilotAnalysis(BaseModel):
+    il1_pathway: IL1PathwayEvaluation | None = None
+    pilot_hypotheses: dict[str, PilotHypothesisSummary] | None = None
+
+
 class HypothesisEngineOutput(BaseModel):
     query_id: str
     scenario: str
@@ -352,8 +357,7 @@ class HypothesisEngineOutput(BaseModel):
     discriminating_measurements: list[DiscriminatingMeasurement] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
     model_prior_notes: list[ModelPriorKnowledgeNote] = Field(default_factory=list)
-    il1_pathway: IL1PathwayEvaluation | None = None
-    pilot_hypotheses: dict[str, PilotHypothesisSummary] | None = None
+    pilot_analysis: PilotAnalysis | None = None
 
 
 def parse_oxygen_percent(oxygen_level: str | None) -> float | None:
