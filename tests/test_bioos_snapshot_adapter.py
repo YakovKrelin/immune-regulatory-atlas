@@ -1,4 +1,4 @@
-from unittest.mock import patch
+﻿from unittest.mock import patch
 
 from bioos.engine.graph_snapshot import RegulatoryGraphSnapshot
 from bioos.experimental.bifurcation_pilot import Direction, InferenceMode, Observation
@@ -126,3 +126,32 @@ def test_adapter_extra_edge_and_duplicate_branches():
     with patch("bioos.experimental.snapshot_adapter.rank_snapshot_paths_v02", return_value=dup_ranking):
         report = run_bifurcation_from_snapshot(snap, obs, expected_sign="+")
     assert report.conflicts.count("counter-sign conflict in TNF_IL6 (count=1, ratio=0.1)") == 1
+
+def test_run_bifurcation_from_snapshot_downgrades_conditional_inference_on_conflict():
+    snap = _make_snapshot(
+        target_context={
+            "species": "Homo sapiens",
+            "tissue": "T cell",
+            "condition": "LPS",
+            "timepoint": "6h",
+            "measurement_level": "protein",
+        },
+        candidates=[],
+    )
+    obs = [Observation(marker_or_entity="TNF", direction=Direction.UP, measurement_level="protein")]
+    fake_ranking = {
+        "ranked_paths": [
+            {
+                "path_id": "TNF_ONLY",
+                "adjusted_net_score": 0.9,
+                "counter_sign_count": 1,
+                "counter_sign_ratio": 0.5,
+                "sign": "-",
+            }
+        ]
+    }
+    with patch("bioos.experimental.snapshot_adapter.rank_snapshot_paths_v02", return_value=fake_ranking):
+        report = run_bifurcation_from_snapshot(snap, obs, expected_sign="+")
+
+    assert any("counter-sign conflict in TNF_ONLY" in c for c in report.conflicts)
+    assert report.mode == InferenceMode.WEAK_INFERENCE
