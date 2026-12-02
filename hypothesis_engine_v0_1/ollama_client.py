@@ -117,8 +117,9 @@ class OllamaExplanationClient:
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace") if exc.fp else str(exc)
             raise RuntimeError(f"Ollama HTTP error {exc.code}: {detail}") from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(f"Failed to reach Ollama at {url}: {exc.reason}") from exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            reason = getattr(exc, "reason", exc)
+            raise RuntimeError(f"Failed to reach Ollama at {url} (model={self.config.model!r}): {reason}") from exc
 
         data = json.loads(raw_text)
         if self.config.endpoint == "generate":
