@@ -15,18 +15,20 @@ def evaluate_il1_pathway(observations: list[dict[str, Any]]) -> dict[str, Any]:
     il1a_seen = False
 
     for obs in observations:
-        entity = str(obs.get("entity", "")).upper()
+        raw_entity = str(obs.get("entity", ""))
+        entity = raw_entity.upper()
         level = str(obs.get("level", "")).lower()
         assay = str(obs.get("assay", "")).lower()
         direction = str(obs.get("direction", "")).lower()
         is_up = direction in {"increase", "up", "elevated"}
 
-        if entity == "IL1B":
+        is_pro_il1b_entity = entity in {"PRO-IL1B", "PRO_IL1B", "PROIL1B"}
+        if entity == "IL1B" or is_pro_il1b_entity:
             if level == "mrna" or "rna" in assay or "qpcr" in assay:
                 il1b_mrna_seen = True
                 if is_up:
                     il1b_mrna_up = True
-            if "pro" in level or "pro" in entity.lower():
+            if is_pro_il1b_entity or "pro" in level or "pro" in raw_entity.lower():
                 pro_il1b_seen = True
             if "mature" in level:
                 mature_il1b_seen = True
@@ -86,10 +88,9 @@ def evaluate_il6_hypoxia_pilot(payload: dict[str, Any]) -> dict[str, Any]:
 
     has_organism = bool(context.get("organism"))
     has_cell_type = bool(context.get("cell_type"))
-    has_condition = bool(
-        condition.get("oxygen")
-        or condition.get("stimulus")
-        or context.get("condition")
+    has_condition = any(
+        bool(str(condition.get(k) or "").strip())
+        for k in ("oxygen", "oxygen_level", "stimulus", "co_stimulus")
     )
     il6_obs = [
         obs for obs in observations if str(obs.get("entity", "")).upper() == "IL6"

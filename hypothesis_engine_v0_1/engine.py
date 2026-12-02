@@ -562,29 +562,11 @@ def evaluate_pairwise_relation(
     )
 
 
-def _build_pilot_fallback_payload(payload: HypothesisEngineInput) -> dict[str, object]:
-    return {
-        "query_id": payload.query_id,
-        "scenario": payload.scenario,
-        "data_type": payload.data_type.value if payload.data_type else "",
-        "target": {"entity": "IL6", "level": "mRNA"},
-        "context": {
-            "organism": payload.context.organism or "Homo sapiens",
-            "cell_type": payload.context.cell_type or "Macrophage",
-            "condition": {"oxygen": "Hypoxia"},
-        },
-        "observations": [
-            {"entity": "IL6", "level": "mRNA", "direction": "up"},
-            *[o.model_dump() for o in payload.observations],
-        ],
-    }
-
-
 def _resolve_pilot_fields(payload: HypothesisEngineInput):
     res = evaluate_il6_hypoxia_pilot(payload.model_dump())
     if res.get("mode") == "hard_abstention":
-        res = evaluate_il6_hypoxia_pilot(_build_pilot_fallback_payload(payload))
-    return res["il1_pathway"], res["hypotheses"]
+        return None, None
+    return res.get("il1_pathway"), res.get("hypotheses")
 
 
 def _build_pilot_analysis(

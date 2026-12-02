@@ -189,6 +189,7 @@ def test_run_hypothesis_engine_populates_il1_pathway_and_pilot_hypotheses() -> N
                 "cell_type": "Macrophage",
                 "timepoint": "12h",
                 "condition": {"oxygen": "Hypoxia", "oxygen_level": "1% O2", "stimulus": "None"},
+                "study_design": {"control": "normoxia_vehicle"},
             },
             "observations": [
                 {"observation_id": "O1", "entity": "IL6", "assay": "RNA-seq", "level": "mRNA", "direction": "up", "value": 1.8, "unit": "log2FC", "fdr": 0.01},
