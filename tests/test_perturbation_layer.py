@@ -1,0 +1,97 @@
+from __future__ import annotations
+
+import pytest
+
+from hypothesis_engine_v0_1.perturbation_layer import (
+    ExpectedEffectDirection,
+    PerturbationEvaluation,
+    PerturbationLayer,
+    PerturbationSpec,
+    PerturbationType,
+)
+
+
+def test_matching_perturbation_confirms_hypothesis_expectation() -> None:
+    layer = PerturbationLayer()
+    spec = PerturbationSpec(
+        perturbation_id="PERT_HIF1A_KD",
+        target_entity="HIF1A",
+        perturbation_type=PerturbationType.KNOCKDOWN,
+        expected_direction=ExpectedEffectDirection.DECREASE,
+        context={"cell_type": "macrophage", "oxygen": "1%"},
+        dosage_or_duration="48h siRNA",
+    )
+    layer.register_perturbation(spec)
+
+    ev = layer.evaluate_hypothesis(
+        perturbation_id="PERT_HIF1A_KD",
+        hypothesis_id="H_HIF1A_DRIVES_IL6",
+        observed_direction=ExpectedEffectDirection.DECREASE,
+        notes="IL6 transcript reduced across replicates.",
+    )
+
+    assert isinstance(ev, PerturbationEvaluation)
+    assert ev.matches_expectation is True
+    assert ev.is_conclusive is True
+    assert len(layer.evaluations_for_hypothesis("H_HIF1A_DRIVES_IL6")) == 1
+
+
+def test_opposing_perturbation_outcome_does_not_match_expectation() -> None:
+    layer = PerturbationLayer()
+    spec = PerturbationSpec(
+        perturbation_id="PERT_LPS_STIM",
+        target_entity="TLR4",
+        perturbation_type=PerturbationType.CYTOKINE_STIMULATION,
+        expected_direction=ExpectedEffectDirection.INCREASE,
+    )
+    layer.register_perturbation(spec)
+
+    ev = layer.evaluate_hypothesis(
+        perturbation_id="PERT_LPS_STIM",
+        hypothesis_id="H_TLR4_ACTIVATES_PROGRAM",
+        observed_direction=ExpectedEffectDirection.DECREASE,
+    )
+
+    assert ev.is_conclusive is True
+    assert ev.matches_expectation is False
+
+
+def test_context_dependent_expectation_is_not_conclusive() -> None:
+    layer = PerturbationLayer()
+    spec = PerturbationSpec(
+        perturbation_id="PERT_CTX_01",
+        target_entity="STAT3",
+        perturbation_type=PerturbationType.SMALL_MOLECULE_INHIBITION,
+        expected_direction=ExpectedEffectDirection.CONTEXT_DEPENDENT,
+    )
+    layer.register_perturbation(spec)
+
+    ev = layer.evaluate_hypothesis(
+        perturbation_id="PERT_CTX_01",
+        hypothesis_id="H_STAT3_MODULATION",
+        observed_direction=ExpectedEffectDirection.INCREASE,
+    )
+
+    assert ev.is_conclusive is False
+    assert ev.matches_expectation is False
+
+
+def test_duplicate_perturbation_and_unknown_id_raise_errors() -> None:
+    layer = PerturbationLayer()
+    spec = PerturbationSpec(
+        perturbation_id="PERT_DUP",
+        target_entity="IL1B",
+        perturbation_type=PerturbationType.KNOCKOUT,
+        expected_direction=ExpectedEffectDirection.DECREASE,
+    )
+    layer.register_perturbation(spec)
+
+    with pytest.raises(ValueError, match="Duplicate perturbation_id"):
+        layer.register_perturbation(spec)
+
+    with pytest.raises(KeyError, match="Unknown perturbation_id"):
+        layer.evaluate_hypothesis(
+            perturbation_id="PERT_MISSING",
+            hypothesis_id="H_ANY",
+            observed_direction=ExpectedEffectDirection.NO_CHANGE,
+        )
