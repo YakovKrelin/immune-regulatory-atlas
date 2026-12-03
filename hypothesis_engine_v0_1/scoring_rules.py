@@ -155,3 +155,45 @@ def evaluate_weighted_hypothesis(
         triggered_rules=rules,
         contributions=contributions,
     )
+
+def policy_from_rules_bundle(
+    rules_bundle: object | None,
+    *,
+    source_weights: dict[str, float] | None = None,
+    default_source_weight: float | None = None,
+    conflict_penalty_factor: float | None = None,
+    min_support_threshold: float | None = None,
+) -> ScoringPolicy:
+    """Build a ScoringPolicy from LoadedRulesBundle.scoring_policy with explicit overrides."""
+    spec = getattr(rules_bundle, "scoring_policy", None) if rules_bundle is not None else None
+
+    spec_weights = getattr(spec, "source_weights", None) if spec is not None else None
+    merged_weights: dict[str, float] = (
+        dict(spec_weights) if isinstance(spec_weights, dict) else {}
+    )
+    if source_weights:
+        merged_weights.update({str(k): float(v) for k, v in source_weights.items()})
+
+    resolved_default_weight = (
+        float(default_source_weight)
+        if default_source_weight is not None
+        else float(getattr(spec, "default_source_weight", 1.0))
+    )
+    resolved_penalty = (
+        float(conflict_penalty_factor)
+        if conflict_penalty_factor is not None
+        else float(getattr(spec, "conflict_penalty_factor", 0.5))
+    )
+    resolved_threshold = (
+        float(min_support_threshold)
+        if min_support_threshold is not None
+        else float(getattr(spec, "min_support_threshold", 0.5))
+    )
+
+    return ScoringPolicy(
+        source_weights=merged_weights,
+        default_source_weight=resolved_default_weight,
+        conflict_penalty_factor=resolved_penalty,
+        min_support_threshold=resolved_threshold,
+    )
+

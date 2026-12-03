@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from collections import defaultdict
 from pathlib import Path
 
@@ -295,6 +297,7 @@ def _merge_hypothesis_proposals(
     evidence_conflict: bool,
     supporting_ids: list[str],
     contradicting_ids: list[str],
+    rules_bundle: object | None = None,
 ) -> tuple[HypothesisEvaluation, list[RuleConflict]]:
     generated_conflicts: list[RuleConflict] = []
 
@@ -340,8 +343,9 @@ def _merge_hypothesis_proposals(
             generated_conflicts,
         )
 
+    active_precedence = _resolve_status_precedence(rules_bundle)
     sorted_informative = sorted(
-        informative_proposals, key=lambda item: STATUS_PRECEDENCE[item[1]], reverse=True
+        informative_proposals, key=lambda item: active_precedence.get(item[1], STATUS_PRECEDENCE[item[1]]), reverse=True
     )
     winning_rule, winning_status, winning_reason = sorted_informative[0]
     distinct_informative_statuses = {p[1] for p in informative_proposals}
@@ -384,6 +388,23 @@ def _merge_hypothesis_proposals(
         ),
         generated_conflicts,
     )
+
+
+
+def _resolve_status_precedence(rules_bundle: object | None) -> dict[DataStatus, int]:
+    resolved = dict(STATUS_PRECEDENCE)
+    raw_map = getattr(rules_bundle, "status_precedence", None) if rules_bundle is not None else None
+    if isinstance(raw_map, Mapping):
+        for key, rank in raw_map.items():
+            matched_status: DataStatus | None = None
+            key_str = str(key).strip().lower()
+            for status_member in DataStatus:
+                if status_member.value.lower() == key_str or status_member.name.lower() == key_str:
+                    matched_status = status_member
+                    break
+            if matched_status is not None:
+                resolved[matched_status] = int(rank)
+    return resolved
 
 
 def _build_discriminating_measurements(
@@ -985,6 +1006,7 @@ def run_hypothesis_engine(
             evidence_conflict=ev_conflicts[h_id],
             supporting_ids=ev_supporting[h_id],
             contradicting_ids=ev_contradicting[h_id],
+            rules_bundle=rules_bundle,
         )
         evaluations[h_id] = ev
         rule_conflicts.extend(h_conflicts)

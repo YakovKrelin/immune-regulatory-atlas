@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Mapping
@@ -199,6 +199,16 @@ class LoadedRulesBundle:
     limitations: Mapping[str, LimitationSpec]
     measurements: MeasurementCatalogSpec
     oxygen_thresholds: OxygenThresholdsSpec = OxygenThresholdsSpec()
+    target_mode_precedence: tuple[str, ...] = ("hard_abstention", "weak_inference")
+    status_precedence: Mapping[str, int] = field(
+        default_factory=lambda: {
+            "contradicted": 5,
+            "not_supported_by_data": 4,
+            "supported": 3,
+            "compatible": 2,
+            "not_assessed": 1,
+        }
+    )
     negative_evidence_tokens: NegativeEvidenceTokensSpec = NegativeEvidenceTokensSpec()
     governance: GovernanceSpec = GovernanceSpec(
         rule_set_id="il6_hypoxia_macrophage_rules",
@@ -339,6 +349,15 @@ def compute_rules_bundle_hash(bundle: LoadedRulesBundle) -> str:
         "required_context_fields": list(bundle.required_context_fields),
         "optional_context_fields": list(bundle.optional_context_fields),
         "thresholds": dict(sorted(bundle.thresholds.items())),
+        "scoring_policy": {
+            "source_weights": {
+                k: bundle.scoring_policy.source_weights[k]
+                for k in sorted(bundle.scoring_policy.source_weights.keys())
+            },
+            "default_source_weight": bundle.scoring_policy.default_source_weight,
+            "conflict_penalty_factor": bundle.scoring_policy.conflict_penalty_factor,
+            "min_support_threshold": bundle.scoring_policy.min_support_threshold,
+        },
         "governance": {
             "rule_set_id": bundle.governance.rule_set_id,
             "version": bundle.governance.version,
@@ -364,6 +383,8 @@ def compute_rules_bundle_hash(bundle: LoadedRulesBundle) -> str:
         "hypothesis_ids": sorted(bundle.hypotheses.keys()),
         "program_ids": sorted(bundle.programs.keys()),
         "conflict_ids": sorted(bundle.conflicts.keys()),
+        "target_mode_precedence": list(bundle.target_mode_precedence),
+        "status_precedence": dict(sorted(bundle.status_precedence.items())),
         "limitation_ids": sorted(bundle.limitations.keys()),
     }
     encoded = json.dumps(canonical_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -386,6 +407,56 @@ def _parse_governance(raw_val: Any) -> GovernanceSpec:
     )
 
 
+
+def _parse_target_mode_precedence(raw_val: Any) -> tuple[str, ...]:
+    default_modes = ("hard_abstention", "weak_inference")
+    if raw_val is None:
+        return default_modes
+    items = _require_str_list(raw_val, "conflicts.target_mode_precedence", allow_empty=False)
+    allowed = {"hard_abstention", "weak_inference"}
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for mode in items:
+        if mode not in allowed:
+            raise RulesValidationError(f"Unsupported target_mode in conflicts.target_mode_precedence: {mode!r}")
+        if mode in seen:
+            raise RulesValidationError(f"Duplicate target_mode in conflicts.target_mode_precedence: {mode!r}")
+        seen.add(mode)
+        ordered.append(mode)
+    return tuple(ordered)
+
+
+
+def _parse_status_precedence(raw_val: Any) -> dict[str, int]:
+    default_order = (
+        "contradicted",
+        "not_supported_by_data",
+        "supported",
+        "compatible",
+        "not_assessed",
+    )
+    if raw_val is None:
+        return {name: len(default_order) - idx for idx, name in enumerate(default_order)}
+    items = _require_str_list(raw_val, "conflicts.status_precedence", allow_empty=False)
+    allowed = set(default_order)
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for status_name in items:
+        normalized = status_name.strip().lower()
+        if normalized not in allowed:
+            raise RulesValidationError(
+                f"Unsupported status in conflicts.status_precedence: {status_name!r}"
+            )
+        if normalized in seen:
+            raise RulesValidationError(
+                f"Duplicate status in conflicts.status_precedence: {status_name!r}"
+            )
+        seen.add(normalized)
+        ordered.append(normalized)
+    total = len(ordered)
+    return {name: total - idx for idx, name in enumerate(ordered)}
+
+
 def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     base_path = Path(rules_dir)
     if not base_path.is_dir():
@@ -406,7 +477,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     )
     _reject_unknown_keys(hypotheses_raw, {"schema_version", "hypotheses"}, "hypotheses.yaml")
     _reject_unknown_keys(programs_raw, {"schema_version", "programs"}, "programs.yaml")
-    _reject_unknown_keys(conflicts_raw, {"schema_version", "conflicts", "negative_evidence_tokens"}, "conflicts.yaml")
+    _reject_unknown_keys(conflicts_raw, {"schema_version", "conflicts", "negative_evidence_tokens", "target_mode_precedence", "status_precedence"}, "conflicts.yaml")
     _reject_unknown_keys(limitations_raw, {"schema_version", "limitations"}, "limitations.yaml")
     _reject_unknown_keys(
         measurements_raw,
@@ -919,6 +990,8 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         min_support_threshold=min_support_threshold,
     )
 
+    target_mode_precedence = _parse_target_mode_precedence(conflicts_raw.get("target_mode_precedence"))
+    status_precedence = _parse_status_precedence(conflicts_raw.get("status_precedence"))
     return LoadedRulesBundle(
         schema_version=schema_version,
         model_id=model_id,
@@ -935,6 +1008,8 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         limitations=MappingProxyType(limitations),
         measurements=measurements_spec,
         oxygen_thresholds=oxygen_thresholds,
+        target_mode_precedence=target_mode_precedence,
+        status_precedence=_freeze_mapping(status_precedence),
         negative_evidence_tokens=negative_evidence_tokens,
         governance=governance,
     )
