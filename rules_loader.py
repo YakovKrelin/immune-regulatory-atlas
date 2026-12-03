@@ -652,7 +652,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         if severity not in ALLOWED_SEVERITIES:
             raise RulesValidationError(f"limitations[{idx}].severity '{severity}' is invalid.")
         target_mode_raw = lim.get("target_mode")
-        target_mode: str | None
+        target_mode: str | None = None
         if target_mode_raw is None:
             target_mode = None
         else:
@@ -778,7 +778,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         )
 
         lim_ref_raw = r_map.get("attach_limitation")
-        attach_limitation: str | None
+        attach_limitation: str | None = None
         if lim_ref_raw is None:
             attach_limitation = None
         else:

@@ -248,11 +248,13 @@ def _evaluate_program(
 
 def _derive_evidence_details(
     payload: HypothesisEngineInput,
+    rules_bundle: object | None = None,
 ) -> tuple[dict[str, EvidenceStatus], dict[str, bool], dict[str, list[str]], dict[str, list[str]]]:
-    statuses: dict[str, EvidenceStatus] = {h_id: EvidenceStatus.NOT_ASSESSED for h_id in HYPOTHESIS_NAMES}
-    conflicts: dict[str, bool] = {h_id: False for h_id in HYPOTHESIS_NAMES}
-    supporting: dict[str, list[str]] = {h_id: [] for h_id in HYPOTHESIS_NAMES}
-    contradicting: dict[str, list[str]] = {h_id: [] for h_id in HYPOTHESIS_NAMES}
+    hypothesis_ids = _resolve_hypothesis_ids(rules_bundle)
+    statuses: dict[str, EvidenceStatus] = {h_id: EvidenceStatus.NOT_ASSESSED for h_id in hypothesis_ids}
+    conflicts: dict[str, bool] = {h_id: False for h_id in hypothesis_ids}
+    supporting: dict[str, list[str]] = {h_id: [] for h_id in hypothesis_ids}
+    contradicting: dict[str, list[str]] = {h_id: [] for h_id in hypothesis_ids}
 
     for rec in payload.evidence_records:
         if not rec.curated:
@@ -264,7 +266,7 @@ def _derive_evidence_details(
             if h_id in contradicting:
                 contradicting[h_id].append(rec.evidence_id)
 
-    for h_id in HYPOTHESIS_NAMES:
+    for h_id in hypothesis_ids:
         has_sup = bool(supporting[h_id])
         has_con = bool(contradicting[h_id])
         if has_sup and has_con:
@@ -305,7 +307,7 @@ def _merge_hypothesis_proposals(
         return (
             HypothesisEvaluation(
                 hypothesis_id=h_id,
-                name=HYPOTHESIS_NAMES[h_id],
+                name=_resolve_hypothesis_title(h_id, rules_bundle),
                 evidence_status=evidence_status,
                 evidence_conflict=evidence_conflict,
                 supporting_evidence=supporting_ids,
@@ -328,7 +330,7 @@ def _merge_hypothesis_proposals(
         return (
             HypothesisEvaluation(
                 hypothesis_id=h_id,
-                name=HYPOTHESIS_NAMES[h_id],
+                name=_resolve_hypothesis_title(h_id, rules_bundle),
                 evidence_status=evidence_status,
                 evidence_conflict=evidence_conflict,
                 supporting_evidence=supporting_ids,
@@ -374,7 +376,7 @@ def _merge_hypothesis_proposals(
     return (
         HypothesisEvaluation(
             hypothesis_id=h_id,
-            name=HYPOTHESIS_NAMES[h_id],
+            name=_resolve_hypothesis_title(h_id, rules_bundle),
             evidence_status=evidence_status,
             evidence_conflict=evidence_conflict,
             supporting_evidence=supporting_ids,
@@ -405,6 +407,40 @@ def _resolve_status_precedence(rules_bundle: object | None) -> dict[DataStatus, 
             if matched_status is not None:
                 resolved[matched_status] = int(rank)
     return resolved
+
+
+def _resolve_hypothesis_ids(rules_bundle: object | None) -> list[str]:
+    raw_hyps = getattr(rules_bundle, "hypotheses", None) if rules_bundle is not None else None
+    if isinstance(raw_hyps, Mapping) and raw_hyps:
+        return list(raw_hyps.keys())
+    return list(HYPOTHESIS_NAMES.keys())
+
+
+def _resolve_hypothesis_title(h_id: str, rules_bundle: object | None) -> str:
+    raw_hyps = getattr(rules_bundle, "hypotheses", None) if rules_bundle is not None else None
+    if isinstance(raw_hyps, Mapping) and h_id in raw_hyps:
+        spec = raw_hyps[h_id]
+        title = getattr(spec, "title", None)
+        if isinstance(title, str) and title.strip():
+            return title.strip()
+        if isinstance(spec, Mapping):
+            mapped_title = spec.get("title")
+            if isinstance(mapped_title, str) and mapped_title.strip():
+                return mapped_title.strip()
+    return HYPOTHESIS_NAMES.get(h_id, h_id)
+
+
+def _resolve_rule_set_version(rules_bundle: object | None) -> str:
+    governance = getattr(rules_bundle, "governance", None) if rules_bundle is not None else None
+    if governance is not None:
+        rule_set_id = getattr(governance, "rule_set_id", None)
+        version = getattr(governance, "version", None)
+        if isinstance(rule_set_id, str) and rule_set_id.strip():
+            if isinstance(version, str) and version.strip():
+                return f"{rule_set_id.strip()}_v{version.strip()}"
+            return rule_set_id.strip()
+    return RULE_SET_VERSION
+
 
 
 def _build_discriminating_measurements(
@@ -517,13 +553,8 @@ def evaluate_pairwise_relation(
         nfkb_act = program_statuses["NFKB_ACTIVITY"]
         nfkb_tgt = program_statuses["NFKB_TARGET_PROGRAM"]
         hif_prog = program_statuses["HIF_PROGRAM"]
-        if (
-            first.data_status == DataStatus.COMPATIBLE
-            and second.data_status == DataStatus.COMPATIBLE
-            and nfkb_act == ProgramStatus.UP
-            and nfkb_tgt == ProgramStatus.UP
-            and hif_prog == ProgramStatus.UP
-        ):
+        _cond_l556: bool = (first.data_status == DataStatus.COMPATIBLE and second.data_status == DataStatus.COMPATIBLE and nfkb_act == ProgramStatus.UP and nfkb_tgt == ProgramStatus.UP and hif_prog == ProgramStatus.UP)
+        if _cond_l556:
             return PairwiseRelation(
                 hypotheses=("H1", "H2"),
                 relation=PairwiseRelationType.NON_EXCLUSIVE_NOT_SEPARABLE,
@@ -680,11 +711,8 @@ def _resolve_program_panel(
     min_core_up = _int_override("min_core_up", panel.min_core_up)
     min_total_up = _int_override("min_total_up", panel.min_total_up)
     min_measured_un = _int_override("min_measured_for_unchanged", panel.min_measured_for_unchanged)
-    if (
-        min_core_up == panel.min_core_up
-        and min_total_up == panel.min_total_up
-        and min_measured_un == panel.min_measured_for_unchanged
-    ):
+    _cond_l719: bool = (min_core_up == panel.min_core_up and min_total_up == panel.min_total_up and min_measured_un == panel.min_measured_for_unchanged)
+    if _cond_l719:
         return panel
     return panel.model_copy(
         update={
@@ -760,16 +788,8 @@ def _resolve_inference_mode(
 ) -> InferenceMode:
     if forced_target_mode == "weak_inference":
         return InferenceMode.WEAK_INFERENCE
-    if (
-        not missing_mandatory
-        and not all_context_conflicts
-        and not missing_key_context_for_conditional
-        and not has_blocking_conflict
-        and not has_blocking_limitation
-        and has_direct_evidence_support
-        and has_data_support_or_compat
-        and has_data_distinguishability
-    ):
+    _cond_l799: bool = (not missing_mandatory and not all_context_conflicts and not missing_key_context_for_conditional and not has_blocking_conflict and not has_blocking_limitation and has_direct_evidence_support and has_data_support_or_compat and has_data_distinguishability)
+    if _cond_l799:
         return InferenceMode.CONDITIONAL_INFERENCE
     return InferenceMode.WEAK_INFERENCE
 
@@ -790,7 +810,7 @@ def run_hypothesis_engine(
     _ = obs_grouped
     all_context_conflicts = context_conflicts + obs_conflicts
 
-    ev_statuses, ev_conflicts, ev_supporting, ev_contradicting = _derive_evidence_details(payload)
+    ev_statuses, ev_conflicts, ev_supporting, ev_contradicting = _derive_evidence_details(payload, bundle)
 
     if missing_mandatory or context_conflicts:
         reason_parts: list[str] = []
@@ -801,7 +821,7 @@ def run_hypothesis_engine(
         return HypothesisEngineOutput(
             query_id=payload.query_id,
             scenario=payload.scenario,
-            rule_set_version=RULE_SET_VERSION,
+            rule_set_version=_resolve_rule_set_version(bundle),
         rules_bundle_hash=compute_rules_bundle_hash(bundle),
             mode=InferenceMode.HARD_ABSTENTION,
             abstention_reason=" ".join(reason_parts),
@@ -811,7 +831,7 @@ def run_hypothesis_engine(
             hypotheses={
                 h_id: HypothesisEvaluation(
                     hypothesis_id=h_id,
-                    name=name,
+                    name=_resolve_hypothesis_title(h_id, bundle),
                     evidence_status=ev_statuses[h_id],
                     evidence_conflict=ev_conflicts[h_id],
                     supporting_evidence=ev_supporting[h_id],
@@ -819,7 +839,7 @@ def run_hypothesis_engine(
                     data_status=DataStatus.NOT_ASSESSED,
                     decision_status=DecisionStatus.NOT_ASSESSED,
                 )
-                for h_id, name in HYPOTHESIS_NAMES.items()
+                for h_id in _resolve_hypothesis_ids(bundle)
             },
             limitations=["Hard abstention triggered; hypothesis evaluation was not performed."],
             model_prior_notes=list(payload.model_prior_notes),
@@ -849,7 +869,7 @@ def run_hypothesis_engine(
     is_purified_macrophage = payload.data_type == DataType.PURIFIED_MACROPHAGE_CULTURE
 
     proposals_by_h: dict[str, list[tuple[str, DataStatus, str]]] = {
-        h_id: [] for h_id in HYPOTHESIS_NAMES
+        h_id: [] for h_id in _resolve_hypothesis_ids(bundle)
     }
     limitations: list[str] = [
         "Causal attribution requires perturbation or intervention evidence.",
@@ -904,13 +924,8 @@ def run_hypothesis_engine(
             "Bulk RNA-seq with unknown cell composition change: bulk signal cannot separate per-cell activation from composition shift."
         )
 
-    if (
-        is_purified_macrophage
-        and payload.cell_composition_changed is not True
-        and hif_prog == ProgramStatus.UP
-        and nfkb_tgt == ProgramStatus.UNCHANGED
-        and timepoint_known
-    ):
+    _cond_l943: bool = (is_purified_macrophage and payload.cell_composition_changed is not True and hif_prog == ProgramStatus.UP and nfkb_tgt == ProgramStatus.UNCHANGED and timepoint_known)
+    if _cond_l943:
         _record_status_proposal(
             proposals_by_h,
             "H2",
@@ -937,11 +952,8 @@ def run_hypothesis_engine(
             "NF-kB activation may be transient; an unchanged signature at the measured timepoint does not exclude earlier initiation."
         )
 
-    if (
-        nfkb_act == ProgramStatus.UP
-        and nfkb_tgt == ProgramStatus.UP
-        and hif_prog == ProgramStatus.UP
-    ):
+    _cond_l976: bool = (nfkb_act == ProgramStatus.UP and nfkb_tgt == ProgramStatus.UP and hif_prog == ProgramStatus.UP)
+    if _cond_l976:
         for h_id in ("H1", "H2"):
             _record_status_proposal(
                 proposals_by_h,
@@ -955,11 +967,8 @@ def run_hypothesis_engine(
                 ),
             )
 
-    if (
-        nfkb_act == ProgramStatus.UP
-        and nfkb_tgt == ProgramStatus.UP
-        and hif_prog != ProgramStatus.UP
-    ):
+    _cond_l994: bool = (nfkb_act == ProgramStatus.UP and nfkb_tgt == ProgramStatus.UP and hif_prog != ProgramStatus.UP)
+    if _cond_l994:
         _record_status_proposal(
             proposals_by_h,
             "H1",
@@ -998,7 +1007,7 @@ def run_hypothesis_engine(
     evaluations: dict[str, HypothesisEvaluation] = {}
     rule_conflicts: list[RuleConflict] = []
 
-    for h_id in HYPOTHESIS_NAMES:
+    for h_id in _resolve_hypothesis_ids(bundle):
         ev, h_conflicts = _merge_hypothesis_proposals(
             h_id=h_id,
             proposals=proposals_by_h[h_id],
@@ -1006,7 +1015,7 @@ def run_hypothesis_engine(
             evidence_conflict=ev_conflicts[h_id],
             supporting_ids=ev_supporting[h_id],
             contradicting_ids=ev_contradicting[h_id],
-            rules_bundle=rules_bundle,
+            rules_bundle=bundle,
         )
         evaluations[h_id] = ev
         rule_conflicts.extend(h_conflicts)
@@ -1104,7 +1113,7 @@ def run_hypothesis_engine(
     return HypothesisEngineOutput(
         query_id=payload.query_id,
         scenario=payload.scenario,
-        rule_set_version=RULE_SET_VERSION,
+        rule_set_version=_resolve_rule_set_version(bundle),
         rules_bundle_hash=compute_rules_bundle_hash(bundle),
         mode=mode,
         abstention_reason=None,

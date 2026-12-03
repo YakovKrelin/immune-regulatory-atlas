@@ -95,3 +95,165 @@ def test_parse_status_precedence_and_bundle_override() -> None:
     resolved = _resolve_status_precedence(bundle)
     assert resolved[DataStatus.SUPPORTED] == 99
     assert resolved[DataStatus.CONTRADICTED] == 1
+
+def test_hypothesis_titles_and_rule_set_version_from_bundle(tmp_path: Path, monkeypatch) -> None:
+    import inspect
+    import shutil
+    from typing import get_args, get_origin
+    from hypothesis_engine_v0_1 import engine
+    from rules_loader import load_rules_bundle
+
+    repo_rules = Path(__file__).resolve().parents[1] / "rules"
+    rules_copy = tmp_path / "rules"
+    shutil.copytree(repo_rules, rules_copy)
+
+    hyp_text = (rules_copy / "hypotheses.yaml").read_text(encoding="utf-8")
+    hyp_text = hyp_text.replace(
+        "Hypoxia-potentiated IL-6 inflammatory state",
+        "Custom YAML Title H1",
+    )
+    (rules_copy / "hypotheses.yaml").write_text(hyp_text, encoding="utf-8")
+
+    model_text = (rules_copy / "il6_hypoxia_macrophage.yaml").read_text(encoding="utf-8")
+    model_text = model_text.replace("rule_set_id: il6_hypoxia_macrophage_rules", "rule_set_id: custom_bundle_rules")
+    model_text = model_text.replace("version: 0.1.0", "version: 2.3.0")
+    (rules_copy / "il6_hypoxia_macrophage.yaml").write_text(model_text, encoding="utf-8")
+
+    bundle = load_rules_bundle(rules_copy)
+    monkeypatch.setattr(engine, "_DEFAULT_RULES_BUNDLE", bundle)
+
+    def _build_sample_value(ann: object, field_name: str, *, missing_ctx: bool = False) -> object:
+        origin = get_origin(ann)
+        if origin is not None:
+            args = [a for a in get_args(ann) if a is not type(None)]
+            if origin is list:
+                return []
+            if origin is dict:
+                return {}
+            if args:
+                return _build_sample_value(args[0], field_name, missing_ctx=missing_ctx)
+        if isinstance(ann, type) and hasattr(ann, "model_fields"):
+            sub_kwargs: dict[str, object] = {}
+            for sub_name, sub_info in ann.model_fields.items():
+                if not sub_info.is_required():
+                    continue
+                if sub_name == "timepoint":
+                    sub_kwargs[sub_name] = None if missing_ctx else "6h"
+                elif sub_name == "oxygen_level":
+                    sub_kwargs[sub_name] = None if missing_ctx else "normoxia_21pct"
+                else:
+                    sub_kwargs[sub_name] = _build_sample_value(sub_info.annotation, sub_name, missing_ctx=missing_ctx)
+            return ann(**sub_kwargs)
+        if ann is str:
+            return f"sample_{field_name}"
+        if ann is int:
+            return 1
+        if ann is float:
+            return 1.0
+        if ann is bool:
+            return False
+        if callable(ann):
+            try:
+                sig = inspect.signature(ann)
+                if all(p.default is not inspect.Parameter.empty or p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
+                    return ann()
+            except (TypeError, ValueError):
+                pass
+        return f"sample_{field_name}"
+
+    def _make_input(query_id: str, *, missing_ctx: bool = False) -> object:
+        input_cls = engine.HypothesisEngineInput
+        kwargs: dict[str, object] = {}
+        for fname, finfo in input_cls.model_fields.items():
+            if fname == "query_id":
+                kwargs[fname] = query_id
+            elif fname == "scenario":
+                kwargs[fname] = "missing_context" if missing_ctx else "normoxia_21pct_6h"
+            elif fname == "observations":
+                kwargs[fname] = []
+            elif finfo.is_required():
+                kwargs[fname] = _build_sample_value(finfo.annotation, fname, missing_ctx=missing_ctx)
+        return input_cls(**kwargs)
+
+    run_sig = inspect.signature(engine.run_hypothesis_engine)
+    extra_kwargs: dict[str, object] = {}
+    if "rules_bundle" in run_sig.parameters:
+        extra_kwargs["rules_bundle"] = bundle
+
+    out = engine.run_hypothesis_engine(_make_input("q-metadata-1", missing_ctx=False), **extra_kwargs)
+    assert out.rule_set_version == "custom_bundle_rules_v2.3.0"
+    assert out.hypotheses["H1"].name == "Custom YAML Title H1"
+
+    abstention_out = engine.run_hypothesis_engine(_make_input("q-metadata-abstention", missing_ctx=True), **extra_kwargs)
+    assert abstention_out.rule_set_version == "custom_bundle_rules_v2.3.0"
+    assert abstention_out.hypotheses["H1"].name == "Custom YAML Title H1"
+
+    assert engine._resolve_hypothesis_ids(None) == list(engine.HYPOTHESIS_NAMES.keys())
+    assert engine._resolve_hypothesis_title("H1", type("B", (), {"hypotheses": {"H1": {"title": "Mapping Title"}}})()) == "Mapping Title"
+    assert engine._resolve_hypothesis_title("H1", {"H1": object()}) == engine.HYPOTHESIS_NAMES["H1"]
+    assert engine._resolve_rule_set_version(type("B", (), {"governance": type("G", (), {"rule_set_id": "only_id", "version": ""})()})()) == "only_id"
+    assert engine._resolve_rule_set_version(type("B", (), {"governance": type("G", (), {"rule_set_id": "", "version": "1.0"})()})()) == engine.RULE_SET_VERSION
+
+def test_edge_branches_engine_and_rules_loader(tmp_path: Path, monkeypatch) -> None:
+    import shutil
+    from typing import get_args, get_origin
+    import yaml
+    from hypothesis_engine_v0_1 import engine
+    import rules_loader
+
+    repo_rules = Path(__file__).resolve().parents[1] / "rules"
+    rules_copy = tmp_path / "rules_no_prec"
+    shutil.copytree(repo_rules, rules_copy)
+    conflicts_yaml = rules_copy / "conflicts.yaml"
+    if conflicts_yaml.exists():
+        data = yaml.safe_load(conflicts_yaml.read_text(encoding="utf-8")) or {}
+        if isinstance(data, dict):
+            data.pop("status_precedence", None)
+            if isinstance(data.get("conflicts"), dict):
+                data["conflicts"].pop("status_precedence", None)
+            conflicts_yaml.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    bundle_no_prec = rules_loader.load_rules_bundle(rules_copy)
+    assert bundle_no_prec is not None
+
+    monkeypatch.setattr(engine, "_DEFAULT_RULES_BUNDLE", None)
+    default_bundle = engine.get_default_rules_bundle(None)
+    assert default_bundle is not None
+
+    def _sample_val(ann: object, name: str) -> object:
+        origin = get_origin(ann)
+        if origin is not None:
+            args = [a for a in get_args(ann) if a is not type(None)]
+            if origin is list:
+                return []
+            if origin is dict:
+                return {}
+            if args:
+                return _sample_val(args[0], name)
+        if isinstance(ann, type) and hasattr(ann, "model_fields"):
+            sub: dict[str, object] = {}
+            for k, info in ann.model_fields.items():
+                if info.is_required():
+                    sub[k] = _sample_val(info.annotation, k)
+            return ann(**sub)
+        if ann is str:
+            return f"v_{name}"
+        if ann is int:
+            return 1
+        if ann is float:
+            return 1.0
+        if ann is bool:
+            return False
+        return f"v_{name}"
+
+    inp_cls = engine.HypothesisEngineInput
+    base_kwargs: dict[str, object] = {}
+    for fname, finfo in inp_cls.model_fields.items():
+        if finfo.is_required():
+            base_kwargs[fname] = _sample_val(finfo.annotation, fname)
+    base_kwargs["query_id"] = "q-edge-branches"
+    base_kwargs["scenario"] = "edge_branch_test"
+    if "observations" in inp_cls.model_fields:
+        base_kwargs["observations"] = []
+
+    res = engine.run_hypothesis_engine(inp_cls(**base_kwargs), default_bundle)
+    assert res.query_id == "q-edge-branches"
