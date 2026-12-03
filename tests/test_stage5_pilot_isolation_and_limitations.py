@@ -154,3 +154,54 @@ def test_pilot_absent_returns_none_pilot_result() -> None:
 def test_limitation_requires_non_empty_text(text: str, expected_error: str) -> None:
     with pytest.raises(ValueError, match=expected_error):
         Limitation(limitation_id="L999", text=text)
+
+
+def test_filter_and_merge_pilot_analyses_preserve_isolation() -> None:
+    from hypothesis_engine_v0_1.stage5_governance_and_pilot import (
+        build_pilot_analysis_from_sources,
+        filter_pilot_analysis,
+        merge_pilot_analyses,
+    )
+
+    p1 = build_pilot_analysis_from_sources(
+        pilot_id="pilot-1",
+        il1_hypoxia_output={
+            "hypotheses": ["H_IL1_A", "H_SHARED"],
+            "pathways": ["P_IL1", "P_SHARED"],
+            "notes": ["IL1 note"],
+            "context_summary": {"o2": "1%"},
+        },
+        bifurcation_output={
+            "hypotheses": ["H_BIF_B", "H_SHARED"],
+            "pathways": ["P_BIF", "P_SHARED"],
+            "notes": ["Bifurcation note"],
+            "context_summary": {"branch": "high"},
+        },
+    )
+    assert p1 is not None
+
+    filtered = filter_pilot_analysis(
+        p1,
+        include_sources=["il1_hypoxia_pilot"],
+        hypothesis_prefixes=("H_IL1", "H_SHARED"),
+    )
+    assert filtered.pilot_hypotheses == ("H_IL1_A", "H_SHARED")
+    assert filtered.notes == ("[il1_hypoxia_pilot] IL1 note",)
+    assert filtered.metadata["sources"] == ["il1_hypoxia_pilot"]
+    assert "bifurcation_pilot_context" not in filtered.metadata
+    assert filtered.metadata["isolated_from_core_decision"] is True
+
+    p2 = build_pilot_analysis_from_sources(
+        pilot_id="pilot-2",
+        context_bridge_output={
+            "hypotheses": ["H_BRIDGE", "H_SHARED"],
+            "pathways": ["P_BRIDGE"],
+            "notes": ["Bridge note"],
+        },
+    )
+    merged = merge_pilot_analyses("pilot-merged", [filtered, p2])
+    assert merged is not None
+    assert merged.pilot_id == "pilot-merged"
+    assert merged.pilot_hypotheses == ("H_IL1_A", "H_SHARED", "H_BRIDGE")
+    assert merged.metadata["isolated_from_core_decision"] is True
+    assert merge_pilot_analyses("empty", []) is None

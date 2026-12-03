@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
@@ -222,3 +222,107 @@ def run_isolated_core_evaluation(
         bundle_hash=bundle_hash,
     )
     return EngineResponse(core=core, pilot_result=pilot_analysis)
+
+def _dedupe_preserve_order(items):
+    seen = set()
+    ordered = []
+    for item in items:
+        if item not in seen:
+            seen.add(item)
+            ordered.append(item)
+    return tuple(ordered)
+
+
+def filter_pilot_analysis(
+    pilot,
+    *,
+    include_sources=None,
+    exclude_sources=None,
+    hypothesis_prefixes=None,
+    pathway_prefixes=None,
+):
+    """Return a filtered copy of PilotAnalysis without mutating input or core."""
+    inc = set(include_sources) if include_sources is not None else None
+    exc = set(exclude_sources) if exclude_sources is not None else set()
+    h_pre = tuple(hypothesis_prefixes) if hypothesis_prefixes is not None else None
+    p_pre = tuple(pathway_prefixes) if pathway_prefixes is not None else None
+
+    raw_src = pilot.metadata.get("sources")
+    src_list = list(raw_src) if isinstance(raw_src, (list, tuple)) else []
+
+    def _source_allowed(src):
+        if inc is not None and src not in inc:
+            return False
+        if src in exc:
+            return False
+        return True
+
+    filtered_sources = [s for s in src_list if _source_allowed(s)] if src_list else []
+    filtered_hyps = tuple(
+        h for h in pilot.pilot_hypotheses if h_pre is None or h.startswith(h_pre)
+    )
+    filtered_pwys = tuple(
+        p for p in pilot.pilot_pathways if p_pre is None or p.startswith(p_pre)
+    )
+
+    filtered_notes = []
+    for note in pilot.notes:
+        if note.startswith("[") and "]" in note:
+            tag = note[1 : note.index("]")]
+            if src_list and not _source_allowed(tag):
+                continue
+        filtered_notes.append(note)
+
+    next_meta = dict(pilot.metadata)
+    next_meta["isolated_from_core_decision"] = True
+    if "sources" in next_meta:
+        next_meta["sources"] = filtered_sources
+    for key in list(next_meta.keys()):
+        if key.endswith("_context") and not _source_allowed(key[: -len("_context")]):
+            del next_meta[key]
+
+    return PilotAnalysis(
+        pilot_id=pilot.pilot_id,
+        pilot_hypotheses=filtered_hyps,
+        pilot_pathways=filtered_pwys,
+        notes=tuple(filtered_notes),
+        metadata=next_meta,
+    )
+
+
+def merge_pilot_analyses(pilot_id, pilots):
+    """Aggregate multiple PilotAnalysis instances into one isolated PilotAnalysis."""
+    items = list(pilots)
+    if not items:
+        return None
+
+    hyps = []
+    pwys = []
+    notes = []
+    sources = []
+    merged_meta = {"isolated_from_core_decision": True}
+
+    for p in items:
+        hyps.extend(p.pilot_hypotheses)
+        pwys.extend(p.pilot_pathways)
+        notes.extend(p.notes)
+        raw_src = p.metadata.get("sources")
+        if isinstance(raw_src, (list, tuple)):
+            for s in raw_src:
+                if s not in sources:
+                    sources.append(s)
+        for k, v in p.metadata.items():
+            if k not in {"isolated_from_core_decision", "sources"}:
+                merged_meta[k] = v
+
+    if sources:
+        merged_meta["sources"] = sources
+
+    return PilotAnalysis(
+        pilot_id=pilot_id,
+        pilot_hypotheses=_dedupe_preserve_order(hyps),
+        pilot_pathways=_dedupe_preserve_order(pwys),
+        notes=_dedupe_preserve_order(notes),
+        metadata=merged_meta,
+    )
+
