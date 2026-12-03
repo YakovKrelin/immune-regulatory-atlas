@@ -1,0 +1,40 @@
+﻿Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$defaultRepo = "C:\Users\Yakov Krelin\Documents\Immune Regulatory Atlas"
+$scriptDir = Get-Variable -Name PSScriptRoot -ValueOnly -ErrorAction SilentlyContinue
+$repoRoot = $defaultRepo
+if (-not [string]::IsNullOrWhiteSpace($scriptDir)) {
+    $candidate = Split-Path -Parent $scriptDir
+    if (-not [string]::IsNullOrWhiteSpace($candidate) -and (Test-Path -LiteralPath (Join-Path -Path $candidate -ChildPath ".git"))) {
+        $repoRoot = $candidate
+    }
+}
+
+$venvPython = Join-Path -Path $repoRoot -ChildPath ".venv\Scripts\python.exe"
+$tempPy = Join-Path -Path $env:TEMP -ChildPath "ira_pre_push_gate.py"
+$tempRc = Join-Path -Path $env:TEMP -ChildPath "ira_rules_loader_coverage.ini"
+$tempCov = Join-Path -Path $repoRoot -ChildPath ".coverage.pre_push"
+$innerLocation = Get-Location
+
+$pyText = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("aW1wb3J0IG9zCmltcG9ydCBzdWJwcm9jZXNzCmltcG9ydCBzeXMKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCgpyZXBvID0gUGF0aC5jd2QoKQppZiBub3QgKHJlcG8gLyAiLmdpdCIpLmV4aXN0cygpOgogICAgcmFpc2UgRmlsZU5vdEZvdW5kRXJyb3IoZiJHaXQgcmVwb3NpdG9yeSBub3QgZm91bmQgYXQ6IHtyZXBvfSIpCgppZiBzdHIocmVwbykgbm90IGluIHN5cy5wYXRoOgogICAgc3lzLnBhdGguaW5zZXJ0KDAsIHN0cihyZXBvKSkKCgpkZWYgcnVuX2NtZChjbWQsIGxhYmVsKToKICAgIHByaW50KGYiXG49PT0ge2xhYmVsfSA9PT0iKQogICAgcHJpbnQoIkNvbW1hbmQ6IiwgIiAiLmpvaW4oY21kKSkKICAgIHByb2MgPSBzdWJwcm9jZXNzLnJ1bihjbWQsIGN3ZD1zdHIocmVwbykpCiAgICBpZiBwcm9jLnJldHVybmNvZGUgIT0gMDoKICAgICAgICByYWlzZSBSdW50aW1lRXJyb3IoZiJ7bGFiZWx9IGZhaWxlZCB3aXRoIGV4aXQgY29kZSB7cHJvYy5yZXR1cm5jb2RlfSIpCgoKZGVmIHJ1bl9naXQoKmFyZ3MpOgogICAgcHJvYyA9IHN1YnByb2Nlc3MucnVuKAogICAgICAgIFsiZ2l0IiwgKmFyZ3NdLAogICAgICAgIGN3ZD1zdHIocmVwbyksCiAgICAgICAgY2FwdHVyZV9vdXRwdXQ9VHJ1ZSwKICAgICAgICB0ZXh0PVRydWUsCiAgICAgICAgZW5jb2Rpbmc9InV0Zi04IiwKICAgICAgICBlcnJvcnM9InJlcGxhY2UiLAogICAgICAgIGNoZWNrPVRydWUsCiAgICApCiAgICByZXR1cm4gcHJvYy5zdGRvdXQuc3RyaXAoKQoKCmhlYWRfc2hhID0gcnVuX2dpdCgicmV2LXBhcnNlIiwgIkhFQUQiKQpicmFuY2hfbmFtZSA9IHJ1bl9naXQoInJldi1wYXJzZSIsICItLWFiYnJldi1yZWYiLCAiSEVBRCIpCnVwc3RyZWFtX3JlZiA9IHJ1bl9naXQoInJldi1wYXJzZSIsICItLWFiYnJldi1yZWYiLCAiLS1zeW1ib2xpYy1mdWxsLW5hbWUiLCAiQHt1fSIpCnVwc3RyZWFtX3NoYSA9IHJ1bl9naXQoInJldi1wYXJzZSIsICJAe3V9IikKYmVoaW5kX3N0ciwgYWhlYWRfc3RyID0gcnVuX2dpdCgicmV2LWxpc3QiLCAiLS1sZWZ0LXJpZ2h0IiwgIi0tY291bnQiLCAiQHt1fS4uLkhFQUQiKS5zcGxpdCgpCnN0YXR1c19wb3JjZWxhaW4gPSBydW5fZ2l0KCJzdGF0dXMiLCAiLS1wb3JjZWxhaW4iKQpkaXJ0eV9saW5lcyA9IFtsaW5lIGZvciBsaW5lIGluIHN0YXR1c19wb3JjZWxhaW4uc3BsaXRsaW5lcygpIGlmIGxpbmUuc3RyaXAoKV0KCnByaW50KGYiQnJhbmNoOiB7YnJhbmNoX25hbWV9IikKcHJpbnQoZiJMb2NhbCBIRUFEOiB7aGVhZF9zaGF9IikKcHJpbnQoZiJVcHN0cmVhbSByZWY6IHt1cHN0cmVhbV9yZWZ9ICh7dXBzdHJlYW1fc2hhfSkiKQpwcmludChmIkFoZWFkIC8gQmVoaW5kIHVwc3RyZWFtOiAre2FoZWFkX3N0cn0gLyAte2JlaGluZF9zdHJ9IikKCmlmIGRpcnR5X2xpbmVzOgogICAgcmFpc2UgUnVudGltZUVycm9yKCJXb3JraW5nIHRyZWUgaXMgbm90IGNsZWFuOlxuIiArICJcbiIuam9pbihkaXJ0eV9saW5lcykpCnByaW50KCJXb3JraW5nIHRyZWU6IGNsZWFuIikKCmltcG9ydCBydWxlc19sb2FkZXIKCmJ1bmRsZSA9IHJ1bGVzX2xvYWRlci5sb2FkX3J1bGVzX2J1bmRsZShyZXBvIC8gInJ1bGVzIikKYnVuZGxlX2hhc2ggPSBydWxlc19sb2FkZXIuY29tcHV0ZV9ydWxlc19idW5kbGVfaGFzaChidW5kbGUpCnByaW50KGYiUnVsZXMgYnVuZGxlIGhhc2g6IHtidW5kbGVfaGFzaH0iKQoKcnVuX2NtZChbc3lzLmV4ZWN1dGFibGUsICItbSIsICJweXRlc3QiLCAiLXEiXSwgIkZ1bGwgcHl0ZXN0IHN1aXRlIikKCnJjX2ZpbGUgPSBvcy5lbnZpcm9uLmdldCgiSVJBX0NPVkVSQUdFX1JDIikKY292X3J1bl9jbWQgPSBbCiAgICBzeXMuZXhlY3V0YWJsZSwKICAgICItbSIsCiAgICAiY292ZXJhZ2UiLAogICAgInJ1biIsCiAgICAqKFsiLS1yY2ZpbGUiLCByY19maWxlXSBpZiByY19maWxlIGVsc2UgW10pLAogICAgIi0tYnJhbmNoIiwKICAgICItbSIsCiAgICAicHl0ZXN0IiwKICAgICItcSIsCiAgICAidGVzdHMvdGVzdF9ydWxlc19sb2FkZXIucHkiLAogICAgInRlc3RzL3Rlc3RfcnVsZXNfYnVuZGxlX2hhc2hfcHJvcGFnYXRpb24ucHkiLApdCnJ1bl9jbWQoY292X3J1bl9jbWQsICJydWxlc19sb2FkZXIucHkgYnJhbmNoIGNvdmVyYWdlIHJ1biIpCgpjb3ZfcmVwb3J0X2NtZCA9IFsKICAgIHN5cy5leGVjdXRhYmxlLAogICAgIi1tIiwKICAgICJjb3ZlcmFnZSIsCiAgICAicmVwb3J0IiwKICAgICooWyItLXJjZmlsZSIsIHJjX2ZpbGVdIGlmIHJjX2ZpbGUgZWxzZSBbXSksCiAgICAiLW0iLAogICAgIi0tc2hvdy1taXNzaW5nIiwKICAgICItLWZhaWwtdW5kZXI9MTAwIiwKICAgICJydWxlc19sb2FkZXIucHkiLApdCnJ1bl9jbWQoY292X3JlcG9ydF9jbWQsICJydWxlc19sb2FkZXIucHkgMTAwJSBjb3ZlcmFnZSBnYXRlIik="))
+$rcText = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("W3J1bl0KYnJhbmNoID0gVHJ1ZQpzb3VyY2UgPSBydWxlc19sb2FkZXIKZGF0YV9maWxlID0gLmNvdmVyYWdlLnByZV9wdXNo"))
+
+try {
+    if (-not (Test-Path -LiteralPath $venvPython)) {
+        throw "Virtual environment Python not found at: $venvPython"
+    }
+    Set-Location -LiteralPath $repoRoot
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    [System.IO.File]::WriteAllText($tempRc, $rcText, [System.Text.Encoding]::UTF8)
+    [System.IO.File]::WriteAllText($tempPy, $pyText, [System.Text.Encoding]::UTF8)
+    $env:IRA_COVERAGE_RC = $tempRc
+    & $venvPython $tempPy
+}
+finally {
+    Remove-Item -LiteralPath "Env:IRA_COVERAGE_RC" -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $tempCov) { Remove-Item -LiteralPath $tempCov -Force }
+    if (Test-Path -LiteralPath $tempPy) { Remove-Item -LiteralPath $tempPy -Force }
+    if (Test-Path -LiteralPath $tempRc) { Remove-Item -LiteralPath $tempRc -Force }
+    Set-Location -LiteralPath $innerLocation
+}
