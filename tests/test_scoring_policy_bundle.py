@@ -257,3 +257,73 @@ def test_edge_branches_engine_and_rules_loader(tmp_path: Path, monkeypatch) -> N
 
     res = engine.run_hypothesis_engine(inp_cls(**base_kwargs), default_bundle)
     assert res.query_id == "q-edge-branches"
+
+
+def test_declarative_measurements_and_decision_status_policy(tmp_path: Path) -> None:
+    from pathlib import Path as _Path
+    import shutil
+    from rules_loader import load_rules_bundle
+
+    src_rules = _Path(__file__).resolve().parent.parent / "rules"
+    dst_rules = tmp_path / "rules"
+    shutil.copytree(src_rules, dst_rules)
+
+    bundle = load_rules_bundle(dst_rules)
+    assert len(bundle.discriminating_measurements) == 5
+    assert bundle.discriminating_measurements[0].measurement_id == "M_CELL_COMPOSITION"
+    assert bundle.decision_status_policy.non_separable_pair == ("H1", "H2")
+    assert bundle.decision_status_policy.non_separable_status == "NON_EXCLUSIVE_NOT_SEPARABLE"
+
+
+def test_declarative_parsers_defaults_and_validation_errors(tmp_path: Path) -> None:
+    import shutil
+    import pytest
+    import yaml
+    from rules_loader import RulesValidationError, load_rules_bundle
+
+    base_rules = tmp_path / "rules_valid"
+    shutil.copytree(Path(__file__).resolve().parent.parent / "rules", base_rules)
+
+    # Remove optional keys to test default/None parser branches
+    meas_path = base_rules / "measurements.yaml"
+    meas_data = yaml.safe_load(meas_path.read_text(encoding="utf-8"))
+    meas_data.pop("discriminating_measurements", None)
+    meas_path.write_text(yaml.safe_dump(meas_data, sort_keys=False), encoding="utf-8")
+
+    model_path = base_rules / "il6_hypoxia_macrophage.yaml"
+    model_data = yaml.safe_load(model_path.read_text(encoding="utf-8"))
+    model_data.pop("decision_status_policy", None)
+    model_path.write_text(yaml.safe_dump(model_data, sort_keys=False), encoding="utf-8")
+
+    bundle = load_rules_bundle(base_rules)
+    assert bundle.discriminating_measurements == ()
+    assert bundle.decision_status_policy.non_separable_pair == ("H1", "H2")
+
+    # Non-list discriminating_measurements raises RulesValidationError
+    bad_list_dir = tmp_path / "rules_bad_list"
+    shutil.copytree(base_rules, bad_list_dir)
+    bad_meas = yaml.safe_load((bad_list_dir / "measurements.yaml").read_text(encoding="utf-8"))
+    bad_meas["discriminating_measurements"] = {"bad": "mapping"}
+    (bad_list_dir / "measurements.yaml").write_text(yaml.safe_dump(bad_meas, sort_keys=False), encoding="utf-8")
+    with pytest.raises(RulesValidationError, match="must be a list"):
+        load_rules_bundle(bad_list_dir)
+
+    # Duplicate measurement_id raises RulesValidationError
+    dup_dir = tmp_path / "rules_dup_id"
+    shutil.copytree(tmp_path / "rules_valid", dup_dir)
+    src_meas = yaml.safe_load((Path(__file__).resolve().parent.parent / "rules" / "measurements.yaml").read_text(encoding="utf-8"))
+    entries = src_meas["discriminating_measurements"]
+    dup_meas = yaml.safe_load((dup_dir / "measurements.yaml").read_text(encoding="utf-8"))
+    dup_meas["discriminating_measurements"] = [entries[0], {**entries[1], "measurement_id": entries[0]["measurement_id"]}]
+    (dup_dir / "measurements.yaml").write_text(yaml.safe_dump(dup_meas, sort_keys=False), encoding="utf-8")
+    with pytest.raises(RulesValidationError, match="Duplicate measurement_id"):
+        load_rules_bundle(dup_dir)
+
+    # Invalid non_separable_pair length raises RulesValidationError
+    bad_pair_dir = tmp_path / "rules_bad_pair"
+    shutil.copytree(base_rules, bad_pair_dir)
+    bad_model = yaml.safe_load((bad_pair_dir / "il6_hypoxia_macrophage.yaml").read_text(encoding="utf-8"))
+    bad_model["decision_status_policy"] = {"non_separable_pair": ["H1"]}
+    (bad_pair_dir / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(bad_model, sort_keys=False), encoding="utf-8")
+    with pytest.raises(RulesValidationError, match="exactly 2 hypothesis IDs"):
+        load_rules_bundle(bad_pair_dir)

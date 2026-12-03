@@ -446,10 +446,42 @@ def _resolve_rule_set_version(rules_bundle: object | None) -> str:
 def _build_discriminating_measurements(
     payload: HypothesisEngineInput,
     program_statuses: dict[str, ProgramStatus],
+    rules_bundle: object | None = None,
 ) -> list[DiscriminatingMeasurement]:
     is_bulk = payload.data_type in {DataType.BULK_RNA_SEQ, DataType.BULK_TISSUE_RNA_SEQ}
     items: list[DiscriminatingMeasurement] = []
     priority = 1
+    nfkb_both_up = (
+        program_statuses.get("NFKB_ACTIVITY") == ProgramStatus.UP
+        and program_statuses.get("NFKB_TARGET_PROGRAM") == ProgramStatus.UP
+    )
+    bundle_specs = getattr(rules_bundle, "discriminating_measurements", None) if rules_bundle is not None else None
+    if bundle_specs:
+        for spec in bundle_specs:
+            should_add = False
+            if getattr(spec, "always", False):
+                should_add = True
+            elif getattr(spec, "when_bulk_and_composition_unknown_or_changed", False):
+                should_add = bool(is_bulk and payload.cell_composition_changed is not False)
+            elif getattr(spec, "when_nfkb_not_both_up", False):
+                should_add = not nfkb_both_up
+            else:
+                prog_key = getattr(spec, "when_program_not_up", None)
+                if isinstance(prog_key, str) and prog_key:
+                    should_add = program_statuses.get(prog_key) != ProgramStatus.UP
+            if should_add:
+                items.append(
+                    DiscriminatingMeasurement(
+                        measurement_id=spec.measurement_id,
+                        priority=priority,
+                        measurement=spec.measurement,
+                        recommended_assays=list(spec.recommended_assays),
+                        discriminates=list(spec.discriminates),
+                        rationale=spec.rationale,
+                    )
+                )
+                priority += 1
+        return items
 
     if is_bulk and payload.cell_composition_changed is not True:
         items.append(
@@ -1020,7 +1052,7 @@ def run_hypothesis_engine(
         evaluations[h_id] = ev
         rule_conflicts.extend(h_conflicts)
 
-    measurements = _build_discriminating_measurements(payload, program_statuses)
+    measurements = _build_discriminating_measurements(payload, program_statuses, bundle)
     pairwise_relations = _build_pairwise_relations(evaluations, program_statuses, measurements)
 
     has_non_separable_h1_h2 = any(

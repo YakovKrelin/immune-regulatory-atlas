@@ -63,3 +63,12 @@ governance:
   rule_set_id: il6_hypoxia_macrophage_rules
   version: 0.1.0
   status: active
+
+decision_status_policy:
+  non_separable_pair:
+    - H1
+    - H2
+  non_separable_status: NON_EXCLUSIVE_NOT_SEPARABLE
+  composition_shift_hypothesis: H4
+  composition_shift_status: WEAKLY_SUPPORTED
+  supported_or_compatible_status: WEAKLY_SUPPORTED
