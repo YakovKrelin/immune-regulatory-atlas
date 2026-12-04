@@ -3,14 +3,14 @@
     hooks:
       - id: audit-rule-sets
         name: Audit Immune Regulatory Atlas rule sets
-        entry: python scripts/audit_rule_sets.py
+        entry: .venv/Scripts/python.exe scripts/audit_rule_sets.py
         language: system
         pass_filenames: false
         always_run: true
 
       - id: pytest-suite
         name: Run pytest test suite
-        entry: pytest --tb=short -q
+        entry: .venv/Scripts/python.exe -m pytest --tb=short -q
         language: system
         pass_filenames: false
         always_run: true
