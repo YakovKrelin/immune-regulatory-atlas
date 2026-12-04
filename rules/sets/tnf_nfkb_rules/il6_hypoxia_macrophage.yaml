@@ -1,62 +1,17 @@
-schema_version: 1
+﻿schema_version: 1
 model_id: il6_hypoxia_macrophage
-title: IL-6 and Hypoxia Macrophage State Model
+title: TNF and NF-kB Signaling State Model
 context:
   required_fields:
-  - tissue_or_compartment
-  - disease_or_condition
+    - tissue_or_compartment
+    - disease_or_condition
   optional_fields:
-  - timepoint
-  - perturbation
-  - assay_platform
+    - timepoint
+    - perturbation
+    - assay_platform
 thresholds:
   min_support_score: 0.5
   max_conflict_penalty: 0.5
-inference_modes:
-  supported: conditional_inference
-  compatible: conditional_inference
-  not_supported_by_data: weak_inference
-  contradicted: hard_abstention
-  not_assessed: conditional_inference
-rules:
-- id: TNF_R001
-  description: Sustained IL-6 signaling paired with hypoxia adaptation
-  when_all:
-  - program: TNF_NFKB_RULES_PRIMARY
-    direction: UP
-  - program: TNF_NFKB_RULES_COUNTER
-    direction: UP
-  supports_hypotheses:
-  - H1
-  rationale_template: NFKB_ACTIVITY and HIF_PROGRAM align in the {timepoint} window
-    under {oxygen_level}.
-- id: TNF_R002
-  description: Orthogonal macrophage polarization signal
-  when_any:
-  - program: TNF_NFKB_RULES_COUNTER
-    direction: UP
-  - program: TNF_NFKB_RULES_PRIMARY
-    direction: DOWN
-  supports_hypotheses:
-  - H2
-  rationale_template: Orthogonal macrophage state observed with direction {direction}.
-- id: TNF_R003
-  description: Missing timepoint weakens conditional certainty
-  when_missing_context:
-  - timepoint
-  attach_limitation: L001
-  rationale_template: Timepoint is not specified; temporal attribution is constrained.
-- id: TNF_R004
-  description: Missing oxygen level weakens hypoxia conditioning
-  when_missing_context:
-  - oxygen_level
-  attach_limitation: L001
-  rationale_template: Oxygen level is not specified; hypoxia conditioning is constrained.
-- id: TNF_R005
-  description: Direct conflict between supporting programs triggers abstention
-  when_conflict: true
-  attach_limitation: L001
-  rationale_template: Conflicting program signals prevent unambiguous inference.
 scoring_policy:
   source_weights:
     perturbation: 1.0
@@ -71,9 +26,118 @@ governance:
   status: active
 decision_status_policy:
   non_separable_pair:
-  - H1
-  - H2
+    - TNF_H001
+    - TNF_H002
   non_separable_status: NON_EXCLUSIVE_NOT_SEPARABLE
-  composition_shift_hypothesis: H4
+  composition_shift_hypothesis: TNF_H004
   composition_shift_status: WEAKLY_SUPPORTED
-  supported_or_compatible_status: WEAKLY_SUPPORTED
+inference_modes:
+  supported: conditional_inference
+  compatible: conditional_inference
+  not_supported_by_data: weak_inference
+  contradicted: hard_abstention
+  not_assessed: conditional_inference
+rules:
+  - id: TNF_R001
+    description: TNF ligand and receptor signaling activates canonical NF-kB transcription factors
+    when_all:
+      - program: TNF_NFKB_RULES_PRIMARY
+        direction: UP
+    supports_hypotheses:
+      - TNF_H001
+      - TNF_H002
+    rationale_template: "Primary TNF/NF-kB signaling program is UP in {tissue_or_compartment} under {disease_or_condition}."
+
+  - id: TNF_R002
+    description: Negative-feedback regulators and non-canonical/restraining NF-kB nodes engage to temper signaling
+    when_all:
+      - program: TNF_NFKB_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - TNF_H003
+      - TNF_H004
+    rationale_template: "NF-kB feedback/counter program is UP in {tissue_or_compartment} at {timepoint}."
+
+  - id: TNF_R003
+    description: Persistent primary TNF/NF-kB activation with weakened negative-feedback restraint favors chronicity
+    when_all:
+      - program: TNF_NFKB_RULES_PRIMARY
+        direction: UP
+      - program: TNF_NFKB_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - TNF_H002
+    rationale_template: "Primary TNF/NF-kB drive UP while counter-regulators are DOWN in {disease_or_condition}."
+
+  - id: TNF_R004
+    description: Co-elevation of primary NF-kB drive and feedback regulators reflects active oscillatory or acute signaling
+    when_all:
+      - program: TNF_NFKB_RULES_PRIMARY
+        direction: UP
+      - program: TNF_NFKB_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - TNF_H001
+    rationale_template: "Both primary TNF/NF-kB and feedback/counter programs are UP in {tissue_or_compartment}."
+
+  - id: TNF_R005
+    description: Downregulation of primary TNF/NF-kB markers indicates quiescent or resolved signaling
+    when_all:
+      - program: TNF_NFKB_RULES_PRIMARY
+        direction: DOWN
+    supports_hypotheses:
+      - TNF_H003
+    rationale_template: "Primary TNF/NF-kB program is DOWN in {tissue_or_compartment} at {timepoint}."
+
+  - id: TNF_R006
+    description: Loss of negative-feedback checkpoints such as TNFAIP3 or NFKBIA amplifies sustained NF-kB output
+    when_all:
+      - program: TNF_NFKB_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - TNF_H002
+      - TNF_H004
+    rationale_template: "Counter/feedback NF-kB program is DOWN in {tissue_or_compartment} during {perturbation}."
+
+  - id: TNF_R007
+    description: Reduction in primary drive or elevation of feedback restraint shifts state toward resolution
+    when_any:
+      - program: TNF_NFKB_RULES_PRIMARY
+        direction: DOWN
+      - program: TNF_NFKB_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - TNF_H003
+    rationale_template: "TNF/NF-kB program shifts toward restraint or resolution in {tissue_or_compartment}."
+
+  - id: TNF_R008
+    description: Sustained primary NF-kB activity across observation intervals indicates chronic inflammatory stress
+    when_all:
+      - program: TNF_NFKB_RULES_PRIMARY
+        direction: UP
+    supports_hypotheses:
+      - TNF_H002
+    rationale_template: "Sustained TNF/NF-kB activity in {tissue_or_compartment} during {perturbation}."
+
+  - id: TNF_R009
+    description: Partial engagement across either primary or counter NF-kB nodes indicates intermediate pathway state
+    when_any:
+      - program: TNF_NFKB_RULES_PRIMARY
+        direction: UP
+      - program: TNF_NFKB_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - TNF_H001
+      - TNF_H004
+    rationale_template: "Partial TNF/NF-kB program activation in {tissue_or_compartment} under {disease_or_condition}."
+
+  - id: TNF_R010
+    description: Bulk TNF/NF-kB shifts across tissue compartments may reflect myeloid or stromal composition changes
+    when_any:
+      - program: TNF_NFKB_RULES_PRIMARY
+        direction: UP
+      - program: TNF_NFKB_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - TNF_H004
+    rationale_template: "TNF/NF-kB readout in {tissue_or_compartment} requires cell composition and timepoint check."

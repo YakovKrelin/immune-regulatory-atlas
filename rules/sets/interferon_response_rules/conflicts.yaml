@@ -1,43 +1,64 @@
-schema_version: 1
+﻿schema_version: 1
 conflicts:
-- id: IFN_C01_ACUTE_VS_CHRONIC_IFN
-  kind: hypothesis_opposition
-  blocks_conditional_inference: true
-  target_mode: hard_abstention
-  rationale: Acute IFN response (H1) and chronic IFN persistence (H2) cannot both
-    be primary.
-  left:
-    hypothesis: H1
-    active: true
-  right:
-    hypothesis: H2
-    active: true
-- id: IFN_C02_MIXED_ISG_DIRECTIONS
-  kind: partial_marker_conflict
-  blocks_conditional_inference: false
-  target_mode: weak_inference
-  rationale: Conflicting marker directions within interferon signaling downgrade certainty
-    to weak inference.
-  within_program: true
-  on_mixed_directions: true
+  - id: IFN_C001_ACUTE_IFN_VS_NON_IFN_STATE
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Active acute IFN signaling (IFN_H001) and non-IFN baseline/inflammatory state (IFN_H003) cannot both be primary.
+    left:
+      hypothesis: IFN_H001
+      active: true
+    right:
+      hypothesis: IFN_H003
+      active: true
+
+  - id: IFN_C002_CHRONIC_IFN_VS_NON_IFN_STATE
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Persistent IFN effector state (IFN_H002) conflicts with absence of IFN signaling (IFN_H003).
+    left:
+      hypothesis: IFN_H002
+      active: true
+    right:
+      hypothesis: IFN_H003
+      active: true
+
+  - id: IFN_C003_MIXED_IFN_DIRECTIONS
+    kind: partial_marker_conflict
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Conflicting marker directions within interferon programs downgrade certainty to weak inference.
+    within_program: true
+    on_mixed_directions: true
+
+  - id: IFN_C004_ACUTE_IFN_VS_REFRACTORY_COMPOSITION
+    kind: hypothesis_opposition
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Canonical acute IFN signaling (IFN_H001) and refractory/composition-driven patterns (IFN_H004) require pathway and subset checks.
+    left:
+      hypothesis: IFN_H001
+      active: true
+    right:
+      hypothesis: IFN_H004
+      active: true
+
 negative_evidence_tokens:
   retracted:
-  - retract
+    - retract
   no_effect:
-  - no effect
-  - null effect
+    - no effect
+    - null effect
   not_replicated:
-  - not replicated
-  - failed to replicate
+    - not replicated
+    - failed to replicate
   refuted:
-  - refut
-  - contradict
+    - refut
+    - contradict
 target_mode_precedence:
-- hard_abstention
-- weak_inference
+  - hard_abstention
+  - weak_inference
 status_precedence:
-- contradicted
-- not_supported_by_data
-- supported
-- compatible
-- not_assessed
+  - contradicted
+  - not_supported_by_data

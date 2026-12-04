@@ -1,42 +1,64 @@
-schema_version: 1
+﻿schema_version: 1
 conflicts:
-- id: REG_C01_TOLERANCE_VS_EXHAUSTION_DOMINANCE
-  kind: hypothesis_opposition
-  blocks_conditional_inference: true
-  target_mode: hard_abstention
-  rationale: Active Treg/tolerance suppression (H1) and chronic exhaustion program
-    (H2) conflict as primary state.
-  left:
-    hypothesis: H1
-    active: true
-  right:
-    hypothesis: H2
-    active: true
-- id: REG_C02_MIXED_REGULATORY_MARKERS
-  kind: partial_marker_conflict
-  blocks_conditional_inference: false
-  target_mode: weak_inference
-  rationale: Mixed directions across regulatory/checkpoint markers require weak inference.
-  within_program: true
-  on_mixed_directions: true
+  - id: REG_C001_SUPPRESSIVE_REG_VS_LOW_RESTRAINT
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Active Treg/immunoregulatory restraint (REG_H001) and low restraint (REG_H003) cannot both be primary.
+    left:
+      hypothesis: REG_H001
+      active: true
+    right:
+      hypothesis: REG_H003
+      active: true
+
+  - id: REG_C002_CHECKPOINT_EXHAUSTION_VS_LOW_RESTRAINT
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Active co-inhibitory checkpoint/exhaustion state (REG_H002) conflicts with low restraint (REG_H003).
+    left:
+      hypothesis: REG_H002
+      active: true
+    right:
+      hypothesis: REG_H003
+      active: true
+
+  - id: REG_C003_MIXED_REGULATORY_DIRECTIONS
+    kind: partial_marker_conflict
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Conflicting marker directions within immune regulation programs downgrade certainty to weak inference.
+    within_program: true
+    on_mixed_directions: true
+
+  - id: REG_C004_SUPPRESSIVE_REG_VS_COMPOSITION_SHIFT
+    kind: hypothesis_opposition
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Active immunoregulatory signaling (REG_H001) and subset-composition-linked readouts (REG_H004) require subset quantification.
+    left:
+      hypothesis: REG_H001
+      active: true
+    right:
+      hypothesis: REG_H004
+      active: true
+
 negative_evidence_tokens:
   retracted:
-  - retract
+    - retract
   no_effect:
-  - no effect
-  - null effect
+    - no effect
+    - null effect
   not_replicated:
-  - not replicated
-  - failed to replicate
+    - not replicated
+    - failed to replicate
   refuted:
-  - refut
-  - contradict
+    - refut
+    - contradict
 target_mode_precedence:
-- hard_abstention
-- weak_inference
+  - hard_abstention
+  - weak_inference
 status_precedence:
-- contradicted
-- not_supported_by_data
-- supported
-- compatible
-- not_assessed
+  - contradicted
+  - not_supported_by_data

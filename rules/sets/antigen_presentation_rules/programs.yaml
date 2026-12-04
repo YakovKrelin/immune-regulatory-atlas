@@ -1,39 +1,39 @@
-schema_version: 1
+﻿schema_version: 1
 programs:
   ANTIGEN_PRESENTATION_RULES_PRIMARY:
-    title: Primary axis for MHC I / II / antigen presentation
+    title: Primary axis for MHC class I antigen processing and presentation machinery
     markers:
-    - name: HLA-A
-      expected_direction: UP
-      weight: 1.0
-    - name: HLA-B
-      expected_direction: UP
-      weight: 1.0
-    - name: HLA-C
-      expected_direction: UP
-      weight: 1.0
-    - name: HLA-DPA1
-      expected_direction: UP
-      weight: 1.0
+      - name: HLA-A
+        expected_direction: UP
+        weight: 1.0
+      - name: HLA-B
+        expected_direction: UP
+        weight: 1.0
+      - name: B2M
+        expected_direction: UP
+        weight: 1.0
+      - name: TAP1
+        expected_direction: UP
+        weight: 1.0
     aggregation: weighted_direction
     min_active_markers: 1
     allow_partial: true
     on_conflict: conflict
   ANTIGEN_PRESENTATION_RULES_COUNTER:
-    title: Counter-axis / state contrast for MHC I / II / antigen presentation
+    title: Counter-axis for MHC class II antigen presentation and CIITA/CD74 regulation
     markers:
-    - name: HLA-DPB1
-      expected_direction: UP
-      weight: 1.0
-    - name: HLA-DQA1
-      expected_direction: UP
-      weight: 1.0
-    - name: HLA-DQB1
-      expected_direction: UP
-      weight: 1.0
-    - name: HLA-DRA
-      expected_direction: UP
-      weight: 1.0
+      - name: HLA-DRA
+        expected_direction: UP
+        weight: 1.0
+      - name: HLA-DRB1
+        expected_direction: UP
+        weight: 1.0
+      - name: CD74
+        expected_direction: UP
+        weight: 1.0
+      - name: CIITA
+        expected_direction: UP
+        weight: 1.0
     aggregation: weighted_direction
     min_active_markers: 1
     allow_partial: true

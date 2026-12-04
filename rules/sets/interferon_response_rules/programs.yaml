@@ -1,39 +1,39 @@
-schema_version: 1
+﻿schema_version: 1
 programs:
   INTERFERON_RESPONSE_RULES_PRIMARY:
-    title: Primary axis for type I / II / III interferon signaling
+    title: Primary axis for type I / II / III interferon ligand signaling
     markers:
-    - name: IFNA1
-      expected_direction: UP
-      weight: 1.0
-    - name: IFNB1
-      expected_direction: UP
-      weight: 1.0
-    - name: IFNG
-      expected_direction: UP
-      weight: 1.0
-    - name: IFNL1
-      expected_direction: UP
-      weight: 1.0
+      - name: IFNA1
+        expected_direction: UP
+        weight: 1.0
+      - name: IFNB1
+        expected_direction: UP
+        weight: 1.0
+      - name: IFNG
+        expected_direction: UP
+        weight: 1.0
+      - name: IFNL1
+        expected_direction: UP
+        weight: 1.0
     aggregation: weighted_direction
     min_active_markers: 1
     allow_partial: true
     on_conflict: conflict
   INTERFERON_RESPONSE_RULES_COUNTER:
-    title: Counter-axis / state contrast for type I / II / III interferon signaling
+    title: Counter-axis / transcriptional effector contrast for type I / II / III interferon signaling
     markers:
-    - name: STAT1
-      expected_direction: UP
-      weight: 1.0
-    - name: STAT2
-      expected_direction: UP
-      weight: 1.0
-    - name: IRF7
-      expected_direction: UP
-      weight: 1.0
-    - name: IRF9
-      expected_direction: UP
-      weight: 1.0
+      - name: STAT1
+        expected_direction: UP
+        weight: 1.0
+      - name: STAT2
+        expected_direction: UP
+        weight: 1.0
+      - name: IRF7
+        expected_direction: UP
+        weight: 1.0
+      - name: IRF9
+        expected_direction: UP
+        weight: 1.0
     aggregation: weighted_direction
     min_active_markers: 1
     allow_partial: true

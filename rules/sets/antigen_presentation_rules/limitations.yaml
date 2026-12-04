@@ -1,9 +1,49 @@
-schema_version: 1
+﻿schema_version: 1
 limitations:
-- limitation_id: L001
-  code: MISSING_TIMEPOINT
-  text: Axis limitation 1 for antigen_presentation_rules.
-  affects_mode: true
-  blocks_conditional_inference: true
-  severity: moderate
-  target_mode: weak_inference
+  - limitation_id: APG_L001
+    code: SURFACE_VS_TRANSCRIPT_GAP
+    text: Transcript levels of HLA, B2M, TAP1, or class II genes may not match cell-surface peptide-MHC complex density or stability.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: APG_L002
+    code: COMPOSITION_CONFOUNDING
+    text: Bulk antigen presentation scores can shift due to changes in APC or immune/parenchymal subset proportions.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: APG_L003
+    code: MISSING_TIMEPOINT
+    text: Antigen processing and surface MHC turnover respond dynamically to cytokines and require timepoint context.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: APG_L004
+    code: OBSERVATIONAL_CAUSALITY
+    text: Marker elevation or loss does not establish causal antigen processing defects without functional or perturbation evidence.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: APG_L005
+    code: SINGLE_AXIS_SCOPE
+    text: Single-axis antigen presentation rules do not yet model full cross-axis coupling with IFN, TNF/NF-kB, or immune regulation axes.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null
+
+  - limitation_id: APG_L006
+    code: DISCRETE_STATE_ABSTRACTION
+    text: Discrete UP/DOWN/UNCHANGED marker states abstract allele-specific variation and peptide-repertoire breadth.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null

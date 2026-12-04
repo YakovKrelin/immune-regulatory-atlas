@@ -1,9 +1,49 @@
-schema_version: 1
+﻿schema_version: 1
 limitations:
-- limitation_id: L001
-  code: MISSING_TIMEPOINT
-  text: Axis limitation 1 for interferon_response_rules.
-  affects_mode: true
-  blocks_conditional_inference: true
-  severity: moderate
-  target_mode: weak_inference
+  - limitation_id: IFN_L001
+    code: MISSING_TIMEPOINT
+    text: Interferon responses evolve rapidly across acute and chronic phases and require timepoint context.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: IFN_L002
+    code: LIGAND_VS_EFFECTOR_GAP
+    text: Interferon transcript or ligand levels may diverge from downstream STAT1/STAT2/IRF7/IRF9 activation and ISG translation.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: IFN_L003
+    code: COMPOSITION_CONFOUNDING
+    text: Changes in immune cell proportions can alter bulk interferon program scores without uniform per-cell induction.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: IFN_L004
+    code: OBSERVATIONAL_CAUSALITY
+    text: Observational co-expression of IFN markers does not establish causal pathway direction without perturbation evidence.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: IFN_L005
+    code: SINGLE_AXIS_SCOPE
+    text: Single-axis interferon rules do not yet capture full cross-axis crosstalk with NF-kB, IL-1/inflammasome, or hypoxia axes.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null
+
+  - limitation_id: IFN_L006
+    code: DISCRETE_STATE_ABSTRACTION
+    text: Discrete UP/DOWN/UNCHANGED marker states abstract continuous cytokine concentrations and receptor saturation kinetics.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null

@@ -1,29 +1,55 @@
-schema_version: 1
+﻿schema_version: 1
 hypotheses:
-- id: H1
-  title: '[il1_inflammasome_rules] Canonical inflammasome assembly (NLRP3/AIM2-PYCARD-CASP1)
-    cleaves GSDMD and mature IL1B/IL18'
-  default_rationale: IL-1 family / inflammasome / pyroptosis
-  supporting_rules:
-  - IL1_R001
-  programs:
-  - IL1_INFLAMMASOME_RULES_PRIMARY
-  conflicting_hypotheses: []
-- id: H2
-  title: '[il1_inflammasome_rules] Priming (IL1B/NLRP3 induction) occurs without mature
-    processing or pyroptotic release'
-  default_rationale: IL-1 family / inflammasome / pyroptosis
-  supporting_rules:
-  - IL1_R002
-  programs:
-  - IL1_INFLAMMASOME_RULES_COUNTER
-  conflicting_hypotheses: []
-- id: H3
-  title: '[il1_inflammasome_rules] Alarmin/IL1A or decoy receptor (IL1R2) dynamics
-    dominate over active CASP1/IL1R1 signaling'
-  default_rationale: IL-1 family / inflammasome / pyroptosis
-  supporting_rules:
-  - IL1_R003
-  programs:
-  - IL1_INFLAMMASOME_RULES_PRIMARY
-  conflicting_hypotheses: []
+  - id: IL1_H001
+    title: "[il1_inflammasome_rules] Acute IL-1 and inflammasome pathway activation with coupled counter-regulation"
+    default_rationale: "Primary IL-1/inflammasome markers are elevated alongside counter-regulatory checkpoints."
+    supporting_rules:
+      - IL1_R001
+      - IL1_R004
+      - IL1_R009
+    programs:
+      - IL1_INFLAMMASOME_RULES_PRIMARY
+      - IL1_INFLAMMASOME_RULES_COUNTER
+    conflicting_hypotheses:
+      - IL1_H003
+
+  - id: IL1_H002
+    title: "[il1_inflammasome_rules] Sustained chronic IL-1/inflammasome drive with blunted counter-regulation"
+    default_rationale: "Prolonged primary IL-1/inflammasome signaling and reduced counter-regulatory restraint maintain chronic inflammatory drive."
+    supporting_rules:
+      - IL1_R001
+      - IL1_R003
+      - IL1_R006
+      - IL1_R008
+    programs:
+      - IL1_INFLAMMASOME_RULES_PRIMARY
+      - IL1_INFLAMMASOME_RULES_COUNTER
+    conflicting_hypotheses:
+      - IL1_H003
+
+  - id: IL1_H003
+    title: "[il1_inflammasome_rules] Low or resolved IL-1/inflammasome signaling state"
+    default_rationale: "Downregulated primary IL-1/inflammasome drive or active counter-regulatory restraint indicates low inflammasome activity."
+    supporting_rules:
+      - IL1_R002
+      - IL1_R005
+      - IL1_R007
+    programs:
+      - IL1_INFLAMMASOME_RULES_PRIMARY
+      - IL1_INFLAMMASOME_RULES_COUNTER
+    conflicting_hypotheses:
+      - IL1_H001
+      - IL1_H002
+
+  - id: IL1_H004
+    title: "[il1_inflammasome_rules] Primed, intermediate, or composition-confounded IL-1/inflammasome readout"
+    default_rationale: "Partial pathway engagement or altered regulatory balance may reflect priming without full activation or cell subset shifts."
+    supporting_rules:
+      - IL1_R002
+      - IL1_R006
+      - IL1_R009
+      - IL1_R010
+    programs:
+      - IL1_INFLAMMASOME_RULES_PRIMARY
+      - IL1_INFLAMMASOME_RULES_COUNTER
+    conflicting_hypotheses: []

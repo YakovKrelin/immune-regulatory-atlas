@@ -1,69 +1,49 @@
-schema_version: 1
+﻿schema_version: 1
 allowed_statuses:
-- UP
-- DOWN
-- UNCHANGED
-- NOT_MEASURED
+  - UP
+  - DOWN
+  - UNCHANGED
+  - NOT_MEASURED
 context_dimensions:
   timepoint:
     allowed_values:
-    - 0h
-    - 6h
-    - 12h
-    - 24h
-    - unknown
+      - 0h
+      - 6h
+      - 12h
+      - 24h
+      - unknown
     missing_values:
-    - null
-    - ''
-    - unknown
+      - null
+      - ''
     required_for_strong_inference: true
   oxygen_level:
     allowed_values:
-    - normoxia_21pct
-    - hypoxia_1pct
-    - hypoxia_5pct
-    - unknown
+      - normoxia_21pct
+      - hypoxia_1pct
+      - hypoxia_5pct
     missing_values:
-    - null
-    - ''
-    - unknown
+      - null
+      - ''
+      - unknown
     required_for_strong_inference: true
   tissue_or_compartment:
     allowed_values:
-    - unspecified
+      - unspecified
     missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
+      - null
+      - unspecified
+      - unknown
+      - ''
     required_for_strong_inference: true
   disease_or_condition:
     allowed_values:
-    - unspecified
+      - unspecified
     missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
+      - null
+      - unspecified
+      - unknown
+      - ''
     required_for_strong_inference: true
-  perturbation:
-    allowed_values:
-    - unspecified
-    missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
-    required_for_strong_inference: false
-  assay_platform:
-    allowed_values:
-    - unspecified
-    missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
-    required_for_strong_inference: false
 markers:
   IFNA1:
     unit: normalized_expression
@@ -74,16 +54,10 @@ markers:
   IFNG:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
-  STAT1:
-    unit: normalized_expression
-    default_missing_status: NOT_MEASURED
-  MX1:
-    unit: normalized_expression
-    default_missing_status: NOT_MEASURED
-  ISG15:
-    unit: normalized_expression
-    default_missing_status: NOT_MEASURED
   IFNL1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  STAT1:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
   STAT2:
@@ -95,24 +69,51 @@ markers:
   IRF9:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
-oxygen_thresholds:
-  detector_low_pct_max: 5.0
-  detector_low_condition_token: normox
-  detector_high_pct_min: 18.0
-  detector_high_condition_token: hypox
-  engine_hypoxia_condition_token: hypoxia
-  engine_hypoxia_pct_min: 10.0
-  engine_normoxia_condition_token: normoxia
-  engine_normoxia_pct_max: 5.0
 discriminating_measurements:
-- measurement_id: IFN_DM01_MX1_ISG_READOUT
-  measurement: MX1
-  rationale: MX1 separates genuine IFN-JAK-STAT activation from non-interferon inflammatory
-    signals.
-  always: false
-  discriminates:
-  - H1
-  - H3
-  recommended_assays:
-  - scRNA-seq
-  - flow_cytometry
+  - measurement_id: IFN_M001
+    measurement: Secreted Type I/II/III interferon levels paired with phosphorylated STAT1/STAT2
+    recommended_assays:
+      - ELISA
+      - phospho_flow_cytometry
+    discriminates:
+      - IFN_H001
+      - IFN_H003
+    rationale: Separates active interferon ligand/receptor engagement from non-IFN inflammatory states.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false
+
+  - measurement_id: IFN_M002
+    measurement: Time-course interferon ligand versus ISG/STAT1/IRF7 expression trajectory
+    recommended_assays:
+      - bulk_rna_seq
+      - rt_qpcr
+    discriminates:
+      - IFN_H001
+      - IFN_H002
+    rationale: Distinguishes acute transient interferon induction from persistent chronic IFN signaling.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false
+
+  - measurement_id: IFN_M003
+    measurement: Subset-resolved IFN signaling across immune and epithelial/stromal cell populations
+    recommended_assays:
+      - spectral_flow_cytometry
+      - spatial_transcriptomics
+    discriminates:
+      - IFN_H001
+      - IFN_H004
+    rationale: Determines whether IFN signatures stem from coordinated pathway activation or cell composition shifts.
+    always: true
+    when_bulk_and_composition_unknown_or_changed: true
+
+  - measurement_id: IFN_M004
+    measurement: Phospho-STAT1/2 and nuclear IRF7/IRF9 signaling readout under ligand stimulation
+    recommended_assays:
+      - western_blot
+      - pathway_reporter_assay
+    discriminates:
+      - IFN_H002
+      - IFN_H004
+    rationale: Separates sustained downstream IFN signaling from receptor/pathway refractoriness.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false

@@ -1,39 +1,39 @@
-schema_version: 1
+﻿schema_version: 1
 programs:
   IMMUNE_REGULATION_RULES_PRIMARY:
-    title: Primary axis for immune regulation / tolerance / exhaustion
+    title: Primary axis for Treg lineage and immunosuppressive cytokine regulation
     markers:
-    - name: FOXP3
-      expected_direction: UP
-      weight: 1.0
-    - name: IL2RA
-      expected_direction: UP
-      weight: 1.0
-    - name: CTLA4
-      expected_direction: UP
-      weight: 1.0
-    - name: PDCD1
-      expected_direction: UP
-      weight: 1.0
+      - name: FOXP3
+        expected_direction: UP
+        weight: 1.0
+      - name: CTLA4
+        expected_direction: UP
+        weight: 1.0
+      - name: IL10
+        expected_direction: UP
+        weight: 1.0
+      - name: TGFB1
+        expected_direction: UP
+        weight: 1.0
     aggregation: weighted_direction
     min_active_markers: 1
     allow_partial: true
     on_conflict: conflict
   IMMUNE_REGULATION_RULES_COUNTER:
-    title: Counter-axis / state contrast for immune regulation / tolerance / exhaustion
+    title: Counter-axis for co-inhibitory checkpoint and chronic T-cell exhaustion markers
     markers:
-    - name: LAG3
-      expected_direction: UP
-      weight: 1.0
-    - name: TIGIT
-      expected_direction: UP
-      weight: 1.0
-    - name: TOX
-      expected_direction: UP
-      weight: 1.0
-    - name: NR4A1
-      expected_direction: UP
-      weight: 1.0
+      - name: PDCD1
+        expected_direction: UP
+        weight: 1.0
+      - name: LAG3
+        expected_direction: UP
+        weight: 1.0
+      - name: HAVCR2
+        expected_direction: UP
+        weight: 1.0
+      - name: TIGIT
+        expected_direction: UP
+        weight: 1.0
     aggregation: weighted_direction
     min_active_markers: 1
     allow_partial: true

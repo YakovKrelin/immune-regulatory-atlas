@@ -1,29 +1,55 @@
-schema_version: 1
+﻿schema_version: 1
 hypotheses:
-- id: H1
-  title: '[tnf_nfkb_rules] TLR/TNF engagement drives active NF-kB transcriptional
-    output and cytokine release'
-  default_rationale: TNF / TLR / NF-kB signaling
-  supporting_rules:
-  - TNF_R001
-  programs:
-  - TNF_NFKB_RULES_PRIMARY
-  conflicting_hypotheses: []
-- id: H2
-  title: '[tnf_nfkb_rules] Negative feedback (NFKBIA/TNFAIP3) constrains NF-kB to
-    a transient pulse'
-  default_rationale: TNF / TLR / NF-kB signaling
-  supporting_rules:
-  - TNF_R002
-  programs:
-  - TNF_NFKB_RULES_COUNTER
-  conflicting_hypotheses: []
-- id: H3
-  title: '[tnf_nfkb_rules] Transcript abundance alone does not confirm active NF-kB
-    nuclear signaling'
-  default_rationale: TNF / TLR / NF-kB signaling
-  supporting_rules:
-  - TNF_R003
-  programs:
-  - TNF_NFKB_RULES_PRIMARY
-  conflicting_hypotheses: []
+  - id: TNF_H001
+    title: "[tnf_nfkb_rules] Acute TNF-NF-kB signaling is active with coupled feedback engagement"
+    default_rationale: "Acute TNF/NF-kB pathway markers are elevated alongside counter-regulatory feedback checkpoints."
+    supporting_rules:
+      - TNF_R001
+      - TNF_R004
+      - TNF_R009
+    programs:
+      - TNF_NFKB_RULES_PRIMARY
+      - TNF_NFKB_RULES_COUNTER
+    conflicting_hypotheses:
+      - TNF_H003
+
+  - id: TNF_H002
+    title: "[tnf_nfkb_rules] Sustained chronic NF-kB drive persists with impaired negative-feedback restraint"
+    default_rationale: "Prolonged primary TNF/NF-kB activation and blunted counter-regulatory feedback drive chronic signaling."
+    supporting_rules:
+      - TNF_R001
+      - TNF_R003
+      - TNF_R006
+      - TNF_R008
+    programs:
+      - TNF_NFKB_RULES_PRIMARY
+      - TNF_NFKB_RULES_COUNTER
+    conflicting_hypotheses:
+      - TNF_H003
+
+  - id: TNF_H003
+    title: "[tnf_nfkb_rules] Quiescent or resolved TNF-NF-kB signaling state"
+    default_rationale: "Downregulated primary TNF/NF-kB drive or restored restraint indicates resolved pathway activity."
+    supporting_rules:
+      - TNF_R002
+      - TNF_R005
+      - TNF_R007
+    programs:
+      - TNF_NFKB_RULES_PRIMARY
+      - TNF_NFKB_RULES_COUNTER
+    conflicting_hypotheses:
+      - TNF_H001
+      - TNF_H002
+
+  - id: TNF_H004
+    title: "[tnf_nfkb_rules] Intermediate or composition-confounded TNF-NF-kB readout"
+    default_rationale: "Partial pathway activity or altered feedback balance may reflect cellular composition shifts or non-steady-state dynamics."
+    supporting_rules:
+      - TNF_R002
+      - TNF_R006
+      - TNF_R009
+      - TNF_R010
+    programs:
+      - TNF_NFKB_RULES_PRIMARY
+      - TNF_NFKB_RULES_COUNTER
+    conflicting_hypotheses: []

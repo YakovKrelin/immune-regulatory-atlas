@@ -1,42 +1,64 @@
-schema_version: 1
+﻿schema_version: 1
 conflicts:
-- id: CMP_C01_PROPORTION_SHIFT_VS_STATE_SHIFT
-  kind: hypothesis_opposition
-  blocks_conditional_inference: true
-  target_mode: hard_abstention
-  rationale: Composition-driven shift (H1) and state-only change without proportion
-    shift (H2) conflict.
-  left:
-    hypothesis: H1
-    active: true
-  right:
-    hypothesis: H2
-    active: true
-- id: CMP_C02_MIXED_LINEAGE_MARKERS
-  kind: partial_marker_conflict
-  blocks_conditional_inference: false
-  target_mode: weak_inference
-  rationale: Mixed directions within composition markers require weak inference.
-  within_program: true
-  on_mixed_directions: true
+  - id: CEL_C001_LYMPHOID_VS_MYELOID_SKEW
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Lymphoid-skewed composition (CEL_H001) and myeloid/B-cell-skewed composition (CEL_H002) oppose one another as dominant lineage states.
+    left:
+      hypothesis: CEL_H001
+      active: true
+    right:
+      hypothesis: CEL_H002
+      active: true
+
+  - id: CEL_C002_LYMPHOID_ENRICHMENT_VS_DEPLETION
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Lymphoid enrichment (CEL_H001) conflicts with immune lineage depletion (CEL_H003).
+    left:
+      hypothesis: CEL_H001
+      active: true
+    right:
+      hypothesis: CEL_H003
+      active: true
+
+  - id: CEL_C003_MIXED_LINEAGE_DIRECTIONS
+    kind: partial_marker_conflict
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Conflicting marker directions within cell composition programs downgrade certainty to weak inference.
+    within_program: true
+    on_mixed_directions: true
+
+  - id: CEL_C004_MYELOID_ENRICHMENT_VS_DEPLETION
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Myeloid/B-cell enrichment (CEL_H002) conflicts with immune lineage depletion (CEL_H003).
+    left:
+      hypothesis: CEL_H002
+      active: true
+    right:
+      hypothesis: CEL_H003
+      active: true
+
 negative_evidence_tokens:
   retracted:
-  - retract
+    - retract
   no_effect:
-  - no effect
-  - null effect
+    - no effect
+    - null effect
   not_replicated:
-  - not replicated
-  - failed to replicate
+    - not replicated
+    - failed to replicate
   refuted:
-  - refut
-  - contradict
+    - refut
+    - contradict
 target_mode_precedence:
-- hard_abstention
-- weak_inference
+  - hard_abstention
+  - weak_inference
 status_precedence:
-- contradicted
-- not_supported_by_data
-- supported
-- compatible
-- not_assessed
+  - contradicted
+  - not_supported_by_data

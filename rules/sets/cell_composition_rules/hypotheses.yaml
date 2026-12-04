@@ -1,29 +1,59 @@
-schema_version: 1
+﻿schema_version: 1
 hypotheses:
-- id: H1
-  title: '[cell_composition_rules] Bulk shifts are driven by changes in immune/stromal
-    cell proportions or tissue infiltration'
-  default_rationale: cell type composition / deconvolution
-  supporting_rules:
-  - CMP_R001
-  programs:
-  - CELL_COMPOSITION_RULES_PRIMARY
-  conflicting_hypotheses: []
-- id: H2
-  title: '[cell_composition_rules] Per-cell activation state changes occur without
-    major lineage proportion shifts'
-  default_rationale: cell type composition / deconvolution
-  supporting_rules:
-  - CMP_R002
-  programs:
-  - CELL_COMPOSITION_RULES_COUNTER
-  conflicting_hypotheses: []
-- id: H3
-  title: '[cell_composition_rules] Circulating blood profile diverges from tissue/tumor
-    microenvironment composition'
-  default_rationale: cell type composition / deconvolution
-  supporting_rules:
-  - CMP_R003
-  programs:
-  - CELL_COMPOSITION_RULES_PRIMARY
-  conflicting_hypotheses: []
+  - id: CEL_H001
+    title: "[cell_composition_rules] Lymphoid T/NK-skewed immune composition is enriched"
+    default_rationale: "T-cell and NK-cell lineage markers are elevated relative to or independently of myeloid/B-cell enrichment."
+    supporting_rules:
+      - CEL_R001
+      - CEL_R004
+      - CEL_R007
+      - CEL_R009
+    programs:
+      - CELL_COMPOSITION_RULES_PRIMARY
+      - CELL_COMPOSITION_RULES_COUNTER
+    conflicting_hypotheses:
+      - CEL_H002
+      - CEL_H003
+
+  - id: CEL_H002
+    title: "[cell_composition_rules] Myeloid or B-cell-skewed immune composition is enriched"
+    default_rationale: "Monocyte/macrophage and B-cell lineage markers are elevated in the target compartment."
+    supporting_rules:
+      - CEL_R002
+      - CEL_R005
+      - CEL_R006
+      - CEL_R009
+    programs:
+      - CELL_COMPOSITION_RULES_COUNTER
+      - CELL_COMPOSITION_RULES_PRIMARY
+    conflicting_hypotheses:
+      - CEL_H001
+      - CEL_H003
+
+  - id: CEL_H003
+    title: "[cell_composition_rules] Immune lineage depletion or non-immune compartment dominance"
+    default_rationale: "Reduced lymphoid and myeloid/B-cell lineage markers indicate depleted immune cell abundance or non-immune predominance."
+    supporting_rules:
+      - CEL_R006
+      - CEL_R007
+      - CEL_R008
+      - CEL_R010
+    programs:
+      - CELL_COMPOSITION_RULES_PRIMARY
+      - CELL_COMPOSITION_RULES_COUNTER
+    conflicting_hypotheses:
+      - CEL_H001
+      - CEL_H002
+
+  - id: CEL_H004
+    title: "[cell_composition_rules] Mixed or remodeling multi-lineage immune composition"
+    default_rationale: "Concurrent or transitional shifts across lymphoid and myeloid/B-cell lineages indicate mixed infiltration or subset remodeling."
+    supporting_rules:
+      - CEL_R002
+      - CEL_R003
+      - CEL_R009
+      - CEL_R010
+    programs:
+      - CELL_COMPOSITION_RULES_PRIMARY
+      - CELL_COMPOSITION_RULES_COUNTER
+    conflicting_hypotheses: []

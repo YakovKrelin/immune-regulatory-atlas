@@ -1,80 +1,60 @@
-schema_version: 1
+﻿schema_version: 1
 allowed_statuses:
-- UP
-- DOWN
-- UNCHANGED
-- NOT_MEASURED
+  - UP
+  - DOWN
+  - UNCHANGED
+  - NOT_MEASURED
 context_dimensions:
   timepoint:
     allowed_values:
-    - 0h
-    - 6h
-    - 12h
-    - 24h
-    - unknown
+      - 0h
+      - 6h
+      - 12h
+      - 24h
+      - unknown
     missing_values:
-    - null
-    - ''
-    - unknown
+      - null
+      - ''
     required_for_strong_inference: true
   oxygen_level:
     allowed_values:
-    - normoxia_21pct
-    - hypoxia_1pct
-    - hypoxia_5pct
-    - unknown
+      - normoxia_21pct
+      - hypoxia_1pct
+      - hypoxia_5pct
     missing_values:
-    - null
-    - ''
-    - unknown
+      - null
+      - ''
+      - unknown
     required_for_strong_inference: true
   tissue_or_compartment:
     allowed_values:
-    - unspecified
+      - unspecified
     missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
+      - null
+      - unspecified
+      - unknown
+      - ''
     required_for_strong_inference: true
   disease_or_condition:
     allowed_values:
-    - unspecified
+      - unspecified
     missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
+      - null
+      - unspecified
+      - unknown
+      - ''
     required_for_strong_inference: true
-  perturbation:
-    allowed_values:
-    - unspecified
-    missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
-    required_for_strong_inference: false
-  assay_platform:
-    allowed_values:
-    - unspecified
-    missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
-    required_for_strong_inference: false
 markers:
-  PTPRC:
-    unit: normalized_expression
-    default_missing_status: NOT_MEASURED
-  CD3D:
+  CD3E:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
   CD8A:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
-  CD19:
+  CD4:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  NKG7:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
   CD14:
@@ -83,33 +63,57 @@ markers:
   CD68:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
-  CD4:
+  LYZ:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
   MS4A1:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
-  FCGR3A:
-    unit: normalized_expression
-    default_missing_status: NOT_MEASURED
-oxygen_thresholds:
-  detector_low_pct_max: 5.0
-  detector_low_condition_token: normox
-  detector_high_pct_min: 18.0
-  detector_high_condition_token: hypox
-  engine_hypoxia_condition_token: hypoxia
-  engine_hypoxia_pct_min: 10.0
-  engine_normoxia_condition_token: normoxia
-  engine_normoxia_pct_max: 5.0
 discriminating_measurements:
-- measurement_id: CMP_DM01_PTPRC_COMPOSITION_READOUT
-  measurement: PTPRC
-  rationale: PTPRC and lineage markers help separate immune infiltration/proportion
-    shifts from cell state changes.
-  always: false
-  discriminates:
-  - H1
-  - H2
-  recommended_assays:
-  - scRNA-seq
-  - flow_cytometry
+  - measurement_id: CEL_M001
+    measurement: Direct enumeration of CD3+/CD4+/CD8+/NK cells versus CD14+/CD68+ myeloid and CD19+/MS4A1+ B cells
+    recommended_assays:
+      - flow_cytometry
+      - cytometry_by_time_of_flight
+    discriminates:
+      - CEL_H001
+      - CEL_H002
+    rationale: Directly quantifies lymphoid versus myeloid/B-cell subset proportions rather than relying on bulk transcript proxies.
+    always: true
+    when_bulk_and_composition_unknown_or_changed: true
+
+  - measurement_id: CEL_M002
+    measurement: Immune cell density and spatial distribution across tissue parenchyma and stroma
+    recommended_assays:
+      - multiplex_immunohistochemistry
+      - spatial_transcriptomics
+    discriminates:
+      - CEL_H001
+      - CEL_H003
+    rationale: Distinguishes true immune infiltration or exclusion from sampling of non-immune tissue regions.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: true
+
+  - measurement_id: CEL_M003
+    measurement: Longitudinal immune lineage composition trajectory across treatment or disease stages
+    recommended_assays:
+      - flow_cytometry
+      - bulk_rna_seq
+    discriminates:
+      - CEL_H002
+      - CEL_H004
+    rationale: Separates stable myeloid/B-cell dominance from transient mixed lineage remodeling.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false
+
+  - measurement_id: CEL_M004
+    measurement: Multi-lineage proportion profiling across infiltrating immune subsets
+    recommended_assays:
+      - spectral_flow_cytometry
+      - multiplex_immunofluorescence
+    discriminates:
+      - CEL_H003
+      - CEL_H004
+    rationale: Differentiates broad immune depletion from heterogeneous multi-lineage presence.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false

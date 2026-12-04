@@ -1,9 +1,49 @@
-schema_version: 1
+﻿schema_version: 1
 limitations:
-- limitation_id: L001
-  code: MISSING_TIMEPOINT
-  text: Axis limitation 1 for cell_composition_rules.
-  affects_mode: true
-  blocks_conditional_inference: true
-  severity: moderate
-  target_mode: weak_inference
+  - limitation_id: CEL_L001
+    code: BULK_PROPORTION_COLLINEARITY
+    text: Bulk lineage marker expression conflates changes in cell frequency with per-cell transcriptional activation state.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: CEL_L002
+    code: MISSING_TIMEPOINT
+    text: Immune cell recruitment, egress, and turnover vary over time and require timepoint context.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: CEL_L003
+    code: SPATIAL_SAMPLING_BIAS
+    text: Localized biopsy or compartment sampling may not represent whole-tissue cellular composition.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: CEL_L004
+    code: OBSERVATIONAL_CAUSALITY
+    text: Lineage composition shifts observed without intervention do not establish causal trafficking or differentiation mechanisms.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: CEL_L005
+    code: SINGLE_AXIS_SCOPE
+    text: Single-axis composition rules do not yet model functional activation states across inflammatory, IFN, or hypoxia axes.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null
+
+  - limitation_id: CEL_L006
+    code: DISCRETE_STATE_ABSTRACTION
+    text: Discrete UP/DOWN/UNCHANGED marker states abstract continuous fraction estimates and cell-count ratios.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null
