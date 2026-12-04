@@ -873,7 +873,13 @@ def run_hypothesis_engine(
                 )
                 for h_id in _resolve_hypothesis_ids(bundle)
             },
-            limitations=["Hard abstention triggered; hypothesis evaluation was not performed."],
+            limitations=[
+                getattr(
+                    getattr(bundle, "decision_status_policy", None),
+                    "hard_abstention_limitation",
+                    "Hard abstention triggered; hypothesis evaluation was not performed.",
+                )
+            ],
             model_prior_notes=list(payload.model_prior_notes),
             pilot_analysis=_build_pilot_analysis(_pilot_il1, _pilot_hyps),
         )

@@ -327,3 +327,44 @@ def test_declarative_parsers_defaults_and_validation_errors(tmp_path: Path) -> N
     (bad_pair_dir / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(bad_model, sort_keys=False), encoding="utf-8")
     with pytest.raises(RulesValidationError, match="exactly 2 hypothesis IDs"):
         load_rules_bundle(bad_pair_dir)
+
+def test_decision_status_policy_custom_hard_abstention_limitation():
+    from rules_loader import DecisionStatusPolicySpec, _parse_decision_status_policy
+
+    default_spec = DecisionStatusPolicySpec()
+    assert default_spec.hard_abstention_limitation == (
+        "Hard abstention triggered; hypothesis evaluation was not performed."
+    )
+
+    custom_msg = "Custom abstention limitation message from policy."
+    parsed = _parse_decision_status_policy({"hard_abstention_limitation": custom_msg})
+    assert parsed.hard_abstention_limitation == custom_msg
+
+    import pytest
+    from rules_loader import RulesValidationError
+
+    with pytest.raises(RulesValidationError):
+        _parse_decision_status_policy({"hard_abstention_limitation": "   "})
+
+
+def test_resolve_rule_conflict_target_mode_honors_bundle_precedence():
+    from types import SimpleNamespace
+    from hypothesis_engine_v0_1.conflict_detector import resolve_rule_conflict_target_mode
+
+    bundle = SimpleNamespace(
+        target_mode_precedence=("weak_inference", "hard_abstention"),
+        conflicts={
+            "C_HARD": SimpleNamespace(target_mode="hard_abstention"),
+            "C_WEAK": SimpleNamespace(target_mode="weak_inference"),
+        },
+    )
+    assert resolve_rule_conflict_target_mode(bundle, ["C_HARD", "C_WEAK"]) == "weak_inference"
+
+    fallback_bundle = SimpleNamespace(
+        target_mode_precedence=(),
+        conflicts={
+            "C_HARD": SimpleNamespace(target_mode="hard_abstention"),
+            "C_WEAK": SimpleNamespace(target_mode="weak_inference"),
+        },
+    )
+    assert resolve_rule_conflict_target_mode(fallback_bundle, ["C_HARD", "C_WEAK"]) == "hard_abstention"

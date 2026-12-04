@@ -369,10 +369,15 @@ def resolve_rule_conflict_target_mode(
         target_mode = getattr(spec, "target_mode", None)
         if isinstance(target_mode, str) and target_mode:
             modes.append(target_mode)
-    if "hard_abstention" in modes:
-        return "hard_abstention"
-    if "weak_inference" in modes:
-        return "weak_inference"
+    raw_precedence = getattr(rules_bundle, "target_mode_precedence", None)
+    if isinstance(raw_precedence, (list, tuple)) and raw_precedence:
+        precedence = tuple(str(m) for m in raw_precedence if isinstance(m, str) and m)
+    else:
+        precedence = ("hard_abstention", "weak_inference")
+
+    for mode in precedence:
+        if mode in modes:
+            return mode
     return None
 
 

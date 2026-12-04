@@ -90,6 +90,7 @@ class DecisionStatusPolicySpec:
     composition_shift_hypothesis: str = "H4"
     composition_shift_status: str = "WEAKLY_SUPPORTED"
     supported_or_compatible_status: str = "WEAKLY_SUPPORTED"
+    hard_abstention_limitation: str = "Hard abstention triggered; hypothesis evaluation was not performed."
 @dataclass(frozen=True)
 class RuleSpec:
     rule_id: str
@@ -545,6 +546,7 @@ def _parse_decision_status_policy(raw_val: Any) -> DecisionStatusPolicySpec:
             "composition_shift_hypothesis",
             "composition_shift_status",
             "supported_or_compatible_status",
+            "hard_abstention_limitation",
         },
         "model.decision_status_policy",
     )
@@ -572,9 +574,14 @@ def _parse_decision_status_policy(raw_val: Any) -> DecisionStatusPolicySpec:
             cfg.get("supported_or_compatible_status", "WEAKLY_SUPPORTED"),
             "decision_status_policy.supported_or_compatible_status",
         ),
+        hard_abstention_limitation=_require_non_empty_str(
+            cfg.get(
+                "hard_abstention_limitation",
+                "Hard abstention triggered; hypothesis evaluation was not performed.",
+            ),
+            "decision_status_policy.hard_abstention_limitation",
+        ),
     )
-
-
 def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     base_path = Path(rules_dir)
     if not base_path.is_dir():
