@@ -1,0 +1,29 @@
+schema_version: 1
+hypotheses:
+- id: H1
+  title: '[inflammation_core_rules] Acute pro-inflammatory activation dominates over
+    resolution'
+  default_rationale: systemic inflammation
+  supporting_rules:
+  - INF_R001
+  programs:
+  - INFLAMMATION_CORE_RULES_PRIMARY
+  conflicting_hypotheses: []
+- id: H2
+  title: '[inflammation_core_rules] Resolution or counter-regulation (IL10/TGFB1/CD163/MRC1)
+    offsets acute inflammation'
+  default_rationale: systemic inflammation
+  supporting_rules:
+  - INF_R002
+  programs:
+  - INFLAMMATION_CORE_RULES_COUNTER
+  conflicting_hypotheses: []
+- id: H3
+  title: '[inflammation_core_rules] Tissue damage or non-infectious stress drives
+    signal without full inflammatory cascade'
+  default_rationale: systemic inflammation
+  supporting_rules:
+  - INF_R003
+  programs:
+  - INFLAMMATION_CORE_RULES_PRIMARY
+  conflicting_hypotheses: []

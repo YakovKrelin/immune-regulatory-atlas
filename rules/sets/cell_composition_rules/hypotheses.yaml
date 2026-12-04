@@ -1,0 +1,29 @@
+schema_version: 1
+hypotheses:
+- id: H1
+  title: '[cell_composition_rules] Bulk shifts are driven by changes in immune/stromal
+    cell proportions or tissue infiltration'
+  default_rationale: cell type composition / deconvolution
+  supporting_rules:
+  - CMP_R001
+  programs:
+  - CELL_COMPOSITION_RULES_PRIMARY
+  conflicting_hypotheses: []
+- id: H2
+  title: '[cell_composition_rules] Per-cell activation state changes occur without
+    major lineage proportion shifts'
+  default_rationale: cell type composition / deconvolution
+  supporting_rules:
+  - CMP_R002
+  programs:
+  - CELL_COMPOSITION_RULES_COUNTER
+  conflicting_hypotheses: []
+- id: H3
+  title: '[cell_composition_rules] Circulating blood profile diverges from tissue/tumor
+    microenvironment composition'
+  default_rationale: cell type composition / deconvolution
+  supporting_rules:
+  - CMP_R003
+  programs:
+  - CELL_COMPOSITION_RULES_PRIMARY
+  conflicting_hypotheses: []

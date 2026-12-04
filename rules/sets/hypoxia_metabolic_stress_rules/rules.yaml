@@ -1,0 +1,38 @@
+schema_version: 1
+rules:
+- id: HYP_R01_HIF_GLYCOLYTIC_PROGRAM
+  hypothesis: H1
+  scope: hypoxia / HIF / metabolic reprogramming
+  when:
+    markers_up:
+    - HIF1A
+    - SLC2A1
+    - LDHA
+    hypoxia_context: true
+  then:
+    status: supported
+    confidence: 0.85
+  rationale: HIF1A induction with SLC2A1 and LDHA supports hypoxia-driven glycolytic
+    reprogramming.
+- id: HYP_R02_METABOLIC_ENERGY_STRESS
+  hypothesis: H2
+  scope: hypoxia / HIF / metabolic reprogramming
+  when:
+    markers_up:
+    - PRKAA1
+    - CPT1A
+    hypoxia_absent: true
+  then:
+    status: compatible
+    confidence: 0.75
+  rationale: AMPK/CPT1A engagement without hypoxia indicates nutrient/energy stress
+    rather than oxygen deprivation.
+- id: HYP_R03_GLYCOLYSIS_WITHOUT_HYPOXIA_GUARD
+  hypothesis: H3
+  scope: hypoxia / HIF / metabolic reprogramming
+  when:
+    aerobic_glycolysis_without_hif: true
+  then:
+    status: compatible
+    confidence: 0.7
+  rationale: Separates metabolic shift/reprogramming from confirmed hypoxia.

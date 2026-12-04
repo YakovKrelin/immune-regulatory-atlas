@@ -1,0 +1,29 @@
+schema_version: 1
+hypotheses:
+- id: H1
+  title: '[antigen_presentation_rules] Antigen processing and MHC class I/II presentation
+    (B2M/TAP1/TAP2/HLA) are functionally engaged'
+  default_rationale: MHC I / II / antigen presentation
+  supporting_rules:
+  - AP_R001
+  programs:
+  - ANTIGEN_PRESENTATION_RULES_PRIMARY
+  conflicting_hypotheses: []
+- id: H2
+  title: '[antigen_presentation_rules] Co-stimulatory licensing (CD80/CD86/CD40) supports
+    productive T-cell priming alongside presentation'
+  default_rationale: MHC I / II / antigen presentation
+  supporting_rules:
+  - AP_R002
+  programs:
+  - ANTIGEN_PRESENTATION_RULES_COUNTER
+  conflicting_hypotheses: []
+- id: H3
+  title: '[antigen_presentation_rules] HLA transcript/surface presence is uncoupled
+    from peptide loading or T-cell activation'
+  default_rationale: MHC I / II / antigen presentation
+  supporting_rules:
+  - AP_R003
+  programs:
+  - ANTIGEN_PRESENTATION_RULES_PRIMARY
+  conflicting_hypotheses: []

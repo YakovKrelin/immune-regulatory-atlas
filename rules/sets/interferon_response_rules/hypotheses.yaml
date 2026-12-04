@@ -1,0 +1,29 @@
+schema_version: 1
+hypotheses:
+- id: H1
+  title: '[interferon_response_rules] Acute Type I/II/III IFN-JAK-STAT-ISG antiviral/immune
+    program is active'
+  default_rationale: type I / II / III interferon signaling
+  supporting_rules:
+  - IFN_R001
+  programs:
+  - INTERFERON_RESPONSE_RULES_PRIMARY
+  conflicting_hypotheses: []
+- id: H2
+  title: '[interferon_response_rules] Chronic IFN signature persists with blunted
+    acute effector clearance'
+  default_rationale: type I / II / III interferon signaling
+  supporting_rules:
+  - IFN_R002
+  programs:
+  - INTERFERON_RESPONSE_RULES_COUNTER
+  conflicting_hypotheses: []
+- id: H3
+  title: '[interferon_response_rules] Signal reflects generic NF-kB inflammation rather
+    than IFN-driven ISG induction'
+  default_rationale: type I / II / III interferon signaling
+  supporting_rules:
+  - IFN_R003
+  programs:
+  - INTERFERON_RESPONSE_RULES_PRIMARY
+  conflicting_hypotheses: []

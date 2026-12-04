@@ -1,0 +1,40 @@
+schema_version: 1
+programs:
+  ANTIGEN_PRESENTATION_RULES_PRIMARY:
+    title: Primary axis for MHC I / II / antigen presentation
+    markers:
+    - name: HLA-A
+      expected_direction: UP
+      weight: 1.0
+    - name: HLA-B
+      expected_direction: UP
+      weight: 1.0
+    - name: HLA-C
+      expected_direction: UP
+      weight: 1.0
+    - name: HLA-DPA1
+      expected_direction: UP
+      weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict
+  ANTIGEN_PRESENTATION_RULES_COUNTER:
+    title: Counter-axis / state contrast for MHC I / II / antigen presentation
+    markers:
+    - name: HLA-DPB1
+      expected_direction: UP
+      weight: 1.0
+    - name: HLA-DQA1
+      expected_direction: UP
+      weight: 1.0
+    - name: HLA-DQB1
+      expected_direction: UP
+      weight: 1.0
+    - name: HLA-DRA
+      expected_direction: UP
+      weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict

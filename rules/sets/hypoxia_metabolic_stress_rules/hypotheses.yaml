@@ -1,0 +1,29 @@
+schema_version: 1
+hypotheses:
+- id: H1
+  title: '[hypoxia_metabolic_stress_rules] Hypoxia stabilizes HIF1A/EPAS1 and shifts
+    metabolism toward glycolysis (SLC2A1/LDHA/PDK1)'
+  default_rationale: hypoxia / HIF / metabolic reprogramming
+  supporting_rules:
+  - HYP_R001
+  programs:
+  - HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+  conflicting_hypotheses: []
+- id: H2
+  title: '[hypoxia_metabolic_stress_rules] Nutrient/energy stress (AMPK/mTOR/PPARGC1A/CPT1A)
+    drives metabolic adaptation without hypoxia'
+  default_rationale: hypoxia / HIF / metabolic reprogramming
+  supporting_rules:
+  - HYP_R002
+  programs:
+  - HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+  conflicting_hypotheses: []
+- id: H3
+  title: '[hypoxia_metabolic_stress_rules] Glycolytic shift reflects aerobic reprogramming/activation
+    rather than oxygen deprivation'
+  default_rationale: hypoxia / HIF / metabolic reprogramming
+  supporting_rules:
+  - HYP_R003
+  programs:
+  - HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+  conflicting_hypotheses: []

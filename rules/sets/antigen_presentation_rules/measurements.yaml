@@ -1,0 +1,124 @@
+schema_version: 1
+allowed_statuses:
+- UP
+- DOWN
+- UNCHANGED
+- NOT_MEASURED
+context_dimensions:
+  timepoint:
+    allowed_values:
+    - 0h
+    - 6h
+    - 12h
+    - 24h
+    - unknown
+    missing_values:
+    - null
+    - ''
+    - unknown
+    required_for_strong_inference: true
+  oxygen_level:
+    allowed_values:
+    - normoxia_21pct
+    - hypoxia_1pct
+    - hypoxia_5pct
+    - unknown
+    missing_values:
+    - null
+    - ''
+    - unknown
+    required_for_strong_inference: true
+  tissue_or_compartment:
+    allowed_values:
+    - unspecified
+    missing_values:
+    - null
+    - unspecified
+    - unknown
+    - ''
+    required_for_strong_inference: true
+  disease_or_condition:
+    allowed_values:
+    - unspecified
+    missing_values:
+    - null
+    - unspecified
+    - unknown
+    - ''
+    required_for_strong_inference: true
+  perturbation:
+    allowed_values:
+    - unspecified
+    missing_values:
+    - null
+    - unspecified
+    - unknown
+    - ''
+    required_for_strong_inference: false
+  assay_platform:
+    allowed_values:
+    - unspecified
+    missing_values:
+    - null
+    - unspecified
+    - unknown
+    - ''
+    required_for_strong_inference: false
+markers:
+  HLA-A:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  B2M:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  TAP1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-DRA:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-DRB1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  CD86:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-B:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-C:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-DPA1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-DPB1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-DQA1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-DQB1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+oxygen_thresholds:
+  detector_low_pct_max: 5.0
+  detector_low_condition_token: normox
+  detector_high_pct_min: 18.0
+  detector_high_condition_token: hypox
+  engine_hypoxia_condition_token: hypoxia
+  engine_hypoxia_pct_min: 10.0
+  engine_normoxia_condition_token: normoxia
+  engine_normoxia_pct_max: 5.0
+discriminating_measurements:
+- measurement_id: AP_DM01_TAP1_LOADING_READOUT
+  measurement: TAP1
+  rationale: TAP1 helps distinguish active peptide loading/presentation from isolated
+    HLA expression.
+  always: false
+  discriminates:
+  - H1
+  - H3
+  recommended_assays:
+  - scRNA-seq
+  - flow_cytometry

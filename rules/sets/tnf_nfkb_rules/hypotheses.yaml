@@ -1,0 +1,29 @@
+schema_version: 1
+hypotheses:
+- id: H1
+  title: '[tnf_nfkb_rules] TLR/TNF engagement drives active NF-kB transcriptional
+    output and cytokine release'
+  default_rationale: TNF / TLR / NF-kB signaling
+  supporting_rules:
+  - TNF_R001
+  programs:
+  - TNF_NFKB_RULES_PRIMARY
+  conflicting_hypotheses: []
+- id: H2
+  title: '[tnf_nfkb_rules] Negative feedback (NFKBIA/TNFAIP3) constrains NF-kB to
+    a transient pulse'
+  default_rationale: TNF / TLR / NF-kB signaling
+  supporting_rules:
+  - TNF_R002
+  programs:
+  - TNF_NFKB_RULES_COUNTER
+  conflicting_hypotheses: []
+- id: H3
+  title: '[tnf_nfkb_rules] Transcript abundance alone does not confirm active NF-kB
+    nuclear signaling'
+  default_rationale: TNF / TLR / NF-kB signaling
+  supporting_rules:
+  - TNF_R003
+  programs:
+  - TNF_NFKB_RULES_PRIMARY
+  conflicting_hypotheses: []

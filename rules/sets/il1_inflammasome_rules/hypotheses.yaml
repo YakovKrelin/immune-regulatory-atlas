@@ -1,0 +1,29 @@
+schema_version: 1
+hypotheses:
+- id: H1
+  title: '[il1_inflammasome_rules] Canonical inflammasome assembly (NLRP3/AIM2-PYCARD-CASP1)
+    cleaves GSDMD and mature IL1B/IL18'
+  default_rationale: IL-1 family / inflammasome / pyroptosis
+  supporting_rules:
+  - IL1_R001
+  programs:
+  - IL1_INFLAMMASOME_RULES_PRIMARY
+  conflicting_hypotheses: []
+- id: H2
+  title: '[il1_inflammasome_rules] Priming (IL1B/NLRP3 induction) occurs without mature
+    processing or pyroptotic release'
+  default_rationale: IL-1 family / inflammasome / pyroptosis
+  supporting_rules:
+  - IL1_R002
+  programs:
+  - IL1_INFLAMMASOME_RULES_COUNTER
+  conflicting_hypotheses: []
+- id: H3
+  title: '[il1_inflammasome_rules] Alarmin/IL1A or decoy receptor (IL1R2) dynamics
+    dominate over active CASP1/IL1R1 signaling'
+  default_rationale: IL-1 family / inflammasome / pyroptosis
+  supporting_rules:
+  - IL1_R003
+  programs:
+  - IL1_INFLAMMASOME_RULES_PRIMARY
+  conflicting_hypotheses: []

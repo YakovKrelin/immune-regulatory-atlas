@@ -1,0 +1,37 @@
+schema_version: 1
+rules:
+- id: CMP_R01_COMPOSITION_SHIFT_IN_BULK
+  hypothesis: H1
+  scope: cell type composition / deconvolution
+  when:
+    markers_up:
+    - PTPRC
+    - CD3D
+    - CD68
+    bulk_or_tissue_shift: true
+  then:
+    status: supported
+    confidence: 0.8
+  rationale: Coordinated lineage marker shifts indicate immune infiltration or cell-proportion
+    changes.
+- id: CMP_R02_STATE_CHANGE_AT_FIXED_COMPOSITION
+  hypothesis: H2
+  scope: cell type composition / deconvolution
+  when:
+    lineage_proportions_stable: true
+    activation_state_changed: true
+  then:
+    status: compatible
+    confidence: 0.75
+  rationale: Distinguishes per-cell activation state shifts from changes in cell-type
+    proportions.
+- id: CMP_R03_TISSUE_VS_BLOOD_COMPARTMENT_GUARD
+  hypothesis: H3
+  scope: cell type composition / deconvolution
+  when:
+    blood_vs_tissue_compartment_mismatch: true
+  then:
+    status: compatible
+    confidence: 0.7
+  rationale: Prevents extrapolating circulating blood composition directly to solid
+    tissue.

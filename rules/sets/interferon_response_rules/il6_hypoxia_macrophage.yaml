@@ -1,0 +1,79 @@
+schema_version: 1
+model_id: il6_hypoxia_macrophage
+title: IL-6 and Hypoxia Macrophage State Model
+context:
+  required_fields:
+  - tissue_or_compartment
+  - disease_or_condition
+  optional_fields:
+  - timepoint
+  - perturbation
+  - assay_platform
+thresholds:
+  min_support_score: 0.5
+  max_conflict_penalty: 0.5
+inference_modes:
+  supported: conditional_inference
+  compatible: conditional_inference
+  not_supported_by_data: weak_inference
+  contradicted: hard_abstention
+  not_assessed: conditional_inference
+rules:
+- id: IFN_R001
+  description: Sustained IL-6 signaling paired with hypoxia adaptation
+  when_all:
+  - program: INTERFERON_RESPONSE_RULES_PRIMARY
+    direction: UP
+  - program: INTERFERON_RESPONSE_RULES_COUNTER
+    direction: UP
+  supports_hypotheses:
+  - H1
+  rationale_template: NFKB_ACTIVITY and HIF_PROGRAM align in the {timepoint} window
+    under {oxygen_level}.
+- id: IFN_R002
+  description: Orthogonal macrophage polarization signal
+  when_any:
+  - program: INTERFERON_RESPONSE_RULES_COUNTER
+    direction: UP
+  - program: INTERFERON_RESPONSE_RULES_PRIMARY
+    direction: DOWN
+  supports_hypotheses:
+  - H2
+  rationale_template: Orthogonal macrophage state observed with direction {direction}.
+- id: IFN_R003
+  description: Missing timepoint weakens conditional certainty
+  when_missing_context:
+  - timepoint
+  attach_limitation: L001
+  rationale_template: Timepoint is not specified; temporal attribution is constrained.
+- id: IFN_R004
+  description: Missing oxygen level weakens hypoxia conditioning
+  when_missing_context:
+  - oxygen_level
+  attach_limitation: L001
+  rationale_template: Oxygen level is not specified; hypoxia conditioning is constrained.
+- id: IFN_R005
+  description: Direct conflict between supporting programs triggers abstention
+  when_conflict: true
+  attach_limitation: L001
+  rationale_template: Conflicting program signals prevent unambiguous inference.
+scoring_policy:
+  source_weights:
+    perturbation: 1.0
+    transcriptomics: 0.7
+    literature: 0.5
+  default_source_weight: 0.6
+  conflict_penalty_factor: 0.5
+  min_support_threshold: 0.5
+governance:
+  rule_set_id: interferon_response_rules
+  version: 0.1.0
+  status: active
+decision_status_policy:
+  non_separable_pair:
+  - H1
+  - H2
+  non_separable_status: NON_EXCLUSIVE_NOT_SEPARABLE
+  composition_shift_hypothesis: H4
+  composition_shift_status: WEAKLY_SUPPORTED
+  supported_or_compatible_status: WEAKLY_SUPPORTED

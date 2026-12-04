@@ -1,0 +1,38 @@
+schema_version: 1
+rules:
+- id: TNF_R01_NFKB_SIGNAL_AND_FEEDBACK
+  hypothesis: H1
+  scope: TNF / TLR / NF-kB signaling
+  when:
+    markers_up:
+    - RELA
+    - NFKB1
+    pathway_active: true
+  then:
+    status: supported
+    confidence: 0.8
+  rationale: RELA and NFKB1 engagement indicates active NF-kB signaling along the
+    TNF/TLR axis.
+- id: TNF_R02_NEGATIVE_FEEDBACK_DAMPING
+  hypothesis: H2
+  scope: TNF / TLR / NF-kB signaling
+  when:
+    markers_up:
+    - NFKBIA
+    - TNFAIP3
+    transient_pulse: true
+  then:
+    status: compatible
+    confidence: 0.75
+  rationale: Upregulation of NFKBIA and TNFAIP3 reflects negative feedback dampening
+    transient NF-kB signaling.
+- id: TNF_R03_MRNA_NOT_ACTIVITY_GUARD
+  hypothesis: H3
+  scope: TNF / TLR / NF-kB signaling
+  when:
+    transcript_only_without_pathway_evidence: true
+  then:
+    status: compatible
+    confidence: 0.7
+  rationale: Distinguishes NFKB1/RELA transcript levels from functional NF-kB pathway
+    activity.

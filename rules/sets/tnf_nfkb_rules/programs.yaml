@@ -1,0 +1,40 @@
+schema_version: 1
+programs:
+  TNF_NFKB_RULES_PRIMARY:
+    title: Primary axis for TNF / TLR / NF-kB signaling
+    markers:
+    - name: TLR4
+      expected_direction: UP
+      weight: 1.0
+    - name: TLR2
+      expected_direction: UP
+      weight: 1.0
+    - name: TLR9
+      expected_direction: UP
+      weight: 1.0
+    - name: TNF
+      expected_direction: UP
+      weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict
+  TNF_NFKB_RULES_COUNTER:
+    title: Counter-axis / state contrast for TNF / TLR / NF-kB signaling
+    markers:
+    - name: TNFRSF1A
+      expected_direction: UP
+      weight: 1.0
+    - name: TNFRSF1B
+      expected_direction: UP
+      weight: 1.0
+    - name: NFKB1
+      expected_direction: UP
+      weight: 1.0
+    - name: RELA
+      expected_direction: UP
+      weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict

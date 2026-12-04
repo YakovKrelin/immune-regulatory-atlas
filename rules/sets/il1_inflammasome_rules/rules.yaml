@@ -1,0 +1,39 @@
+schema_version: 1
+rules:
+- id: IL1_R01_INFLAMMASOME_GSDMD_AXIS
+  hypothesis: H1
+  scope: IL-1 family / inflammasome / pyroptosis
+  when:
+    markers_up:
+    - NLRP3
+    - CASP1
+    - GSDMD
+    processing_active: true
+  then:
+    status: supported
+    confidence: 0.85
+  rationale: Co-activation of NLRP3, CASP1, and GSDMD supports inflammasome processing
+    and pyroptotic release.
+- id: IL1_R02_PRIMING_WITHOUT_CLEAVAGE
+  hypothesis: H2
+  scope: IL-1 family / inflammasome / pyroptosis
+  when:
+    markers_up:
+    - IL1B
+    - NLRP3
+    casp1_gsdmd_inactive: true
+  then:
+    status: compatible
+    confidence: 0.75
+  rationale: IL1B and NLRP3 induction without CASP1/GSDMD cleavage indicates priming
+    rather than active inflammasome output.
+- id: IL1_R03_IL1A_VS_IL1B_SEPARATION
+  hypothesis: H3
+  scope: IL-1 family / inflammasome / pyroptosis
+  when:
+    il1a_dominant_over_il1b_inflammasome: true
+  then:
+    status: compatible
+    confidence: 0.7
+  rationale: Prevents confusing IL1A alarmin activity with canonical CASP1/IL1B inflammasome
+    signaling.

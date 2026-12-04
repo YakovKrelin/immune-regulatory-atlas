@@ -1,0 +1,40 @@
+schema_version: 1
+programs:
+  HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY:
+    title: Primary axis for hypoxia / HIF / metabolic reprogramming
+    markers:
+    - name: HIF1A
+      expected_direction: UP
+      weight: 1.0
+    - name: ARNT
+      expected_direction: UP
+      weight: 1.0
+    - name: EPAS1
+      expected_direction: UP
+      weight: 1.0
+    - name: VEGFA
+      expected_direction: UP
+      weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict
+  HYPOXIA_METABOLIC_STRESS_RULES_COUNTER:
+    title: Counter-axis / state contrast for hypoxia / HIF / metabolic reprogramming
+    markers:
+    - name: SLC2A1
+      expected_direction: UP
+      weight: 1.0
+    - name: LDHA
+      expected_direction: UP
+      weight: 1.0
+    - name: PDK1
+      expected_direction: UP
+      weight: 1.0
+    - name: PDK2
+      expected_direction: UP
+      weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict

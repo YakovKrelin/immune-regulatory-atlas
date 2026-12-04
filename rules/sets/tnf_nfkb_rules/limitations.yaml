@@ -1,0 +1,9 @@
+schema_version: 1
+limitations:
+- limitation_id: L001
+  code: MISSING_TIMEPOINT
+  text: Axis limitation 1 for tnf_nfkb_rules.
+  affects_mode: true
+  blocks_conditional_inference: true
+  severity: moderate
+  target_mode: weak_inference

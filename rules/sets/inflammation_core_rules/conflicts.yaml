@@ -1,0 +1,43 @@
+schema_version: 1
+conflicts:
+- id: INF_C01_ACUTE_VS_RESOLUTION
+  kind: hypothesis_opposition
+  blocks_conditional_inference: true
+  target_mode: hard_abstention
+  rationale: Simultaneous unopposed acute drive (H1) and dominant resolution counterbalance
+    (H2) conflict.
+  left:
+    hypothesis: H1
+    active: true
+  right:
+    hypothesis: H2
+    active: true
+- id: INF_C02_MIXED_CYTOKINE_POLARITY
+  kind: partial_marker_conflict
+  blocks_conditional_inference: false
+  target_mode: weak_inference
+  rationale: Mixed directions across inflammatory markers require weak inference until
+    resolved.
+  within_program: true
+  on_mixed_directions: true
+negative_evidence_tokens:
+  retracted:
+  - retract
+  no_effect:
+  - no effect
+  - null effect
+  not_replicated:
+  - not replicated
+  - failed to replicate
+  refuted:
+  - refut
+  - contradict
+target_mode_precedence:
+- hard_abstention
+- weak_inference
+status_precedence:
+- contradicted
+- not_supported_by_data
+- supported
+- compatible
+- not_assessed

@@ -1,0 +1,116 @@
+schema_version: 1
+allowed_statuses:
+- UP
+- DOWN
+- UNCHANGED
+- NOT_MEASURED
+context_dimensions:
+  timepoint:
+    allowed_values:
+    - 0h
+    - 6h
+    - 12h
+    - 24h
+    - unknown
+    missing_values:
+    - null
+    - ''
+    - unknown
+    required_for_strong_inference: true
+  oxygen_level:
+    allowed_values:
+    - normoxia_21pct
+    - hypoxia_1pct
+    - hypoxia_5pct
+    - unknown
+    missing_values:
+    - null
+    - ''
+    - unknown
+    required_for_strong_inference: true
+  tissue_or_compartment:
+    allowed_values:
+    - unspecified
+    missing_values:
+    - null
+    - unspecified
+    - unknown
+    - ''
+    required_for_strong_inference: true
+  disease_or_condition:
+    allowed_values:
+    - unspecified
+    missing_values:
+    - null
+    - unspecified
+    - unknown
+    - ''
+    required_for_strong_inference: true
+  perturbation:
+    allowed_values:
+    - unspecified
+    missing_values:
+    - null
+    - unspecified
+    - unknown
+    - ''
+    required_for_strong_inference: false
+  assay_platform:
+    allowed_values:
+    - unspecified
+    missing_values:
+    - null
+    - unspecified
+    - unknown
+    - ''
+    required_for_strong_inference: false
+markers:
+  FOXP3:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  IL2RA:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  CTLA4:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  PDCD1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  TOX:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  CD274:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  LAG3:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  TIGIT:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  NR4A1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+oxygen_thresholds:
+  detector_low_pct_max: 5.0
+  detector_low_condition_token: normox
+  detector_high_pct_min: 18.0
+  detector_high_condition_token: hypox
+  engine_hypoxia_condition_token: hypoxia
+  engine_hypoxia_pct_min: 10.0
+  engine_normoxia_condition_token: normoxia
+  engine_normoxia_pct_max: 5.0
+discriminating_measurements:
+- measurement_id: REG_DM01_TOX_EXHAUSTION_READOUT
+  measurement: TOX
+  rationale: TOX helps separate chronic exhaustion commitment from transient activation
+    or Treg suppression.
+  always: false
+  discriminates:
+  - H1
+  - H2
+  - H3
+  recommended_assays:
+  - scRNA-seq
+  - flow_cytometry

@@ -1,0 +1,29 @@
+schema_version: 1
+hypotheses:
+- id: H1
+  title: '[immune_regulation_rules] Active immune suppression/tolerance (FOXP3/IL2RA/CTLA4/IL10/TGFB1)
+    restrains effector response'
+  default_rationale: immune regulation / tolerance / exhaustion
+  supporting_rules:
+  - REG_R001
+  programs:
+  - IMMUNE_REGULATION_RULES_PRIMARY
+  conflicting_hypotheses: []
+- id: H2
+  title: '[immune_regulation_rules] Chronic antigen exposure drives T-cell exhaustion/checkpoint
+    program (TOX/NR4A1/PDCD1/CD274)'
+  default_rationale: immune regulation / tolerance / exhaustion
+  supporting_rules:
+  - REG_R002
+  programs:
+  - IMMUNE_REGULATION_RULES_COUNTER
+  conflicting_hypotheses: []
+- id: H3
+  title: '[immune_regulation_rules] Transient activation-induced checkpoint/regulatory
+    markers do not establish terminal exhaustion'
+  default_rationale: immune regulation / tolerance / exhaustion
+  supporting_rules:
+  - REG_R003
+  programs:
+  - IMMUNE_REGULATION_RULES_PRIMARY
+  conflicting_hypotheses: []

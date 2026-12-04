@@ -1,0 +1,40 @@
+schema_version: 1
+programs:
+  IL1_INFLAMMASOME_RULES_PRIMARY:
+    title: Primary axis for IL-1 family / inflammasome / pyroptosis
+    markers:
+    - name: IL1B
+      expected_direction: UP
+      weight: 1.0
+    - name: IL1A
+      expected_direction: UP
+      weight: 1.0
+    - name: IL1R1
+      expected_direction: UP
+      weight: 1.0
+    - name: IL1R2
+      expected_direction: UP
+      weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict
+  IL1_INFLAMMASOME_RULES_COUNTER:
+    title: Counter-axis / state contrast for IL-1 family / inflammasome / pyroptosis
+    markers:
+    - name: NLRP3
+      expected_direction: UP
+      weight: 1.0
+    - name: AIM2
+      expected_direction: UP
+      weight: 1.0
+    - name: PYCARD
+      expected_direction: UP
+      weight: 1.0
+    - name: CASP1
+      expected_direction: UP
+      weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict

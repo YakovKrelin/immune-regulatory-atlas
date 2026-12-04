@@ -1,0 +1,42 @@
+schema_version: 1
+conflicts:
+- id: AP_C01_PRESENTATION_COMPETENCE_VS_UNCOUPLED_EXPRESSION
+  kind: hypothesis_opposition
+  blocks_conditional_inference: true
+  target_mode: hard_abstention
+  rationale: Functional antigen presentation (H1) conflicts with uncoupled marker
+    presence without presentation (H3).
+  left:
+    hypothesis: H1
+    active: true
+  right:
+    hypothesis: H3
+    active: true
+- id: AP_C02_MIXED_MHC_MARKERS
+  kind: partial_marker_conflict
+  blocks_conditional_inference: false
+  target_mode: weak_inference
+  rationale: Mixed directions across antigen presentation markers require weak inference.
+  within_program: true
+  on_mixed_directions: true
+negative_evidence_tokens:
+  retracted:
+  - retract
+  no_effect:
+  - no effect
+  - null effect
+  not_replicated:
+  - not replicated
+  - failed to replicate
+  refuted:
+  - refut
+  - contradict
+target_mode_precedence:
+- hard_abstention
+- weak_inference
+status_precedence:
+- contradicted
+- not_supported_by_data
+- supported
+- compatible
+- not_assessed
