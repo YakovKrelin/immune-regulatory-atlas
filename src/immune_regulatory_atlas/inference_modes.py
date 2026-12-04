@@ -1,6 +1,8 @@
 ﻿from __future__ import annotations
 
 from dataclasses import dataclass, field
+from immune_regulatory_atlas.axis_completeness import AtlasCompletenessReport, evaluate_axis_completeness
+
 from enum import Enum
 from typing import Literal
 
@@ -116,3 +118,9 @@ def evaluate_graduated_inference(
         active_conflicts=[],
         mode_transition_reason="all required context fields present and no blocking limitations or conflicts",
     )
+
+def evaluate_context_completeness(context: InferenceContext) -> AtlasCompletenessReport:
+    """Evaluate 8-axis / 96-factor completeness for an InferenceContext."""
+    levels = getattr(context, "measurement_levels", None) or {}
+    return evaluate_axis_completeness(levels)
+
