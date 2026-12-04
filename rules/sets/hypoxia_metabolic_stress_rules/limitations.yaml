@@ -1,0 +1,49 @@
+﻿schema_version: 1
+limitations:
+  - limitation_id: HYP_L001
+    code: MISSING_OXYGEN_CONTEXT
+    text: Metabolic stress rules depend on ambient or tissue oxygen tension context, which may be missing or unmeasured.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: HYP_L002
+    code: MISSING_TIMEPOINT
+    text: Kinetic ordering of acute hypoxic induction versus metabolic adaptation requires timepoint metadata.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: HYP_L003
+    code: COMPOSITION_CONFOUNDING
+    text: Bulk metabolic gene expression can shift due to changes in cell subset proportions rather than per-cell metabolic reprogramming.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: HYP_L004
+    code: TRANSCRIPT_VS_FLUX_GAP
+    text: Transcript abundance does not directly measure intracellular metabolite pools, lactate secretion, or mitochondrial respiration rates.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: HYP_L005
+    code: SINGLE_AXIS_SCOPE
+    text: Single-axis hypoxia rules do not yet model full cross-axis coupling with core inflammation, NF-kB, or HIF/IL-6 crosstalk.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null
+
+  - limitation_id: HYP_L006
+    code: DISCRETE_STATE_ABSTRACTION
+    text: Discrete UP/DOWN/UNCHANGED states abstract continuous oxygen gradients and nonlinear metabolic thresholds.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null

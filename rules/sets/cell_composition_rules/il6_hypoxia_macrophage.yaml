@@ -1,0 +1,147 @@
+﻿schema_version: 1
+model_id: il6_hypoxia_macrophage
+title: Immune Cell Composition State Model
+context:
+  required_fields:
+    - tissue_or_compartment
+    - disease_or_condition
+  optional_fields:
+    - timepoint
+    - perturbation
+    - assay_platform
+thresholds:
+  min_support_score: 0.5
+  max_conflict_penalty: 0.5
+scoring_policy:
+  source_weights:
+    perturbation: 1.0
+    transcriptomics: 0.7
+    literature: 0.5
+  default_source_weight: 0.6
+  conflict_penalty_factor: 0.5
+  min_support_threshold: 0.5
+governance:
+  rule_set_id: cell_composition_rules
+  version: 0.1.0
+  status: active
+decision_status_policy:
+  non_separable_pair:
+    - CEL_H001
+    - CEL_H002
+  non_separable_status: NON_EXCLUSIVE_NOT_SEPARABLE
+  composition_shift_hypothesis: CEL_H004
+  composition_shift_status: WEAKLY_SUPPORTED
+inference_modes:
+  supported: conditional_inference
+  compatible: conditional_inference
+  not_supported_by_data: weak_inference
+  contradicted: hard_abstention
+  not_assessed: conditional_inference
+rules:
+  - id: CEL_R001
+    description: Elevated T/NK lineage program markers indicate lymphoid infiltration or expansion
+    when_all:
+      - program: CELL_COMPOSITION_RULES_PRIMARY
+        direction: UP
+    supports_hypotheses:
+      - CEL_H001
+    rationale_template: "Lymphoid/cytotoxic composition program is UP in {tissue_or_compartment} under {disease_or_condition}."
+
+  - id: CEL_R002
+    description: Elevated myeloid and B-cell lineage markers indicate myeloid/humoral subset enrichment
+    when_all:
+      - program: CELL_COMPOSITION_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - CEL_H002
+      - CEL_H004
+    rationale_template: "Myeloid/B-cell composition program is UP in {tissue_or_compartment} at {timepoint}."
+
+  - id: CEL_R003
+    description: Co-elevation of lymphoid and myeloid/B-cell lineage markers indicates mixed immune infiltration
+    when_all:
+      - program: CELL_COMPOSITION_RULES_PRIMARY
+        direction: UP
+      - program: CELL_COMPOSITION_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - CEL_H004
+    rationale_template: "Both lymphoid and myeloid/B-cell lineage programs are UP in {tissue_or_compartment}."
+
+  - id: CEL_R004
+    description: Lymphoid program elevation with myeloid/B-cell marker reduction favors T/NK-skewed composition
+    when_all:
+      - program: CELL_COMPOSITION_RULES_PRIMARY
+        direction: UP
+      - program: CELL_COMPOSITION_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - CEL_H001
+    rationale_template: "Lymphoid program UP and myeloid/B-cell program DOWN in {disease_or_condition}."
+
+  - id: CEL_R005
+    description: Myeloid/B-cell program elevation with lymphoid reduction favors myeloid-skewed composition
+    when_all:
+      - program: CELL_COMPOSITION_RULES_COUNTER
+        direction: UP
+      - program: CELL_COMPOSITION_RULES_PRIMARY
+        direction: DOWN
+    supports_hypotheses:
+      - CEL_H002
+    rationale_template: "Myeloid/B-cell program UP and lymphoid program DOWN in {disease_or_condition}."
+
+  - id: CEL_R006
+    description: Downregulation of lymphoid lineage markers indicates T/NK depletion or exclusion
+    when_all:
+      - program: CELL_COMPOSITION_RULES_PRIMARY
+        direction: DOWN
+    supports_hypotheses:
+      - CEL_H002
+      - CEL_H003
+    rationale_template: "Lymphoid lineage program is DOWN in {tissue_or_compartment} at {timepoint}."
+
+  - id: CEL_R007
+    description: Downregulation of myeloid and B-cell markers indicates myeloid/B-cell contraction
+    when_all:
+      - program: CELL_COMPOSITION_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - CEL_H001
+      - CEL_H003
+    rationale_template: "Myeloid/B-cell lineage program is DOWN in {tissue_or_compartment} during {perturbation}."
+
+  - id: CEL_R008
+    description: Concurrent reduction across lymphoid and myeloid/B-cell lineage programs reflects immune depletion or non-immune dominance
+    when_all:
+      - program: CELL_COMPOSITION_RULES_PRIMARY
+        direction: DOWN
+      - program: CELL_COMPOSITION_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - CEL_H003
+    rationale_template: "Both lymphoid and myeloid/B-cell programs are DOWN in {tissue_or_compartment}."
+
+  - id: CEL_R009
+    description: Shift in either lymphoid or myeloid lineage markers indicates compositional remodeling
+    when_any:
+      - program: CELL_COMPOSITION_RULES_PRIMARY
+        direction: UP
+      - program: CELL_COMPOSITION_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - CEL_H001
+      - CEL_H002
+      - CEL_H004
+    rationale_template: "Compositional marker shift observed in {tissue_or_compartment} under {disease_or_condition}."
+
+  - id: CEL_R010
+    description: Lineage marker changes without direct cell counts require deconvolution or subset quantification
+    when_any:
+      - program: CELL_COMPOSITION_RULES_PRIMARY
+        direction: DOWN
+      - program: CELL_COMPOSITION_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - CEL_H003
+      - CEL_H004
+    rationale_template: "Lineage marker contraction in {tissue_or_compartment} requires subset abundance check."

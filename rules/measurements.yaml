@@ -44,3 +44,62 @@ oxygen_thresholds:
   engine_hypoxia_pct_min: 10.0
   engine_normoxia_condition_token: "normoxia"
   engine_normoxia_pct_max: 5.0
+
+discriminating_measurements:
+  - measurement_id: M_CELL_COMPOSITION
+    when_bulk_and_composition_unknown_or_changed: true
+    measurement: Cell population composition
+    recommended_assays:
+      - scRNA-seq
+      - flow_cytometry
+    discriminates:
+      - H4
+      - H1
+      - H2
+      - H3
+    rationale: Bulk signal can reflect changes in cell-type proportions rather than per-cell activation.
+  - measurement_id: M_HIF_PROGRAM
+    when_program_not_up: HIF_PROGRAM
+    measurement: HIF transcriptional program and HIF1A stabilization
+    recommended_assays:
+      - qPCR
+      - RNA-seq
+      - immunoblot
+    discriminates:
+      - H2
+      - H1
+    rationale: Evaluates canonical hypoxic pathway induction across defined timepoints.
+  - measurement_id: M_NFKB_PROGRAM
+    when_nfkb_not_both_up: true
+    measurement: NF-kB activity and canonical core target panel (NFKBIA, TNFAIP3)
+    recommended_assays:
+      - immunofluorescence
+      - immunoblot
+      - qPCR
+    discriminates:
+      - H1
+      - H2
+    rationale: Separates direct NF-kB pathway engagement from HIF-driven responses.
+  - measurement_id: M_ORTHOGONAL_STATE
+    when_program_not_up: ORTHOGONAL_MACROPHAGE_STATE_PROGRAM
+    measurement: Orthogonal macrophage functional-state markers
+    recommended_assays:
+      - RNA-seq
+      - flow_cytometry
+      - metabolic_assay
+    discriminates:
+      - H3
+      - H1
+      - H2
+    rationale: Tests non-HIF, non-NF-kB state shifts such as metabolic or differentiation changes.
+  - measurement_id: M_PATHWAY_PERTURBATION
+    always: true
+    measurement: Pathway-specific perturbation with time-resolved measurements
+    recommended_assays:
+      - targeted_perturbation
+      - ELISA
+      - qPCR
+    discriminates:
+      - H1
+      - H2
+    rationale: Causal attribution requires perturbation, while accounting for HIF / NF-kB cross-talk.

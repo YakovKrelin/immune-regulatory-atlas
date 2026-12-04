@@ -1,0 +1,64 @@
+﻿schema_version: 1
+conflicts:
+  - id: TNF_C001_ACUTE_TNF_VS_QUIESCENT
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Active acute TNF/NF-kB signaling (TNF_H001) and quiescent/resolved state (TNF_H003) cannot both be primary.
+    left:
+      hypothesis: TNF_H001
+      active: true
+    right:
+      hypothesis: TNF_H003
+      active: true
+
+  - id: TNF_C002_CHRONIC_TNF_VS_QUIESCENT
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Sustained chronic NF-kB drive (TNF_H002) conflicts with quiescent/resolved signaling (TNF_H003).
+    left:
+      hypothesis: TNF_H002
+      active: true
+    right:
+      hypothesis: TNF_H003
+      active: true
+
+  - id: TNF_C003_MIXED_TNF_DIRECTIONS
+    kind: partial_marker_conflict
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Conflicting marker directions within TNF/NF-kB programs downgrade certainty to weak inference.
+    within_program: true
+    on_mixed_directions: true
+
+  - id: TNF_C004_ACUTE_TNF_VS_COMPOSITION_SHIFT
+    kind: hypothesis_opposition
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Active intrinsic TNF/NF-kB signaling (TNF_H001) and composition-confounded readouts (TNF_H004) require subset and kinetic controls.
+    left:
+      hypothesis: TNF_H001
+      active: true
+    right:
+      hypothesis: TNF_H004
+      active: true
+
+negative_evidence_tokens:
+  retracted:
+    - retract
+  no_effect:
+    - no effect
+    - null effect
+  not_replicated:
+    - not replicated
+    - failed to replicate
+  refuted:
+    - refut
+    - contradict
+target_mode_precedence:
+  - hard_abstention
+  - weak_inference
+status_precedence:
+  - contradicted
+  - not_supported_by_data

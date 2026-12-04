@@ -1,0 +1,40 @@
+﻿schema_version: 1
+programs:
+  CELL_COMPOSITION_RULES_PRIMARY:
+    title: Primary axis for T-cell and NK-cell lymphoid lineage composition
+    markers:
+      - name: CD3E
+        expected_direction: UP
+        weight: 1.0
+      - name: CD8A
+        expected_direction: UP
+        weight: 1.0
+      - name: CD4
+        expected_direction: UP
+        weight: 1.0
+      - name: NKG7
+        expected_direction: UP
+        weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict
+  CELL_COMPOSITION_RULES_COUNTER:
+    title: Counter-axis for monocyte/macrophage myeloid and B-cell lineage composition
+    markers:
+      - name: CD14
+        expected_direction: UP
+        weight: 1.0
+      - name: CD68
+        expected_direction: UP
+        weight: 1.0
+      - name: LYZ
+        expected_direction: UP
+        weight: 1.0
+      - name: MS4A1
+        expected_direction: UP
+        weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict

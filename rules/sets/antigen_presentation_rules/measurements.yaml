@@ -1,0 +1,119 @@
+﻿schema_version: 1
+allowed_statuses:
+  - UP
+  - DOWN
+  - UNCHANGED
+  - NOT_MEASURED
+context_dimensions:
+  timepoint:
+    allowed_values:
+      - 0h
+      - 6h
+      - 12h
+      - 24h
+      - unknown
+    missing_values:
+      - null
+      - ''
+    required_for_strong_inference: true
+  oxygen_level:
+    allowed_values:
+      - normoxia_21pct
+      - hypoxia_1pct
+      - hypoxia_5pct
+    missing_values:
+      - null
+      - ''
+      - unknown
+    required_for_strong_inference: true
+  tissue_or_compartment:
+    allowed_values:
+      - unspecified
+    missing_values:
+      - null
+      - unspecified
+      - unknown
+      - ''
+    required_for_strong_inference: true
+  disease_or_condition:
+    allowed_values:
+      - unspecified
+    missing_values:
+      - null
+      - unspecified
+      - unknown
+      - ''
+    required_for_strong_inference: true
+markers:
+  HLA-A:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-B:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  B2M:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  TAP1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-DRA:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  HLA-DRB1:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  CD74:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  CIITA:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+discriminating_measurements:
+  - measurement_id: APG_M001
+    measurement: Surface MHC class I and class II protein expression paired with peptide-MHC presentation readouts
+    recommended_assays:
+      - flow_cytometry
+      - immunopeptidomics_ms
+    discriminates:
+      - APG_H001
+      - APG_H003
+    rationale: Directly confirms cell-surface antigen presentation competence versus transcriptional loss or evasion.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false
+
+  - measurement_id: APG_M002
+    measurement: Class II surface HLA-DR/CD74 levels and CIITA transcriptional activity in antigen-presenting cells
+    recommended_assays:
+      - flow_cytometry
+      - rt_qpcr
+    discriminates:
+      - APG_H002
+      - APG_H003
+    rationale: Distinguishes active class II presentation from class II deficiency or APC loss.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false
+
+  - measurement_id: APG_M003
+    measurement: Subset-resolved MHC-I and MHC-II expression across dendritic cells, macrophages, and parenchymal cells
+    recommended_assays:
+      - spectral_flow_cytometry
+      - spatial_transcriptomics
+    discriminates:
+      - APG_H001
+      - APG_H004
+    rationale: Separates intrinsic presentation pathway changes from shifts in APC or epithelial/tumor cell abundance.
+    always: true
+    when_bulk_and_composition_unknown_or_changed: true
+
+  - measurement_id: APG_M004
+    measurement: Functional CD8+ and CD4+ T-cell antigen recognition or peptide-loading assay
+    recommended_assays:
+      - t_cell_activation_assay
+      - elispot
+    discriminates:
+      - APG_H002
+      - APG_H004
+    rationale: Evaluates functional antigen presentation capacity beyond marker abundance alone.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false

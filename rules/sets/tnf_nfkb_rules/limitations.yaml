@@ -1,0 +1,49 @@
+﻿schema_version: 1
+limitations:
+  - limitation_id: TNF_L001
+    code: MISSING_TIMEPOINT
+    text: NF-kB signaling exhibits oscillatory and time-dependent kinetics that require timepoint metadata.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: TNF_L002
+    code: TRANSCRIPT_VS_PROTEIN_GAP
+    text: mRNA levels of NF-kB subunits or feedback genes do not directly capture IkB degradation or nuclear translocation.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: TNF_L003
+    code: COMPOSITION_CONFOUNDING
+    text: Bulk TNF/NF-kB readouts can shift due to changes in myeloid or lymphocyte proportions rather than per-cell activation.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: TNF_L004
+    code: OBSERVATIONAL_CAUSALITY
+    text: Marker co-occurrence does not establish causal pathway direction without perturbation or blockade experiments.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: TNF_L005
+    code: SINGLE_AXIS_SCOPE
+    text: Single-axis TNF/NF-kB rules do not yet capture full cross-axis coupling with IL-1/inflammasome, IFN, or hypoxia axes.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null
+
+  - limitation_id: TNF_L006
+    code: DISCRETE_STATE_ABSTRACTION
+    text: Discrete UP/DOWN/UNCHANGED marker states abstract continuous ligand doses and nonlinear feedback loops.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null

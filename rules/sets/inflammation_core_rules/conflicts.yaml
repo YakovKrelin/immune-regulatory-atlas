@@ -1,0 +1,64 @@
+﻿schema_version: 1
+conflicts:
+  - id: INF_C001_ACUTE_VS_CHRONIC_INFLAMMATION
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Acute inflammatory resolution (INF_H001) and sustained chronicity (INF_H002) cannot both be primary.
+    left:
+      hypothesis: INF_H001
+      active: true
+    right:
+      hypothesis: INF_H002
+      active: true
+
+  - id: INF_C002_MIXED_INFLAMMATORY_DIRECTIONS
+    kind: partial_marker_conflict
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Mixed marker directions within core inflammation downgrade certainty to weak inference.
+    within_program: true
+    on_mixed_directions: true
+
+  - id: INF_C003_HYPERINFLAMMATION_VS_RESOLUTION
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Hyper-inflammatory cytokine imbalance (INF_H003) conflicts with resolution-aligned state (INF_H001).
+    left:
+      hypothesis: INF_H003
+      active: true
+    right:
+      hypothesis: INF_H001
+      active: true
+
+  - id: INF_C004_CLEARANCE_FAILURE_VS_ACUTE_RESOLUTION
+    kind: hypothesis_opposition
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Clearance-failure-driven persistence (INF_H004) creates tension with resolving acute inflammation (INF_H001).
+    left:
+      hypothesis: INF_H004
+      active: true
+    right:
+      hypothesis: INF_H001
+      active: true
+
+negative_evidence_tokens:
+  retracted:
+    - retract
+  no_effect:
+    - no effect
+    - null effect
+  not_replicated:
+    - not replicated
+    - failed to replicate
+  refuted:
+    - refut
+    - contradict
+target_mode_precedence:
+  - hard_abstention
+  - weak_inference
+status_precedence:
+  - contradicted
+  - not_supported_by_data

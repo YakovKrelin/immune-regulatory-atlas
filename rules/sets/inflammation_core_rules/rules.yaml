@@ -1,0 +1,37 @@
+schema_version: 1
+rules:
+- id: INF_R01_ACUTE_INFLAMMATORY_DRIVE
+  hypothesis: H1
+  scope: systemic inflammation
+  when:
+    markers_up:
+    - IL6
+    - TNF
+    resolution_unopposed: true
+  then:
+    status: supported
+    confidence: 0.8
+  rationale: Elevated IL6 and TNF without dominant counter-regulatory resolution supports
+    acute pro-inflammatory drive.
+- id: INF_R02_RESOLUTION_COUNTERBALANCE
+  hypothesis: H2
+  scope: systemic inflammation
+  when:
+    markers_up:
+    - IL10
+    - CD163
+    acute_cytokines_resolving: true
+  then:
+    status: compatible
+    confidence: 0.75
+  rationale: IL10 and CD163 upregulation indicates active resolution rather than unopposed
+    acute inflammation.
+- id: INF_R03_DAMAGE_VS_INFLAMMATION_GUARD
+  hypothesis: H3
+  scope: systemic inflammation
+  when:
+    tissue_damage_without_sustained_cytokines: true
+  then:
+    status: compatible
+    confidence: 0.7
+  rationale: Separates tissue damage signals from full systemic inflammatory cascades.

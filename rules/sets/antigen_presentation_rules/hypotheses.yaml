@@ -1,0 +1,57 @@
+﻿schema_version: 1
+hypotheses:
+  - id: APG_H001
+    title: "[antigen_presentation_rules] MHC class I antigen processing and presentation machinery is active"
+    default_rationale: "HLA-A/B, B2M, and TAP1 markers indicate active endogenous/class I antigen presentation."
+    supporting_rules:
+      - APG_R001
+      - APG_R003
+      - APG_R004
+      - APG_R009
+    programs:
+      - ANTIGEN_PRESENTATION_RULES_PRIMARY
+      - ANTIGEN_PRESENTATION_RULES_COUNTER
+    conflicting_hypotheses:
+      - APG_H003
+
+  - id: APG_H002
+    title: "[antigen_presentation_rules] MHC class II antigen presentation machinery is active"
+    default_rationale: "HLA-DR, CD74, and CIITA markers indicate active class II antigen processing and presentation."
+    supporting_rules:
+      - APG_R002
+      - APG_R003
+      - APG_R005
+      - APG_R009
+    programs:
+      - ANTIGEN_PRESENTATION_RULES_COUNTER
+      - ANTIGEN_PRESENTATION_RULES_PRIMARY
+    conflicting_hypotheses:
+      - APG_H003
+
+  - id: APG_H003
+    title: "[antigen_presentation_rules] Antigen presentation machinery is impaired or downregulated"
+    default_rationale: "Downregulation of class I and/or class II presentation markers suggests defective antigen presentation or immune evasion."
+    supporting_rules:
+      - APG_R006
+      - APG_R007
+      - APG_R008
+      - APG_R010
+    programs:
+      - ANTIGEN_PRESENTATION_RULES_PRIMARY
+      - ANTIGEN_PRESENTATION_RULES_COUNTER
+    conflicting_hypotheses:
+      - APG_H001
+      - APG_H002
+
+  - id: APG_H004
+    title: "[antigen_presentation_rules] Partial or APC-composition-linked antigen presentation state"
+    default_rationale: "Asymmetric or partial presentation marker patterns may reflect shifts in antigen-presenting cell abundance or subset state."
+    supporting_rules:
+      - APG_R002
+      - APG_R007
+      - APG_R009
+      - APG_R010
+    programs:
+      - ANTIGEN_PRESENTATION_RULES_PRIMARY
+      - ANTIGEN_PRESENTATION_RULES_COUNTER
+    conflicting_hypotheses: []

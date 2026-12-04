@@ -1,0 +1,40 @@
+﻿schema_version: 1
+programs:
+  TNF_NFKB_RULES_PRIMARY:
+    title: Primary axis for TNF ligand/receptor and canonical NF-kB signaling
+    markers:
+      - name: TNF
+        expected_direction: UP
+        weight: 1.0
+      - name: TNFRSF1A
+        expected_direction: UP
+        weight: 1.0
+      - name: NFKB1
+        expected_direction: UP
+        weight: 1.0
+      - name: RELA
+        expected_direction: UP
+        weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict
+  TNF_NFKB_RULES_COUNTER:
+    title: Counter-axis for NF-kB negative feedback, restraint, and pathway modulation
+    markers:
+      - name: NFKBIA
+        expected_direction: UP
+        weight: 1.0
+      - name: TNFAIP3
+        expected_direction: UP
+        weight: 1.0
+      - name: IKBKB
+        expected_direction: UP
+        weight: 1.0
+      - name: RELB
+        expected_direction: UP
+        weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict

@@ -1,0 +1,56 @@
+﻿schema_version: 1
+hypotheses:
+  - id: REG_H001
+    title: "[immune_regulation_rules] Active Treg and immunoregulatory cytokine restraint is engaged"
+    default_rationale: "FOXP3, CTLA4, IL10, and TGFB1 markers indicate active immunoregulatory suppression or tolerance."
+    supporting_rules:
+      - REG_R001
+      - REG_R003
+      - REG_R004
+      - REG_R009
+    programs:
+      - IMMUNE_REGULATION_RULES_PRIMARY
+      - IMMUNE_REGULATION_RULES_COUNTER
+    conflicting_hypotheses:
+      - REG_H003
+
+  - id: REG_H002
+    title: "[immune_regulation_rules] Co-inhibitory checkpoint and exhaustion-associated regulation is active"
+    default_rationale: "PDCD1, LAG3, HAVCR2, and TIGIT markers indicate chronic antigen stimulation or inhibitory checkpoint engagement."
+    supporting_rules:
+      - REG_R002
+      - REG_R003
+      - REG_R005
+      - REG_R009
+    programs:
+      - IMMUNE_REGULATION_RULES_COUNTER
+      - IMMUNE_REGULATION_RULES_PRIMARY
+    conflicting_hypotheses:
+      - REG_H003
+
+  - id: REG_H003
+    title: "[immune_regulation_rules] Low immunoregulatory and checkpoint restraint with unopposed effector potential"
+    default_rationale: "Downregulation of Treg/suppressive and checkpoint markers indicates reduced immunoregulatory braking."
+    supporting_rules:
+      - REG_R006
+      - REG_R007
+      - REG_R008
+      - REG_R010
+    programs:
+      - IMMUNE_REGULATION_RULES_PRIMARY
+      - IMMUNE_REGULATION_RULES_COUNTER
+    conflicting_hypotheses:
+      - REG_H001
+      - REG_H002
+
+  - id: REG_H004
+    title: "[immune_regulation_rules] Intermediate or subset-composition-linked regulatory/checkpoint state"
+    default_rationale: "Partial or discordant regulatory/checkpoint signals may reflect shifts in Treg or exhausted T-cell fractions rather than uniform state change."
+    supporting_rules:
+      - REG_R007
+      - REG_R009
+      - REG_R010
+    programs:
+      - IMMUNE_REGULATION_RULES_PRIMARY
+      - IMMUNE_REGULATION_RULES_COUNTER
+    conflicting_hypotheses: []

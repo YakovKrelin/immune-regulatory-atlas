@@ -1,0 +1,54 @@
+﻿schema_version: 1
+hypotheses:
+  - id: IFN_H001
+    title: "[interferon_response_rules] Acute Type I/II/III IFN-STAT-IRF antiviral and immune program is active"
+    default_rationale: "Acute interferon ligand and STAT/IRF transcriptional signaling is active in the target compartment."
+    supporting_rules:
+      - IFN_R001
+      - IFN_R002
+      - IFN_R003
+      - IFN_R008
+    programs:
+      - INTERFERON_RESPONSE_RULES_PRIMARY
+      - INTERFERON_RESPONSE_RULES_COUNTER
+    conflicting_hypotheses:
+      - IFN_H003
+
+  - id: IFN_H002
+    title: "[interferon_response_rules] Chronic or sustained IFN effector signature persists with blunted acute ligand surge"
+    default_rationale: "Downstream STAT/IRF interferon signaling persists even as acute primary ligand induction subsides or shifts."
+    supporting_rules:
+      - IFN_R002
+      - IFN_R004
+      - IFN_R005
+    programs:
+      - INTERFERON_RESPONSE_RULES_COUNTER
+      - INTERFERON_RESPONSE_RULES_PRIMARY
+    conflicting_hypotheses:
+      - IFN_H003
+
+  - id: IFN_H003
+    title: "[interferon_response_rules] Signal reflects non-IFN inflammatory state rather than active IFN signaling"
+    default_rationale: "Absence or suppression of primary and effector IFN programs indicates non-IFN-driven inflammation or baseline state."
+    supporting_rules:
+      - IFN_R005
+      - IFN_R006
+      - IFN_R007
+    programs:
+      - INTERFERON_RESPONSE_RULES_PRIMARY
+      - INTERFERON_RESPONSE_RULES_COUNTER
+    conflicting_hypotheses:
+      - IFN_H001
+      - IFN_H002
+
+  - id: IFN_H004
+    title: "[interferon_response_rules] Apparent IFN state reflects refractory signaling or cellular composition changes"
+    default_rationale: "Discordance between IFN ligands and effectors or shifts in immune cell composition can mimic or mask canonical IFN responses."
+    supporting_rules:
+      - IFN_R008
+      - IFN_R009
+      - IFN_R010
+    programs:
+      - INTERFERON_RESPONSE_RULES_PRIMARY
+      - INTERFERON_RESPONSE_RULES_COUNTER
+    conflicting_hypotheses: []

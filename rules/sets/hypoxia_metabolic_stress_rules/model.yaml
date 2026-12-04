@@ -1,0 +1,34 @@
+schema_version: 1
+governance:
+  rule_set_id: hypoxia_metabolic_stress_rules
+  version: 0.1.0
+  status: draft
+model:
+  id: hypoxia_metabolic_stress_rules
+  title: Hypoxia / HIF / Metabolic Reprogramming Rules
+  scope: hypoxia / HIF / metabolic reprogramming
+context:
+  required:
+  - tissue_or_compartment
+  - disease_or_condition
+  optional:
+  - timepoint
+  - perturbation
+  - assay_platform
+thresholds:
+  min_support_score: 0.5
+  max_conflict_penalty: 0.5
+scoring_policy:
+  source_weights:
+    perturbation: 1.0
+    transcriptomics: 0.7
+    literature: 0.5
+  default_source_weight: 0.6
+  conflict_penalty_factor: 0.5
+  min_support_threshold: 0.5
+inference_modes:
+  supported: direct_inference
+  compatible: conditional_inference
+  not_supported_by_data: weak_inference
+  contradicted: hard_abstention
+  not_assessed: abstain_missing_data

@@ -1,0 +1,142 @@
+﻿schema_version: 1
+model_id: il6_hypoxia_macrophage
+title: Hypoxia and Metabolic Stress State Model
+context:
+  required_fields:
+    - tissue_or_compartment
+    - disease_or_condition
+  optional_fields:
+    - timepoint
+    - perturbation
+    - assay_platform
+thresholds:
+  min_support_score: 0.5
+  max_conflict_penalty: 0.5
+scoring_policy:
+  source_weights:
+    perturbation: 1.0
+    transcriptomics: 0.7
+    literature: 0.5
+  default_source_weight: 0.6
+  conflict_penalty_factor: 0.5
+  min_support_threshold: 0.5
+governance:
+  rule_set_id: hypoxia_metabolic_stress_rules
+  version: 0.1.0
+  status: active
+decision_status_policy:
+  non_separable_pair:
+    - HYP_H001
+    - HYP_H002
+  non_separable_status: NON_EXCLUSIVE_NOT_SEPARABLE
+  composition_shift_hypothesis: HYP_H004
+  composition_shift_status: WEAKLY_SUPPORTED
+inference_modes:
+  supported: conditional_inference
+  compatible: conditional_inference
+  not_supported_by_data: weak_inference
+  contradicted: hard_abstention
+  not_assessed: conditional_inference
+rules:
+  - id: HYP_R001
+    description: Low oxygen tension stabilizes HIF-driven glycolytic adaptation
+    when_all:
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+        direction: UP
+    supports_hypotheses:
+      - HYP_H001
+      - HYP_H002
+    rationale_template: "Hypoxic/glycolytic program is UP in {tissue_or_compartment} under {disease_or_condition}."
+
+  - id: HYP_R002
+    description: Oxygen-sensing hydroxylase and mitochondrial counter-regulation restrain hypoxic signaling
+    when_all:
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - HYP_H003
+      - HYP_H004
+    rationale_template: "Counter-regulatory metabolic program is UP in {tissue_or_compartment} at {timepoint}."
+
+  - id: HYP_R003
+    description: Sustained glycolytic shift paired with suppressed oxidative counter-regulation favors chronic metabolic stress
+    when_all:
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+        direction: UP
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - HYP_H002
+    rationale_template: "Sustained primary hypoxic drive with counter-program DOWN in {disease_or_condition}."
+
+  - id: HYP_R004
+    description: Co-activation of primary hypoxia and counter-regulatory programs indicates adaptive metabolic buffering
+    when_all:
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+        direction: UP
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - HYP_H001
+      - HYP_H004
+    rationale_template: "Concurrent primary and counter-regulatory metabolic signals in {tissue_or_compartment}."
+
+  - id: HYP_R005
+    description: Reoxygenation or counter-regulatory dominance reduces primary hypoxic program output
+    when_any:
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+        direction: DOWN
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - HYP_H003
+    rationale_template: "Primary hypoxic program DOWN or counter-program UP in {tissue_or_compartment}."
+
+  - id: HYP_R006
+    description: Glycolytic reprogramming elevates glucose uptake and lactate production capacity
+    when_all:
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+        direction: UP
+    supports_hypotheses:
+      - HYP_H001
+      - HYP_H002
+    rationale_template: "Glycolytic/hypoxic adaptation active in {tissue_or_compartment} during {perturbation}."
+
+  - id: HYP_R007
+    description: Loss of oxidative metabolic buffering increases vulnerability to bioenergetic stress
+    when_all:
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - HYP_H002
+      - HYP_H004
+    rationale_template: "Counter-regulatory metabolic program DOWN in {tissue_or_compartment}."
+
+  - id: HYP_R008
+    description: Angiogenic and hypoxic signaling accompanies sustained low-oxygen adaptation
+    when_all:
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+        direction: UP
+    supports_hypotheses:
+      - HYP_H001
+    rationale_template: "Hypoxia-driven angiogenic/metabolic program UP in {tissue_or_compartment} at {timepoint}."
+
+  - id: HYP_R009
+    description: Shift away from glycolytic dominance signals metabolic recovery
+    when_all:
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+        direction: DOWN
+    supports_hypotheses:
+      - HYP_H003
+    rationale_template: "Primary hypoxic program DOWN in {tissue_or_compartment} under {disease_or_condition}."
+
+  - id: HYP_R010
+    description: Heterogeneity across sampled compartments can reflect cell composition shifts rather than uniform hypoxia
+    when_any:
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+        direction: DOWN
+      - program: HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+        direction: UP
+    supports_hypotheses:
+      - HYP_H004
+    rationale_template: "Metabolic signal in {tissue_or_compartment} requires composition and oxygen context check."

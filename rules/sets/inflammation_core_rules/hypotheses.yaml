@@ -1,0 +1,48 @@
+﻿schema_version: 1
+hypotheses:
+  - id: INF_H001
+    title: "[inflammation_core_rules] Self-limiting acute inflammatory response resolving via clearance and efferocytosis"
+    default_rationale: "Acute trigger initiates controlled recruitment and inflammatory signaling, followed by resolution and efferocytic clearance."
+    supporting_rules:
+      - INF_R001
+      - INF_R002
+      - INF_R005
+      - INF_R006
+    programs:
+      - INFLAMMATION_CORE_RULES_PRIMARY
+      - INFLAMMATION_CORE_RULES_COUNTER
+    conflicting_hypotheses: []
+
+  - id: INF_H002
+    title: "[inflammation_core_rules] Self-sustaining chronic inflammation driven by persistent stimulus and alarmin feedback"
+    default_rationale: "Sustained inflammatory pressure and tissue stress maintain a chronic inflammatory state."
+    supporting_rules:
+      - INF_R003
+      - INF_R004
+      - INF_R008
+    programs:
+      - INFLAMMATION_CORE_RULES_PRIMARY
+    conflicting_hypotheses: []
+
+  - id: INF_H003
+    title: "[inflammation_core_rules] Cytokine-imbalance-dominated hyper-inflammatory state"
+    default_rationale: "Pro-inflammatory drive outweighs counter-regulation, elevating net inflammatory tone and tissue injury risk."
+    supporting_rules:
+      - INF_R001
+      - INF_R003
+      - INF_R004
+      - INF_R007
+    programs:
+      - INFLAMMATION_CORE_RULES_PRIMARY
+      - INFLAMMATION_CORE_RULES_COUNTER
+    conflicting_hypotheses: []
+
+  - id: INF_H004
+    title: "[inflammation_core_rules] Clearance-failure-driven prolonged inflammation"
+    default_rationale: "Impaired clearance or sustained counter-regulation/recruitment dynamics prolong inflammatory state."
+    supporting_rules:
+      - INF_R002
+      - INF_R006
+    programs:
+      - INFLAMMATION_CORE_RULES_COUNTER
+    conflicting_hypotheses: []

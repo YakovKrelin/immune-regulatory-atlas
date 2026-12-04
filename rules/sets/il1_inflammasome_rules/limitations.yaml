@@ -1,0 +1,49 @@
+﻿schema_version: 1
+limitations:
+  - limitation_id: IL1_L001
+    code: MISSING_TIMEPOINT
+    text: Inflammasome priming and activation occur across distinct temporal stages requiring timepoint metadata.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: IL1_L002
+    code: TRANSCRIPT_VS_CLEAVAGE_GAP
+    text: Transcript abundance of IL1B, NLRP3, or CASP1 does not prove proteolytic maturation or secretion of bioactive IL-1beta.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: IL1_L003
+    code: COMPOSITION_CONFOUNDING
+    text: Bulk IL-1/inflammasome readouts can reflect changes in myeloid/monocyte/macrophage proportions rather than per-cell activation.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: IL1_L004
+    code: OBSERVATIONAL_CAUSALITY
+    text: Observational marker elevation does not establish causal inflammasome activation without perturbation or inhibition evidence.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: IL1_L005
+    code: SINGLE_AXIS_SCOPE
+    text: Single-axis IL-1/inflammasome rules do not yet model full cross-axis coupling with NF-kB, IFN, or hypoxia axes.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null
+
+  - limitation_id: IL1_L006
+    code: DISCRETE_STATE_ABSTRACTION
+    text: Discrete UP/DOWN/UNCHANGED states abstract priming-versus-trigger thresholds and antagonist buffering ratios.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null

@@ -1,0 +1,39 @@
+schema_version: 1
+rules:
+- id: IFN_R01_JAK_STAT_ISG_INDUCTION
+  hypothesis: H1
+  scope: type I / II / III interferon signaling
+  when:
+    markers_up:
+    - STAT1
+    - MX1
+    - ISG15
+    context_present: true
+  then:
+    status: supported
+    confidence: 0.85
+  rationale: Co-induction of STAT1 with canonical ISGs (MX1, ISG15) supports active
+    interferon signaling.
+- id: IFN_R02_CHRONIC_IFN_PERSISTENCE
+  hypothesis: H2
+  scope: type I / II / III interferon signaling
+  when:
+    markers_up:
+    - MX1
+    - ISG15
+    chronic_context: true
+  then:
+    status: compatible
+    confidence: 0.75
+  rationale: Persistent ISG signature in chronic settings points toward chronic IFN
+    signaling.
+- id: IFN_R03_NON_IFN_INFLAMMATION_SEPARATION
+  hypothesis: H3
+  scope: type I / II / III interferon signaling
+  when:
+    isgs_absent_despite_cytokines: true
+  then:
+    status: compatible
+    confidence: 0.7
+  rationale: Prevents conflating generic inflammatory cytokines with interferon-driven
+    ISG programs.

@@ -1,0 +1,39 @@
+schema_version: 1
+rules:
+- id: AP_R01_MHC_PROCESSING_AND_PRESENTATION
+  hypothesis: H1
+  scope: MHC I / II / antigen presentation
+  when:
+    markers_up:
+    - HLA-A
+    - B2M
+    - TAP1
+    antigen_processing_active: true
+  then:
+    status: supported
+    confidence: 0.8
+  rationale: Co-expression of HLA-A, B2M, and TAP1 supports antigen processing and
+    MHC class I presentation.
+- id: AP_R02_COSTIMULATION_AND_MHC_II_PRIMING
+  hypothesis: H2
+  scope: MHC I / II / antigen presentation
+  when:
+    markers_up:
+    - HLA-DRA
+    - CD86
+    t_cell_priming_context: true
+  then:
+    status: compatible
+    confidence: 0.75
+  rationale: MHC class II together with CD86 co-stimulation supports CD4/antigen presentation
+    competence.
+- id: AP_R03_EXPRESSION_WITHOUT_PRESENTATION_GUARD
+  hypothesis: H3
+  scope: MHC I / II / antigen presentation
+  when:
+    hla_present_without_loading_or_t_cell_context: true
+  then:
+    status: compatible
+    confidence: 0.7
+  rationale: Separates HLA expression alone from verified antigen presentation and
+    T-cell activation.

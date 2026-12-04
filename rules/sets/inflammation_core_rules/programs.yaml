@@ -1,0 +1,40 @@
+﻿schema_version: 1
+programs:
+  INFLAMMATION_CORE_RULES_PRIMARY:
+    title: Primary axis for core inflammatory signaling and myeloid recruitment
+    markers:
+      - name: IL6
+        expected_direction: UP
+        weight: 1.0
+      - name: CXCL8
+        expected_direction: UP
+        weight: 1.0
+      - name: CCL2
+        expected_direction: UP
+        weight: 1.0
+      - name: PTGS2
+        expected_direction: UP
+        weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict
+  INFLAMMATION_CORE_RULES_COUNTER:
+    title: Counter-axis / state contrast for inflammation resolution and restraint
+    markers:
+      - name: IL10
+        expected_direction: UP
+        weight: 1.0
+      - name: TGFB1
+        expected_direction: UP
+        weight: 1.0
+      - name: ANXA1
+        expected_direction: UP
+        weight: 1.0
+      - name: MERTK
+        expected_direction: UP
+        weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict

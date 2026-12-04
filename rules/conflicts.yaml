@@ -43,3 +43,14 @@ negative_evidence_tokens:
   refuted:
     - "refut"
     - "contradict"
+
+target_mode_precedence:
+  - "hard_abstention"
+  - "weak_inference"
+
+status_precedence:
+  - "contradicted"
+  - "not_supported_by_data"
+  - "supported"
+  - "compatible"
+  - "not_assessed"

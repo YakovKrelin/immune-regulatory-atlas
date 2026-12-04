@@ -1,0 +1,40 @@
+﻿schema_version: 1
+programs:
+  IL1_INFLAMMASOME_RULES_PRIMARY:
+    title: Primary axis for IL-1 signaling and inflammasome sensor/caspase activation
+    markers:
+      - name: IL1B
+        expected_direction: UP
+        weight: 1.0
+      - name: IL1R1
+        expected_direction: UP
+        weight: 1.0
+      - name: NLRP3
+        expected_direction: UP
+        weight: 1.0
+      - name: CASP1
+        expected_direction: UP
+        weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict
+  IL1_INFLAMMASOME_RULES_COUNTER:
+    title: Counter-axis for IL-1/IL-18 antagonism and inflammasome restraint
+    markers:
+      - name: IL1RN
+        expected_direction: UP
+        weight: 1.0
+      - name: IL18BP
+        expected_direction: UP
+        weight: 1.0
+      - name: MEFV
+        expected_direction: UP
+        weight: 1.0
+      - name: CARD8
+        expected_direction: UP
+        weight: 1.0
+    aggregation: weighted_direction
+    min_active_markers: 1
+    allow_partial: true
+    on_conflict: conflict

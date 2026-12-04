@@ -1,0 +1,49 @@
+﻿schema_version: 1
+limitations:
+  - limitation_id: REG_L001
+    code: COMPOSITION_CONFOUNDING
+    text: Bulk expression of FOXP3, CTLA4, PDCD1, LAG3, HAVCR2, or TIGIT can shift due to changes in Treg or T-cell subset fractions.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: REG_L002
+    code: MISSING_TIMEPOINT
+    text: Immunoregulatory and exhaustion programs evolve across acute, chronic, and post-treatment windows requiring timepoint context.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: REG_L003
+    code: TRANSCRIPT_VS_FUNCTION_GAP
+    text: Inhibitory receptor or cytokine transcript levels do not directly measure functional suppression or T-cell effector reversibility.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: REG_L004
+    code: OBSERVATIONAL_CAUSALITY
+    text: Marker co-expression does not establish causal immune suppression without functional blockade or perturbation experiments.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: REG_L005
+    code: SINGLE_AXIS_SCOPE
+    text: Single-axis immune regulation rules do not yet model full cross-axis coupling with antigen presentation, IFN, or NF-kB axes.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null
+
+  - limitation_id: REG_L006
+    code: DISCRETE_STATE_ABSTRACTION
+    text: Discrete UP/DOWN/UNCHANGED states abstract continuous receptor density and ligand-availability thresholds.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null

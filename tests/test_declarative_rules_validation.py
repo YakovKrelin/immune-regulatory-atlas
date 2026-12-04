@@ -1,7 +1,7 @@
 ﻿import importlib.util, sys
 from pathlib import Path
 import pytest
-repo = Path('C:/Users/Yakov Krelin/Documents/Immune Regulatory Atlas')
+repo = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('rules_loader', str(repo / 'rules_loader.py'))
 rl = importlib.util.module_from_spec(spec)
 sys.modules['rules_loader'] = rl

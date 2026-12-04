@@ -1,0 +1,56 @@
+﻿schema_version: 1
+hypotheses:
+  - id: HYP_H001
+    title: "[hypoxia_metabolic_stress_rules] Acute hypoxia-driven glycolytic and angiogenic adaptation is active"
+    default_rationale: "Low-oxygen signaling induces glycolytic and angiogenic program markers in the target compartment."
+    supporting_rules:
+      - HYP_R001
+      - HYP_R004
+      - HYP_R006
+      - HYP_R008
+    programs:
+      - HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+      - HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+    conflicting_hypotheses:
+      - HYP_H003
+
+  - id: HYP_H002
+    title: "[hypoxia_metabolic_stress_rules] Sustained metabolic stress persists due to unopposed glycolytic drive"
+    default_rationale: "Persistent primary hypoxic/glycolytic activity paired with suppressed counter-regulation indicates chronic metabolic stress."
+    supporting_rules:
+      - HYP_R001
+      - HYP_R003
+      - HYP_R006
+      - HYP_R007
+    programs:
+      - HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+      - HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+    conflicting_hypotheses:
+      - HYP_H003
+
+  - id: HYP_H003
+    title: "[hypoxia_metabolic_stress_rules] Normoxic or metabolically recovering state with preserved oxidative restraint"
+    default_rationale: "Absence or downregulation of hypoxic glycolytic drive alongside counter-regulatory metabolic activity indicates metabolic recovery or normoxia."
+    supporting_rules:
+      - HYP_R002
+      - HYP_R005
+      - HYP_R009
+    programs:
+      - HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+      - HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+    conflicting_hypotheses:
+      - HYP_H001
+      - HYP_H002
+
+  - id: HYP_H004
+    title: "[hypoxia_metabolic_stress_rules] Apparent metabolic shift reflects cellular composition or microenvironmental heterogeneity"
+    default_rationale: "Mixed metabolic program states may stem from shifts in cell subset abundance or spatial oxygen gradients rather than uniform cellular adaptation."
+    supporting_rules:
+      - HYP_R002
+      - HYP_R004
+      - HYP_R007
+      - HYP_R010
+    programs:
+      - HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY
+      - HYPOXIA_METABOLIC_STRESS_RULES_COUNTER
+    conflicting_hypotheses: []

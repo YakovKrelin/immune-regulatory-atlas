@@ -326,3 +326,84 @@ def merge_pilot_analyses(pilot_id, pilots):
         metadata=merged_meta,
     )
 
+
+
+def _filter_by_prefixes(values, prefixes):
+    if prefixes is None:
+        return tuple(values)
+    return tuple(v for v in values if any(str(v).startswith(p) for p in prefixes))
+
+
+def finalize_filtered_pilot_analysis(
+    pilot: PilotAnalysis,
+    *,
+    include_sources=None,
+    exclude_sources=None,
+    hypothesis_prefixes=None,
+    pathway_prefixes=None,
+) -> PilotAnalysis:
+    """Return a non-mutating filtered PilotAnalysis preserving core isolation."""
+    inc = set(include_sources) if include_sources is not None else None
+    exc = set(exclude_sources) if exclude_sources is not None else set()
+    h_pre = tuple(hypothesis_prefixes) if hypothesis_prefixes is not None else None
+    p_pre = tuple(pathway_prefixes) if pathway_prefixes is not None else None
+
+    filtered_hyp = _dedupe_preserve_order(_filter_by_prefixes(pilot.pilot_hypotheses, h_pre))
+    filtered_path = _dedupe_preserve_order(_filter_by_prefixes(pilot.pilot_pathways, p_pre))
+
+    meta_copy = dict(pilot.metadata)
+    raw_src = meta_copy.get("sources")
+    if isinstance(raw_src, (list, tuple)):
+        meta_copy["sources"] = [
+            s
+            for s in raw_src
+            if (inc is None or s in inc) and (s not in exc)
+        ]
+
+    return PilotAnalysis(
+        pilot_id=pilot.pilot_id,
+        pilot_hypotheses=filtered_hyp,
+        pilot_pathways=filtered_path,
+        notes=tuple(pilot.notes),
+        metadata=meta_copy,
+    )
+
+
+def aggregate_pilot_analyses(
+    pilot_id: str,
+    analyses: list[PilotAnalysis] | tuple[PilotAnalysis, ...],
+) -> PilotAnalysis | None:
+    """Aggregate multiple isolated PilotAnalysis instances without mutating inputs."""
+    valid = [a for a in analyses if a is not None]
+    if not valid:
+        return None
+
+    hypotheses: list[str] = []
+    pathways: list[str] = []
+    notes: list[str] = []
+    sources: list[str] = []
+    source_ids: list[str] = []
+
+    for item in valid:
+        hypotheses.extend(item.pilot_hypotheses)
+        pathways.extend(item.pilot_pathways)
+        notes.extend(item.notes)
+        source_ids.append(item.pilot_id)
+        raw_src = item.metadata.get("sources") if isinstance(item.metadata, dict) else None
+        if isinstance(raw_src, (list, tuple)):
+            sources.extend(str(s) for s in raw_src)
+
+    agg_meta: dict[str, object] = {
+        "aggregated_pilot_ids": list(_dedupe_preserve_order(source_ids)),
+        "pilot_count": len(valid),
+    }
+    if sources:
+        agg_meta["sources"] = list(_dedupe_preserve_order(sources))
+
+    return PilotAnalysis(
+        pilot_id=pilot_id,
+        pilot_hypotheses=_dedupe_preserve_order(hypotheses),
+        pilot_pathways=_dedupe_preserve_order(pathways),
+        notes=_dedupe_preserve_order(notes),
+        metadata=agg_meta,
+    )

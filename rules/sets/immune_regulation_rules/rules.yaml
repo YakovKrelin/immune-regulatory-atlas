@@ -1,0 +1,38 @@
+schema_version: 1
+rules:
+- id: REG_R01_TREG_TOLERANCE_SUPPRESSION
+  hypothesis: H1
+  scope: immune regulation / tolerance / exhaustion
+  when:
+    markers_up:
+    - FOXP3
+    - IL2RA
+    - CTLA4
+    tolerance_or_suppression: true
+  then:
+    status: supported
+    confidence: 0.8
+  rationale: FOXP3, IL2RA, and CTLA4 support Treg-mediated immune regulation and tolerance.
+- id: REG_R02_CHRONIC_EXHAUSTION_PROGRAM
+  hypothesis: H2
+  scope: immune regulation / tolerance / exhaustion
+  when:
+    markers_up:
+    - TOX
+    - PDCD1
+    chronic_antigen_context: true
+  then:
+    status: compatible
+    confidence: 0.75
+  rationale: TOX and PDCD1 in chronic settings point toward T-cell exhaustion rather
+    than transient activation.
+- id: REG_R03_ACTIVATION_VS_EXHAUSTION_GUARD
+  hypothesis: H3
+  scope: immune regulation / tolerance / exhaustion
+  when:
+    transient_activation_markers_only: true
+  then:
+    status: compatible
+    confidence: 0.7
+  rationale: Prevents mistaking early activation-induced checkpoint expression for
+    terminal exhaustion or tolerance.

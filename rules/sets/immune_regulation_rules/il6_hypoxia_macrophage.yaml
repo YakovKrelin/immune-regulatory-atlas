@@ -1,0 +1,146 @@
+﻿schema_version: 1
+model_id: il6_hypoxia_macrophage
+title: Immune Regulation and Checkpoint State Model
+context:
+  required_fields:
+    - tissue_or_compartment
+    - disease_or_condition
+  optional_fields:
+    - timepoint
+    - perturbation
+    - assay_platform
+thresholds:
+  min_support_score: 0.5
+  max_conflict_penalty: 0.5
+scoring_policy:
+  source_weights:
+    perturbation: 1.0
+    transcriptomics: 0.7
+    literature: 0.5
+  default_source_weight: 0.6
+  conflict_penalty_factor: 0.5
+  min_support_threshold: 0.5
+governance:
+  rule_set_id: immune_regulation_rules
+  version: 0.1.0
+  status: active
+decision_status_policy:
+  non_separable_pair:
+    - REG_H001
+    - REG_H002
+  non_separable_status: NON_EXCLUSIVE_NOT_SEPARABLE
+  composition_shift_hypothesis: REG_H004
+  composition_shift_status: WEAKLY_SUPPORTED
+inference_modes:
+  supported: conditional_inference
+  compatible: conditional_inference
+  not_supported_by_data: weak_inference
+  contradicted: hard_abstention
+  not_assessed: conditional_inference
+rules:
+  - id: REG_R001
+    description: Elevation of regulatory T-cell and immunoregulatory cytokine markers indicates active suppressive regulation
+    when_all:
+      - program: IMMUNE_REGULATION_RULES_PRIMARY
+        direction: UP
+    supports_hypotheses:
+      - REG_H001
+    rationale_template: "Treg/immunoregulatory program is UP in {tissue_or_compartment} under {disease_or_condition}."
+
+  - id: REG_R002
+    description: Elevation of co-inhibitory checkpoint markers indicates chronic antigen exposure or T-cell exhaustion/dysfunction
+    when_all:
+      - program: IMMUNE_REGULATION_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - REG_H002
+    rationale_template: "Co-inhibitory checkpoint program is UP in {tissue_or_compartment} at {timepoint}."
+
+  - id: REG_R003
+    description: Co-elevation of immunoregulatory and checkpoint programs reflects coordinated tissue tolerance or restraint
+    when_all:
+      - program: IMMUNE_REGULATION_RULES_PRIMARY
+        direction: UP
+      - program: IMMUNE_REGULATION_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - REG_H001
+      - REG_H002
+    rationale_template: "Both regulatory and co-inhibitory checkpoint programs are UP in {tissue_or_compartment}."
+
+  - id: REG_R004
+    description: Regulatory program elevation with lower checkpoint exhaustion markers favors active Treg/IL-10/TGFB restraint
+    when_all:
+      - program: IMMUNE_REGULATION_RULES_PRIMARY
+        direction: UP
+      - program: IMMUNE_REGULATION_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - REG_H001
+    rationale_template: "Immunoregulatory program UP with checkpoint markers DOWN in {disease_or_condition}."
+
+  - id: REG_R005
+    description: Checkpoint marker elevation without dominant Treg/TGFB program favors chronic stimulation or exhaustion
+    when_all:
+      - program: IMMUNE_REGULATION_RULES_COUNTER
+        direction: UP
+      - program: IMMUNE_REGULATION_RULES_PRIMARY
+        direction: DOWN
+    supports_hypotheses:
+      - REG_H002
+    rationale_template: "Co-inhibitory checkpoint program UP with regulatory program DOWN in {disease_or_condition}."
+
+  - id: REG_R006
+    description: Downregulation of immunoregulatory markers indicates loss of suppressive restraint or unopposed activation
+    when_all:
+      - program: IMMUNE_REGULATION_RULES_PRIMARY
+        direction: DOWN
+    supports_hypotheses:
+      - REG_H003
+    rationale_template: "Immunoregulatory program is DOWN in {tissue_or_compartment} at {timepoint}."
+
+  - id: REG_R007
+    description: Downregulation of co-inhibitory checkpoint markers indicates unrestrained or naive/effector-like state
+    when_all:
+      - program: IMMUNE_REGULATION_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - REG_H003
+      - REG_H004
+    rationale_template: "Co-inhibitory checkpoint program is DOWN in {tissue_or_compartment} during {perturbation}."
+
+  - id: REG_R008
+    description: Concurrent reduction across immunoregulatory and checkpoint programs indicates low regulatory/exhaustion tone
+    when_all:
+      - program: IMMUNE_REGULATION_RULES_PRIMARY
+        direction: DOWN
+      - program: IMMUNE_REGULATION_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - REG_H003
+    rationale_template: "Both regulatory and checkpoint programs are DOWN in {tissue_or_compartment}."
+
+  - id: REG_R009
+    description: Partial upregulation across regulatory or checkpoint markers indicates intermediate immune modulation
+    when_any:
+      - program: IMMUNE_REGULATION_RULES_PRIMARY
+        direction: UP
+      - program: IMMUNE_REGULATION_RULES_COUNTER
+        direction: UP
+    supports_hypotheses:
+      - REG_H001
+      - REG_H002
+      - REG_H004
+    rationale_template: "Partial immunoregulatory or checkpoint elevation in {tissue_or_compartment} under {disease_or_condition}."
+
+  - id: REG_R010
+    description: Bulk regulatory or checkpoint shifts may reflect Treg or exhausted T-cell abundance changes
+    when_any:
+      - program: IMMUNE_REGULATION_RULES_PRIMARY
+        direction: DOWN
+      - program: IMMUNE_REGULATION_RULES_COUNTER
+        direction: DOWN
+    supports_hypotheses:
+      - REG_H003
+      - REG_H004
+    rationale_template: "Regulatory/checkpoint readout in {tissue_or_compartment} requires subset abundance check."

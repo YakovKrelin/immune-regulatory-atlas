@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Mapping
@@ -70,6 +70,27 @@ def _require_number(value: Any, label: str, min_value: float | None = None, max_
     return num
 
 
+@dataclass(frozen=True)
+class DiscriminatingMeasurementSpec:
+    measurement_id: str
+    measurement: str
+    recommended_assays: tuple[str, ...]
+    discriminates: tuple[str, ...]
+    rationale: str
+    always: bool = False
+    when_bulk_and_composition_unknown_or_changed: bool = False
+    when_program_not_up: str | None = None
+    when_nfkb_not_both_up: bool = False
+
+
+@dataclass(frozen=True)
+class DecisionStatusPolicySpec:
+    non_separable_pair: tuple[str, str] = ("H1", "H2")
+    non_separable_status: str = "NON_EXCLUSIVE_NOT_SEPARABLE"
+    composition_shift_hypothesis: str = "H4"
+    composition_shift_status: str = "WEAKLY_SUPPORTED"
+    supported_or_compatible_status: str = "WEAKLY_SUPPORTED"
+    hard_abstention_limitation: str = "Hard abstention triggered; hypothesis evaluation was not performed."
 @dataclass(frozen=True)
 class RuleSpec:
     rule_id: str
@@ -199,12 +220,24 @@ class LoadedRulesBundle:
     limitations: Mapping[str, LimitationSpec]
     measurements: MeasurementCatalogSpec
     oxygen_thresholds: OxygenThresholdsSpec = OxygenThresholdsSpec()
+    target_mode_precedence: tuple[str, ...] = ("hard_abstention", "weak_inference")
+    status_precedence: Mapping[str, int] = field(
+        default_factory=lambda: {
+            "contradicted": 5,
+            "not_supported_by_data": 4,
+            "supported": 3,
+            "compatible": 2,
+            "not_assessed": 1,
+        }
+    )
     negative_evidence_tokens: NegativeEvidenceTokensSpec = NegativeEvidenceTokensSpec()
     governance: GovernanceSpec = GovernanceSpec(
         rule_set_id="il6_hypoxia_macrophage_rules",
         version="0.1.0",
         status="active",
     )
+    discriminating_measurements: tuple[DiscriminatingMeasurementSpec, ...] = ()
+    decision_status_policy: DecisionStatusPolicySpec = field(default_factory=DecisionStatusPolicySpec)
 
 
 def _load_yaml_file(path: Path) -> dict[str, Any]:
@@ -339,6 +372,15 @@ def compute_rules_bundle_hash(bundle: LoadedRulesBundle) -> str:
         "required_context_fields": list(bundle.required_context_fields),
         "optional_context_fields": list(bundle.optional_context_fields),
         "thresholds": dict(sorted(bundle.thresholds.items())),
+        "scoring_policy": {
+            "source_weights": {
+                k: bundle.scoring_policy.source_weights[k]
+                for k in sorted(bundle.scoring_policy.source_weights.keys())
+            },
+            "default_source_weight": bundle.scoring_policy.default_source_weight,
+            "conflict_penalty_factor": bundle.scoring_policy.conflict_penalty_factor,
+            "min_support_threshold": bundle.scoring_policy.min_support_threshold,
+        },
         "governance": {
             "rule_set_id": bundle.governance.rule_set_id,
             "version": bundle.governance.version,
@@ -364,6 +406,8 @@ def compute_rules_bundle_hash(bundle: LoadedRulesBundle) -> str:
         "hypothesis_ids": sorted(bundle.hypotheses.keys()),
         "program_ids": sorted(bundle.programs.keys()),
         "conflict_ids": sorted(bundle.conflicts.keys()),
+        "target_mode_precedence": list(bundle.target_mode_precedence),
+        "status_precedence": dict(sorted(bundle.status_precedence.items())),
         "limitation_ids": sorted(bundle.limitations.keys()),
     }
     encoded = json.dumps(canonical_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -386,6 +430,164 @@ def _parse_governance(raw_val: Any) -> GovernanceSpec:
     )
 
 
+
+DEFAULT_TARGET_MODE_PRECEDENCE: tuple[str, ...] = ("hard_abstention", "weak_inference")
+DEFAULT_STATUS_PRECEDENCE_ORDER: tuple[str, ...] = (
+    "contradicted",
+    "not_supported_by_data",
+    "supported",
+    "compatible",
+    "not_assessed",
+)
+DEFAULT_STATUS_PRECEDENCE: dict[str, int] = {
+    name: len(DEFAULT_STATUS_PRECEDENCE_ORDER) - idx
+    for idx, name in enumerate(DEFAULT_STATUS_PRECEDENCE_ORDER)
+}
+
+
+def _parse_target_mode_precedence(raw_val: Any) -> tuple[str, ...]:
+    if raw_val is None:
+        return DEFAULT_TARGET_MODE_PRECEDENCE
+    items = _require_str_list(raw_val, "conflicts.target_mode_precedence", allow_empty=False)
+    allowed = set(DEFAULT_TARGET_MODE_PRECEDENCE)
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for mode in items:
+        if mode not in allowed:
+            raise RulesValidationError(f"Unsupported target_mode in conflicts.target_mode_precedence: {mode!r}")
+        if mode in seen:
+            raise RulesValidationError(f"Duplicate target_mode in conflicts.target_mode_precedence: {mode!r}")
+        seen.add(mode)
+        ordered.append(mode)
+    return tuple(ordered)
+
+
+
+def _parse_status_precedence(raw_val: Any) -> dict[str, int]:
+    if raw_val is None:
+        return dict(DEFAULT_STATUS_PRECEDENCE)
+    items = _require_str_list(raw_val, "conflicts.status_precedence", allow_empty=False)
+    allowed = set(DEFAULT_STATUS_PRECEDENCE_ORDER)
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for status_name in items:
+        normalized = status_name.strip().lower()
+        if normalized not in allowed:
+            raise RulesValidationError(
+                f"Unsupported status in conflicts.status_precedence: {status_name!r}"
+            )
+        if normalized in seen:
+            raise RulesValidationError(
+                f"Duplicate status in conflicts.status_precedence: {status_name!r}"
+            )
+        seen.add(normalized)
+        ordered.append(normalized)
+    total = len(ordered)
+    return {name: total - idx for idx, name in enumerate(ordered)}
+
+
+def _parse_discriminating_measurements(raw_val: Any) -> tuple[DiscriminatingMeasurementSpec, ...]:
+    if raw_val is None:
+        return ()
+    if not isinstance(raw_val, list):
+        raise RulesValidationError("measurements.discriminating_measurements must be a list.")
+    allowed_keys = {
+        "measurement_id",
+        "measurement",
+        "recommended_assays",
+        "discriminates",
+        "rationale",
+        "always",
+        "when_bulk_and_composition_unknown_or_changed",
+        "when_program_not_up",
+        "when_nfkb_not_both_up",
+    }
+    specs: list[DiscriminatingMeasurementSpec] = []
+    seen_ids: set[str] = set()
+    for idx, item_raw in enumerate(raw_val):
+        item = _require_mapping(item_raw, f"measurements.discriminating_measurements[{idx}]")
+        _reject_unknown_keys(item, allowed_keys, f"measurements.discriminating_measurements[{idx}]")
+        m_id = _require_non_empty_str(item.get("measurement_id"), f"discriminating_measurements[{idx}].measurement_id")
+        if m_id in seen_ids:
+            raise RulesValidationError(f"Duplicate measurement_id '{m_id}' in discriminating_measurements.")
+        seen_ids.add(m_id)
+        measurement = _require_non_empty_str(item.get("measurement"), f"discriminating_measurements[{idx}].measurement")
+        assays = _require_str_list(item.get("recommended_assays"), f"discriminating_measurements[{idx}].recommended_assays")
+        discrims = _require_str_list(item.get("discriminates"), f"discriminating_measurements[{idx}].discriminates")
+        rationale = _require_non_empty_str(item.get("rationale"), f"discriminating_measurements[{idx}].rationale")
+        always = bool(item.get("always", False))
+        bulk_flag = bool(item.get("when_bulk_and_composition_unknown_or_changed", False))
+        prog_not_up_raw = item.get("when_program_not_up")
+        prog_not_up = (
+            _require_non_empty_str(prog_not_up_raw, f"discriminating_measurements[{idx}].when_program_not_up")
+            if prog_not_up_raw is not None
+            else None
+        )
+        nfkb_flag = bool(item.get("when_nfkb_not_both_up", False))
+        specs.append(
+            DiscriminatingMeasurementSpec(
+                measurement_id=m_id,
+                measurement=measurement,
+                recommended_assays=assays,
+                discriminates=discrims,
+                rationale=rationale,
+                always=always,
+                when_bulk_and_composition_unknown_or_changed=bulk_flag,
+                when_program_not_up=prog_not_up,
+                when_nfkb_not_both_up=nfkb_flag,
+            )
+        )
+    return tuple(specs)
+
+
+def _parse_decision_status_policy(raw_val: Any) -> DecisionStatusPolicySpec:
+    if raw_val is None:
+        return DecisionStatusPolicySpec()
+    cfg = _require_mapping(raw_val, "model.decision_status_policy")
+    _reject_unknown_keys(
+        cfg,
+        {
+            "non_separable_pair",
+            "non_separable_status",
+            "composition_shift_hypothesis",
+            "composition_shift_status",
+            "supported_or_compatible_status",
+            "hard_abstention_limitation",
+        },
+        "model.decision_status_policy",
+    )
+    pair_tuple = _require_str_list(
+        cfg.get("non_separable_pair", ["H1", "H2"]),
+        "decision_status_policy.non_separable_pair",
+    )
+    if len(pair_tuple) != 2:
+        raise RulesValidationError("decision_status_policy.non_separable_pair must contain exactly 2 hypothesis IDs.")
+    return DecisionStatusPolicySpec(
+        non_separable_pair=(pair_tuple[0], pair_tuple[1]),
+        non_separable_status=_require_non_empty_str(
+            cfg.get("non_separable_status", "NON_EXCLUSIVE_NOT_SEPARABLE"),
+            "decision_status_policy.non_separable_status",
+        ),
+        composition_shift_hypothesis=_require_non_empty_str(
+            cfg.get("composition_shift_hypothesis", "H4"),
+            "decision_status_policy.composition_shift_hypothesis",
+        ),
+        composition_shift_status=_require_non_empty_str(
+            cfg.get("composition_shift_status", "WEAKLY_SUPPORTED"),
+            "decision_status_policy.composition_shift_status",
+        ),
+        supported_or_compatible_status=_require_non_empty_str(
+            cfg.get("supported_or_compatible_status", "WEAKLY_SUPPORTED"),
+            "decision_status_policy.supported_or_compatible_status",
+        ),
+        hard_abstention_limitation=_require_non_empty_str(
+            cfg.get(
+                "hard_abstention_limitation",
+                "Hard abstention triggered; hypothesis evaluation was not performed.",
+            ),
+            "decision_status_policy.hard_abstention_limitation",
+        ),
+    )
 def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     base_path = Path(rules_dir)
     if not base_path.is_dir():
@@ -401,16 +603,16 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
     schema_version = _validate_schema_version(model_raw, "il6_hypoxia_macrophage.yaml")
     _reject_unknown_keys(
         model_raw,
-        {"schema_version", "model_id", "title", "context", "thresholds", "inference_modes", "rules", "scoring_policy", "governance"},
+        {"schema_version", "model_id", "title", "context", "thresholds", "inference_modes", "rules", "scoring_policy", "governance", "decision_status_policy"},
         "il6_hypoxia_macrophage.yaml",
     )
     _reject_unknown_keys(hypotheses_raw, {"schema_version", "hypotheses"}, "hypotheses.yaml")
     _reject_unknown_keys(programs_raw, {"schema_version", "programs"}, "programs.yaml")
-    _reject_unknown_keys(conflicts_raw, {"schema_version", "conflicts", "negative_evidence_tokens"}, "conflicts.yaml")
+    _reject_unknown_keys(conflicts_raw, {"schema_version", "conflicts", "negative_evidence_tokens", "target_mode_precedence", "status_precedence"}, "conflicts.yaml")
     _reject_unknown_keys(limitations_raw, {"schema_version", "limitations"}, "limitations.yaml")
     _reject_unknown_keys(
         measurements_raw,
-        {"schema_version", "allowed_statuses", "context_dimensions", "markers", "oxygen_thresholds"},
+        {"schema_version", "allowed_statuses", "context_dimensions", "markers", "oxygen_thresholds", "discriminating_measurements"},
         "measurements.yaml",
     )
     _validate_schema_version(hypotheses_raw, "hypotheses.yaml")
@@ -581,7 +783,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         if severity not in ALLOWED_SEVERITIES:
             raise RulesValidationError(f"limitations[{idx}].severity '{severity}' is invalid.")
         target_mode_raw = lim.get("target_mode")
-        target_mode: str | None
+        target_mode: str | None = None
         if target_mode_raw is None:
             target_mode = None
         else:
@@ -707,7 +909,7 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         )
 
         lim_ref_raw = r_map.get("attach_limitation")
-        attach_limitation: str | None
+        attach_limitation: str | None = None
         if lim_ref_raw is None:
             attach_limitation = None
         else:
@@ -919,6 +1121,14 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         min_support_threshold=min_support_threshold,
     )
 
+    target_mode_precedence = _parse_target_mode_precedence(conflicts_raw.get("target_mode_precedence"))
+    status_precedence = _parse_status_precedence(conflicts_raw.get("status_precedence"))
+    discriminating_measurements_spec = _parse_discriminating_measurements(
+        measurements_raw.get("discriminating_measurements")
+    )
+    decision_status_policy_spec = _parse_decision_status_policy(
+        model_raw.get("decision_status_policy")
+    )
     return LoadedRulesBundle(
         schema_version=schema_version,
         model_id=model_id,
@@ -935,6 +1145,10 @@ def load_rules_bundle(rules_dir: str | Path) -> LoadedRulesBundle:
         limitations=MappingProxyType(limitations),
         measurements=measurements_spec,
         oxygen_thresholds=oxygen_thresholds,
+        target_mode_precedence=target_mode_precedence,
+        status_precedence=_freeze_mapping(status_precedence),
         negative_evidence_tokens=negative_evidence_tokens,
         governance=governance,
+        discriminating_measurements=discriminating_measurements_spec,
+        decision_status_policy=decision_status_policy_spec,
     )

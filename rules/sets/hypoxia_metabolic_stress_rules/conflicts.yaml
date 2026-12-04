@@ -1,0 +1,64 @@
+﻿schema_version: 1
+conflicts:
+  - id: HYP_C001_ACUTE_HYPOXIA_VS_RECOVERY
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Active hypoxic glycolytic adaptation (HYP_H001) and normoxic/recovering metabolic state (HYP_H003) cannot both be primary.
+    left:
+      hypothesis: HYP_H001
+      active: true
+    right:
+      hypothesis: HYP_H003
+      active: true
+
+  - id: HYP_C002_CHRONIC_STRESS_VS_RECOVERY
+    kind: hypothesis_opposition
+    blocks_conditional_inference: true
+    target_mode: hard_abstention
+    rationale: Sustained metabolic stress (HYP_H002) conflicts with metabolic recovery (HYP_H003).
+    left:
+      hypothesis: HYP_H002
+      active: true
+    right:
+      hypothesis: HYP_H003
+      active: true
+
+  - id: HYP_C003_MIXED_METABOLIC_DIRECTIONS
+    kind: partial_marker_conflict
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Conflicting marker directions within hypoxia/metabolic stress programs downgrade certainty to weak inference.
+    within_program: true
+    on_mixed_directions: true
+
+  - id: HYP_C004_ADAPTATION_VS_COMPOSITION_SHIFT
+    kind: hypothesis_opposition
+    blocks_conditional_inference: false
+    target_mode: weak_inference
+    rationale: Intrinsic glycolytic adaptation (HYP_H001) and cell-composition-driven metabolic shifts (HYP_H004) require composition controls to separate cleanly.
+    left:
+      hypothesis: HYP_H001
+      active: true
+    right:
+      hypothesis: HYP_H004
+      active: true
+
+negative_evidence_tokens:
+  retracted:
+    - retract
+  no_effect:
+    - no effect
+    - null effect
+  not_replicated:
+    - not replicated
+    - failed to replicate
+  refuted:
+    - refut
+    - contradict
+target_mode_precedence:
+  - hard_abstention
+  - weak_inference
+status_precedence:
+  - contradicted
+  - not_supported_by_data
