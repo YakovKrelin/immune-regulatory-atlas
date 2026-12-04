@@ -1,9 +1,49 @@
-schema_version: 1
+﻿schema_version: 1
 limitations:
-- limitation_id: L001
-  code: MISSING_TIMEPOINT
-  text: Axis limitation 1 for inflammation_core_rules.
-  affects_mode: true
-  blocks_conditional_inference: true
-  severity: moderate
-  target_mode: weak_inference
+  - limitation_id: INF_L001
+    code: MISSING_TIMEPOINT
+    text: Inflammatory dynamics depend on sampling timepoint and kinetic trajectory.
+    affects_mode: true
+    blocks_conditional_inference: true
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: INF_L002
+    code: ASSAY_LEVEL_MISMATCH
+    text: Transcriptional measurements may not reflect secreted cytokine levels or receptor engagement.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: INF_L003
+    code: SINGLE_AXIS_SCOPE
+    text: Single-axis inflammation rules do not yet capture full cross-axis coupling with hypoxia or adaptive immunity.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null
+
+  - limitation_id: INF_L004
+    code: OBSERVATIONAL_CAUSALITY
+    text: Correlated inflammatory markers do not prove causal direction without perturbation experiments.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: INF_L005
+    code: COMPOSITION_CONFOUNDING
+    text: Shifts in immune cell proportions can confound bulk inflammatory readouts.
+    affects_mode: true
+    blocks_conditional_inference: false
+    severity: moderate
+    target_mode: weak_inference
+
+  - limitation_id: INF_L006
+    code: DISCRETE_STATE_ABSTRACTION
+    text: Discrete UP/DOWN/UNCHANGED rule thresholds abstract continuous dose-response curves.
+    affects_mode: false
+    blocks_conditional_inference: false
+    severity: low
+    target_mode: null

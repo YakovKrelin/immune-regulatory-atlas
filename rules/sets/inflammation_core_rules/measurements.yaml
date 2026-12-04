@@ -1,77 +1,60 @@
-schema_version: 1
+﻿schema_version: 1
 allowed_statuses:
-- UP
-- DOWN
-- UNCHANGED
-- NOT_MEASURED
+  - UP
+  - DOWN
+  - UNCHANGED
+  - NOT_MEASURED
 context_dimensions:
   timepoint:
     allowed_values:
-    - 0h
-    - 6h
-    - 12h
-    - 24h
-    - unknown
+      - 0h
+      - 6h
+      - 12h
+      - 24h
+      - unknown
     missing_values:
-    - null
-    - ''
-    - unknown
+      - null
+      - ''
     required_for_strong_inference: true
   oxygen_level:
     allowed_values:
-    - normoxia_21pct
-    - hypoxia_1pct
-    - hypoxia_5pct
-    - unknown
+      - normoxia_21pct
+      - hypoxia_1pct
+      - hypoxia_5pct
     missing_values:
-    - null
-    - ''
-    - unknown
+      - null
+      - ''
+      - unknown
     required_for_strong_inference: true
   tissue_or_compartment:
     allowed_values:
-    - unspecified
+      - unspecified
     missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
+      - null
+      - unspecified
+      - unknown
+      - ''
     required_for_strong_inference: true
   disease_or_condition:
     allowed_values:
-    - unspecified
+      - unspecified
     missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
+      - null
+      - unspecified
+      - unknown
+      - ''
     required_for_strong_inference: true
-  perturbation:
-    allowed_values:
-    - unspecified
-    missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
-    required_for_strong_inference: false
-  assay_platform:
-    allowed_values:
-    - unspecified
-    missing_values:
-    - null
-    - unspecified
-    - unknown
-    - ''
-    required_for_strong_inference: false
 markers:
   IL6:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
-  TNF:
+  CXCL8:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
-  IL1B:
+  CCL2:
+    unit: normalized_expression
+    default_missing_status: NOT_MEASURED
+  PTGS2:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
   IL10:
@@ -80,36 +63,57 @@ markers:
   TGFB1:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
-  CD163:
+  ANXA1:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
-  IL1A:
+  MERTK:
     unit: normalized_expression
     default_missing_status: NOT_MEASURED
-  NFKB1:
-    unit: normalized_expression
-    default_missing_status: NOT_MEASURED
-  STAT3:
-    unit: normalized_expression
-    default_missing_status: NOT_MEASURED
-oxygen_thresholds:
-  detector_low_pct_max: 5.0
-  detector_low_condition_token: normox
-  detector_high_pct_min: 18.0
-  detector_high_condition_token: hypox
-  engine_hypoxia_condition_token: hypoxia
-  engine_hypoxia_pct_min: 10.0
-  engine_normoxia_condition_token: normoxia
-  engine_normoxia_pct_max: 5.0
 discriminating_measurements:
-- measurement_id: INF_DM01_IL10_RESOLUTION_RATIO
-  measurement: IL10
-  rationale: Distinguishes sustained pro-inflammatory activation from active IL10-mediated
-    resolution.
-  always: false
-  discriminates:
-  - H1
-  - H2
-  recommended_assays:
-  - scRNA-seq
-  - flow_cytometry
+  - measurement_id: INF_M001
+    measurement: Secreted pro-inflammatory vs counter-regulatory cytokine profile
+    recommended_assays:
+      - ELISA
+      - multiplex_cytokine_panel
+    discriminates:
+      - INF_H001
+      - INF_H003
+    rationale: Separates resolving acute inflammation from hyper-inflammatory cytokine imbalance.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false
+
+  - measurement_id: INF_M002
+    measurement: Efferocytosis and apoptotic clearance functional capacity
+    recommended_assays:
+      - efferocytosis_flow_assay
+      - live_cell_imaging
+    discriminates:
+      - INF_H001
+      - INF_H004
+    rationale: Distinguishes timely resolution from clearance-failure-driven prolonged inflammation.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: true
+
+  - measurement_id: INF_M003
+    measurement: Longitudinal inflammatory and resolution marker trajectory
+    recommended_assays:
+      - bulk_rna_seq
+      - rt_qpcr
+    discriminates:
+      - INF_H002
+      - INF_H001
+    rationale: Differentiates sustained chronic drive from transient acute inflammatory activation.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false
+
+  - measurement_id: INF_M004
+    measurement: Core inflammatory and counter-regulatory pathway activity balance
+    recommended_assays:
+      - proteomics
+      - pathway_reporter_assay
+    discriminates:
+      - INF_H002
+      - INF_H003
+    rationale: Separates persistent chronicity from acute cytokine-imbalance-driven inflammatory states.
+    always: false
+    when_bulk_and_composition_unknown_or_changed: false
