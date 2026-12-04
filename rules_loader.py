@@ -431,12 +431,25 @@ def _parse_governance(raw_val: Any) -> GovernanceSpec:
 
 
 
+DEFAULT_TARGET_MODE_PRECEDENCE: tuple[str, ...] = ("hard_abstention", "weak_inference")
+DEFAULT_STATUS_PRECEDENCE_ORDER: tuple[str, ...] = (
+    "contradicted",
+    "not_supported_by_data",
+    "supported",
+    "compatible",
+    "not_assessed",
+)
+DEFAULT_STATUS_PRECEDENCE: dict[str, int] = {
+    name: len(DEFAULT_STATUS_PRECEDENCE_ORDER) - idx
+    for idx, name in enumerate(DEFAULT_STATUS_PRECEDENCE_ORDER)
+}
+
+
 def _parse_target_mode_precedence(raw_val: Any) -> tuple[str, ...]:
-    default_modes = ("hard_abstention", "weak_inference")
     if raw_val is None:
-        return default_modes
+        return DEFAULT_TARGET_MODE_PRECEDENCE
     items = _require_str_list(raw_val, "conflicts.target_mode_precedence", allow_empty=False)
-    allowed = {"hard_abstention", "weak_inference"}
+    allowed = set(DEFAULT_TARGET_MODE_PRECEDENCE)
     seen: set[str] = set()
     ordered: list[str] = []
     for mode in items:
@@ -451,17 +464,10 @@ def _parse_target_mode_precedence(raw_val: Any) -> tuple[str, ...]:
 
 
 def _parse_status_precedence(raw_val: Any) -> dict[str, int]:
-    default_order = (
-        "contradicted",
-        "not_supported_by_data",
-        "supported",
-        "compatible",
-        "not_assessed",
-    )
     if raw_val is None:
-        return {name: len(default_order) - idx for idx, name in enumerate(default_order)}
+        return dict(DEFAULT_STATUS_PRECEDENCE)
     items = _require_str_list(raw_val, "conflicts.status_precedence", allow_empty=False)
-    allowed = set(default_order)
+    allowed = set(DEFAULT_STATUS_PRECEDENCE_ORDER)
     seen: set[str] = set()
     ordered: list[str] = []
     for status_name in items:

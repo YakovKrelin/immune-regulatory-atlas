@@ -288,19 +288,7 @@ def evaluate_rule_conflicts(
         blocks_cond = bool(getattr(spec, "blocks_conditional_inference", False))
         severity: Literal["low", "medium", "high"] = "high" if blocks_cond else "medium"
 
-        if kind == "direct_program_conflict":
-            left_match = _matches_side(raw.get("left"), program_statuses=prog_map, active_hypotheses=hyp_set)
-            right_match = _matches_side(raw.get("right"), program_statuses=prog_map, active_hypotheses=hyp_set)
-            if left_match and right_match:
-                results.append(
-                    DetectedConflict(
-                        conflict_type="rule_conflict",
-                        severity=severity,
-                        involved_ids=[left_match, right_match],
-                        description=f"[{conflict_id}] {rationale}",
-                    )
-                )
-        elif kind == "hypothesis_opposition":
+        if kind in {"direct_program_conflict", "hypothesis_opposition"}:
             left_match = _matches_side(raw.get("left"), program_statuses=prog_map, active_hypotheses=hyp_set)
             right_match = _matches_side(raw.get("right"), program_statuses=prog_map, active_hypotheses=hyp_set)
             if left_match and right_match:
@@ -370,10 +358,12 @@ def resolve_rule_conflict_target_mode(
         if isinstance(target_mode, str) and target_mode:
             modes.append(target_mode)
     raw_precedence = getattr(rules_bundle, "target_mode_precedence", None)
+    from rules_loader import DEFAULT_TARGET_MODE_PRECEDENCE
+
     if isinstance(raw_precedence, (list, tuple)) and raw_precedence:
         precedence = tuple(str(m) for m in raw_precedence if isinstance(m, str) and m)
     else:
-        precedence = ("hard_abstention", "weak_inference")
+        precedence = DEFAULT_TARGET_MODE_PRECEDENCE
 
     for mode in precedence:
         if mode in modes:

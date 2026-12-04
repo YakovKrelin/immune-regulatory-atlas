@@ -13,11 +13,16 @@ class WeightedObservation(BaseModel):
     source_type: str = Field(..., min_length=1)
 
 
+DEFAULT_SOURCE_WEIGHT: float = 1.0
+DEFAULT_CONFLICT_PENALTY_FACTOR: float = 0.5
+DEFAULT_MIN_SUPPORT_THRESHOLD: float = 0.5
+
+
 class ScoringPolicy(BaseModel):
     source_weights: dict[str, float] = Field(default_factory=dict)
-    default_source_weight: float = Field(default=1.0, ge=0.0)
-    conflict_penalty_factor: float = Field(default=0.5, ge=0.0, le=1.0)
-    min_support_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
+    default_source_weight: float = Field(default=DEFAULT_SOURCE_WEIGHT, ge=0.0)
+    conflict_penalty_factor: float = Field(default=DEFAULT_CONFLICT_PENALTY_FACTOR, ge=0.0, le=1.0)
+    min_support_threshold: float = Field(default=DEFAULT_MIN_SUPPORT_THRESHOLD, ge=0.0, le=1.0)
 
 
 class ObservationContribution(BaseModel):
@@ -78,16 +83,7 @@ def calculate_conflict_penalty(
 
 def scoring_policy_from_rules_bundle(rules_bundle: object) -> ScoringPolicy:
     """Строит ScoringPolicy из загруженного бандла правил."""
-    spec = getattr(rules_bundle, "scoring_policy", None)
-    if spec is None:
-        return ScoringPolicy()
-    raw_weights = getattr(spec, "source_weights", {}) or {}
-    return ScoringPolicy(
-        source_weights=dict(raw_weights),
-        default_source_weight=float(getattr(spec, "default_source_weight", 1.0)),
-        conflict_penalty_factor=float(getattr(spec, "conflict_penalty_factor", 0.5)),
-        min_support_threshold=float(getattr(spec, "min_support_threshold", 0.5)),
-    )
+    return policy_from_rules_bundle(rules_bundle)
 
 
 def evaluate_weighted_hypothesis(
@@ -177,17 +173,17 @@ def policy_from_rules_bundle(
     resolved_default_weight = (
         float(default_source_weight)
         if default_source_weight is not None
-        else float(getattr(spec, "default_source_weight", 1.0))
+        else float(getattr(spec, "default_source_weight", DEFAULT_SOURCE_WEIGHT))
     )
     resolved_penalty = (
         float(conflict_penalty_factor)
         if conflict_penalty_factor is not None
-        else float(getattr(spec, "conflict_penalty_factor", 0.5))
+        else float(getattr(spec, "conflict_penalty_factor", DEFAULT_CONFLICT_PENALTY_FACTOR))
     )
     resolved_threshold = (
         float(min_support_threshold)
         if min_support_threshold is not None
-        else float(getattr(spec, "min_support_threshold", 0.5))
+        else float(getattr(spec, "min_support_threshold", DEFAULT_MIN_SUPPORT_THRESHOLD))
     )
 
     return ScoringPolicy(
