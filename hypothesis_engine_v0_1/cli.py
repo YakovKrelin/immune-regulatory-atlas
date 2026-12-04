@@ -1,4 +1,6 @@
-from __future__ import annotations
+﻿from __future__ import annotations
+
+from immune_regulatory_atlas.axis_completeness import evaluate_axis_completeness
 
 import argparse
 import json
@@ -99,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
             "input_hash": input_hash,
             "output_hash": output_hash,
             "explanation_hash": render_res.explanation_hash,
+            "axis_completeness": evaluate_axis_completeness(_extract_cli_observations(engine_input)).to_dict(),
         }
         print(json.dumps(payload, indent=2, ensure_ascii=False))
     else:
@@ -113,6 +116,50 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+
+def _extract_cli_observations(engine_input: Any) -> dict[str, Any]:
+    raw_obs = getattr(engine_input, "observations", None)
+    if raw_obs is None and isinstance(engine_input, dict):
+        raw_obs = engine_input.get("observations")
+    if not raw_obs:
+        return {}
+
+    obs_map: dict[str, Any] = {}
+    if isinstance(raw_obs, dict):
+        for k, v in raw_obs.items():
+            obs_map[str(k)] = v
+        return obs_map
+
+    for item in raw_obs:
+        marker = None
+        status: Any = "MEASURED"
+        if isinstance(item, dict):
+            for m_key in ("entity", "marker", "gene", "factor", "symbol", "target"):
+                if isinstance(item.get(m_key), str) and item[m_key].strip():
+                    marker = item[m_key].strip()
+                    break
+            for s_key in ("direction", "status", "state", "level", "value"):
+                if item.get(s_key) is not None:
+                    status = item[s_key]
+                    break
+        else:
+            for m_key in ("entity", "marker", "gene", "factor", "symbol", "target"):
+                val = getattr(item, m_key, None)
+                if isinstance(val, str) and val.strip():
+                    marker = val.strip()
+                    break
+            for s_key in ("direction", "status", "state", "level", "value"):
+                val = getattr(item, s_key, None)
+                if val is not None:
+                    status = val
+                    break
+        if marker:
+            obs_map[marker] = status
+    return obs_map
+
 if __name__ == "__main__":  # pragma: no cover
     raise SystemExit(main())
+
+
+
 

@@ -71,6 +71,20 @@ class AxisCompleteness:
     not_measured_factors: tuple[str, ...]
     missing_factors: tuple[str, ...]
 
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "axis_name": self.axis_name,
+            "total_factors": self.total_factors,
+            "measured_count": self.measured_count,
+            "not_measured_count": self.not_measured_count,
+            "missing_count": self.missing_count,
+            "completeness_ratio": self.completeness_ratio,
+            "coverage_tier": self.coverage_tier,
+            "measured_factors": list(self.measured_factors),
+            "not_measured_factors": list(self.not_measured_factors),
+            "missing_factors": list(self.missing_factors),
+        }
+
 
 @dataclass(frozen=True)
 class AtlasCompletenessReport:
@@ -80,6 +94,22 @@ class AtlasCompletenessReport:
     missing_total: int
     overall_completeness_ratio: float
     axes: dict[str, AxisCompleteness]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "total_slots": self.total_slots,
+            "measured_total": self.measured_total,
+            "not_measured_total": self.not_measured_total,
+            "missing_total": self.missing_total,
+            "overall_completeness_ratio": self.overall_completeness_ratio,
+            "axes": {
+                axis_name: axis_report.to_dict()
+                for axis_name, axis_report in self.axes.items()
+            },
+        }
+
+    def to_json(self, *, indent: int | None = 2, ensure_ascii: bool = False) -> str:
+        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=ensure_ascii)
 
 
 def evaluate_axis_completeness(

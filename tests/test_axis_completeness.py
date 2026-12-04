@@ -1,10 +1,54 @@
 ﻿from __future__ import annotations
 
+import json
+from pathlib import Path
+from typing import Any
+
 from immune_regulatory_atlas.axis_completeness import (
     EXPECTED_AXES,
     evaluate_axis_completeness,
     load_recommended_96_factors,
 )
+
+
+def _extract_observations_from_case_payload(payload: Any) -> dict[str, Any]:
+    known_factors = {
+        factor.upper()
+        for factors in load_recommended_96_factors().values()
+        for factor in factors
+    }
+    extracted: dict[str, Any] = {}
+
+    def _walk(node: Any) -> None:
+        if isinstance(node, dict):
+            # Case 1: observation-like object with marker/entity name and status/direction
+            marker_val = None
+            for m_key in ("entity", "marker", "gene", "factor", "symbol", "target"):
+                if m_key in node and isinstance(node[m_key], str):
+                    candidate = node[m_key].strip().upper()
+                    if candidate in known_factors:
+                        marker_val = candidate
+                        break
+
+            if marker_val is not None:
+                status_val: Any = "MEASURED"
+                for s_key in ("direction", "status", "state", "level", "value", "measurement"):
+                    if s_key in node and node[s_key] is not None:
+                        status_val = node[s_key]
+                        break
+                extracted[marker_val] = status_val
+
+            # Case 2: direct mapping {FACTOR: status/value}
+            for k, v in node.items():
+                if isinstance(k, str) and k.strip().upper() in known_factors:
+                    extracted.setdefault(k.strip().upper(), v)
+                _walk(v)
+        elif isinstance(node, list):
+            for item in node:
+                _walk(item)
+
+    _walk(payload)
+    return extracted
 
 
 def test_load_recommended_96_factors_structure() -> None:
@@ -72,3 +116,73 @@ def test_evaluate_axis_completeness_empty_observations() -> None:
     assert report.overall_completeness_ratio == 0.0
     for axis in EXPECTED_AXES:
         assert report.axes[axis].coverage_tier == "LOW_COVERAGE"
+
+
+def test_report_to_dict_and_to_json_roundtrip() -> None:
+    report = evaluate_axis_completeness({"IL6": "UP", "TNF": "NOT_MEASURED"})
+    as_dict = report.to_dict()
+    assert as_dict["total_slots"] == 96
+    assert as_dict["measured_total"] == 1
+    assert as_dict["not_measured_total"] == 2
+    assert as_dict["missing_total"] == 93
+    assert set(as_dict["axes"].keys()) == set(EXPECTED_AXES)
+    assert isinstance(as_dict["axes"]["inflammation_core_rules"]["measured_factors"], list)
+
+    as_json = report.to_json(indent=2)
+    parsed = json.loads(as_json)
+    assert parsed == as_dict
+
+
+def test_evaluate_axis_completeness_on_biological_cases() -> None:
+    cases_dir = Path(__file__).resolve().parent / "biological_cases"
+    case_files = sorted(
+        p for p in cases_dir.glob("case_*.json") if p.is_file()
+    )
+    assert case_files, f"No biological case JSON files found in {cases_dir}"
+
+    for case_file in case_files:
+        payload = json.loads(case_file.read_text(encoding="utf-8-sig"))
+        obs = _extract_observations_from_case_payload(payload)
+        report = evaluate_axis_completeness(obs)
+
+        assert report.total_slots == 96
+        assert (
+            report.measured_total + report.not_measured_total + report.missing_total
+            == 96
+        )
+        assert tuple(report.axes.keys()) == EXPECTED_AXES
+
+        for axis_report in report.axes.values():
+            assert (
+                axis_report.measured_count
+                + axis_report.not_measured_count
+                + axis_report.missing_count
+                == axis_report.total_factors
+            )
+            assert 0.0 <= axis_report.completeness_ratio <= 1.0
+            assert axis_report.coverage_tier in {"HIGH", "MODERATE", "LOW_COVERAGE"}
+
+        # Ensure JSON serialization succeeds cleanly for every case
+        serialized = json.loads(report.to_json())
+        assert serialized["total_slots"] == 96
+
+
+def test_evaluate_context_completeness() -> None:
+    from immune_regulatory_atlas.inference_modes import (
+        InferenceContext,
+        evaluate_context_completeness,
+    )
+
+    ctx = InferenceContext(
+        cell_type="T_cell",
+        timepoint="24h",
+        oxygen_level="normoxia",
+        measurement_levels={"IL6": "UP", "TNF": "NOT_MEASURED"},
+    )
+    report = evaluate_context_completeness(ctx)
+    assert report.total_slots == 96
+    assert report.measured_total == 1
+    assert report.not_measured_total == 2
+    parsed = json.loads(report.to_json())
+    assert parsed["total_slots"] == 96
+
