@@ -1,60 +1,45 @@
-﻿"""Validation and normalization helpers for declarative rule bundles."""
+﻿"""Validation helpers for immune regulatory rule bundles."""
 
 from __future__ import annotations
 
-from typing import Any, Mapping, Sequence
+from typing import Mapping, Sequence
 
-ALLOWED_OPERATORS: tuple[str, ...] = (">=", "<=", ">", "<", "==", "!=")
-REQUIRED_RULE_KEYS: tuple[str, ...] = ("id", "signal", "operator", "threshold")
-
-
-def validate_rule_definition(rule: Any) -> dict[str, Any]:
-    """Validate a single rule mapping and return normalized fields."""
-    if not isinstance(rule, Mapping):
-        raise TypeError(f"Rule must be a mapping, got {type(rule).__name__}.")
-
-    missing = [key for key in REQUIRED_RULE_KEYS if key not in rule]
-    if missing:
-        raise ValueError(f"Rule missing required keys: {', '.join(missing)}.")
-
-    rule_id = str(rule["id"]).strip()
-    signal = str(rule["signal"]).strip()
-    operator = str(rule["operator"]).strip()
-    if not rule_id:
-        raise ValueError("Rule 'id' must not be empty.")
-    if not signal:
-        raise ValueError("Rule 'signal' must not be empty.")
-    if operator not in ALLOWED_OPERATORS:
-        raise ValueError(f"Unsupported rule operator: {operator!r}.")
-
-    raw_threshold = rule["threshold"]
-    if isinstance(raw_threshold, bool) or not isinstance(raw_threshold, (int, float)):
-        raise TypeError("Rule 'threshold' must be a numeric value.")
-
-    return {
-        "id": rule_id,
-        "signal": signal,
-        "operator": operator,
-        "threshold": float(raw_threshold),
-        "allow_zero": bool(rule.get("allow_zero", True)),
-        "default": rule.get("default"),
-    }
+REQUIRED_BUNDLE_KEYS = ("bundle_id", "version", "rules")
+REQUIRED_RULE_KEYS = ("rule_id", "target", "polarity")
+VALID_POLARITIES = frozenset({"ACTIVATING", "INHIBITING", "NEUTRAL"})
 
 
-def validate_rule_bundle(rules: Sequence[Any]) -> list[dict[str, Any]]:
-    """Validate an ordered sequence of rules and reject duplicate rule IDs."""
-    if not rules:
-        raise ValueError("Rule bundle must contain at least one rule.")
+def validate_rule_bundle(bundle: Mapping[str, object]) -> list[str]:
+    """Return validation issues for a rule bundle mapping; empty means valid."""
+    issues: list[str] = []
 
-    seen_ids: set[str] = set()
-    validated: list[dict[str, Any]] = []
+    for key in REQUIRED_BUNDLE_KEYS:
+        if key not in bundle or bundle[key] in (None, ""):
+            issues.append(f"Missing or empty bundle field: {key}")
 
-    for raw_rule in rules:
-        parsed = validate_rule_definition(raw_rule)
-        rule_id = parsed["id"]
-        if rule_id in seen_ids:
-            raise ValueError(f"Duplicate rule id detected: {rule_id!r}.")
-        seen_ids.add(rule_id)
-        validated.append(parsed)
+    raw_rules = bundle.get("rules")
+    if not isinstance(raw_rules, Sequence) or isinstance(raw_rules, (str, bytes)) or len(raw_rules) == 0:
+        issues.append("Bundle 'rules' must be a non-empty sequence.")
+        return issues
 
-    return validated
+    seen_rule_ids: set[str] = set()
+    for idx, rule in enumerate(raw_rules):
+        if not isinstance(rule, Mapping):
+            issues.append(f"Rule at index {idx} must be a mapping.")
+            continue
+
+        for rkey in REQUIRED_RULE_KEYS:
+            if rkey not in rule or str(rule[rkey]).strip() == "":
+                issues.append(f"Rule at index {idx} missing field: {rkey}")
+
+        rule_id = str(rule.get("rule_id", "")).strip()
+        if rule_id:
+            if rule_id in seen_rule_ids:
+                issues.append(f"Duplicate rule_id: {rule_id}")
+            seen_rule_ids.add(rule_id)
+
+        polarity = str(rule.get("polarity", "")).strip().upper()
+        if polarity and polarity not in VALID_POLARITIES:
+            issues.append(f"Invalid polarity '{polarity}' in rule '{rule_id or idx}'.")
+
+    return issues
