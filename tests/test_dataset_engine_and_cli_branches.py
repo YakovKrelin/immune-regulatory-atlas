@@ -91,3 +91,48 @@ def test_extract_cli_observations_variants():
         "STAT1": "MEASURED",
         "CXCL8": "DOWN",
     }
+
+from types import SimpleNamespace
+import pytest
+
+from hypothesis_engine_v0_1 import cli as v01_cli
+
+
+def test_extract_cli_observations_non_dict_marker_and_status_exhaustion():
+    obs_no_marker = SimpleNamespace(
+        gene="   ",
+        marker=123,
+        direction=None,
+        status=None,
+        state=None,
+        level=None,
+        value=None,
+    )
+    assert v01_cli._extract_cli_observations(SimpleNamespace(observations=[obs_no_marker])) == {}
+
+    obs_default_status = SimpleNamespace(
+        target="STAT3",
+        direction=None,
+        status=None,
+        state=None,
+        level=None,
+        value=None,
+    )
+    assert v01_cli._extract_cli_observations({"observations": [obs_default_status]}) == {"STAT3": "MEASURED"}
+
+@pytest.mark.parametrize(
+    "raw_item",
+    [
+        SimpleNamespace(direction="DOWN"),
+        {"status": "UP", "marker": ""},
+    ],
+)
+def test_extract_cli_observations_missing_marker_skips_obs_map(raw_item):
+    assert v01_cli._extract_cli_observations([raw_item]) == {}
+
+
+
+
+def test_extract_cli_observations_dict_missing_status_defaults_measured():
+    payload = {"observations": [{"gene": "IL6", "status": None}]}
+    assert v01_cli._extract_cli_observations(payload) == {"IL6": "MEASURED"}
