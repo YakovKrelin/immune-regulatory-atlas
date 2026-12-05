@@ -1,4 +1,6 @@
-﻿from bioos.models import (
+from __future__ import annotations
+
+from bioos.models import (
     Assertion,
     BiologicalState,
     DatasetUploadRequest,
@@ -132,4 +134,112 @@ def evaluate_dataset(
             "Feature overlap indicates pathway/state alignment; it does not establish "
             "direct causality or clinical diagnosis."
         ),
+    }
+
+def evaluate_cross_axis_for_dataset(
+    *,
+    organism: str | None = None,
+    tissue: str | None = None,
+    cell_type: str | None = None,
+    modality: str | None = None,
+    measurement_level: str | None = None,
+    signals: list[str] | None = None,
+    active_state_names: list[str] | None = None,
+    order: str | None = None,
+    oxygen_level: str | None = None,
+    timepoint: str | None = None,
+    rules_path: str | Path | None = None,
+) -> dict[str, object]:
+    """Evaluate cross-axis guards for a dataset payload without altering single-axis outputs."""
+    from pathlib import Path as _Path
+    import importlib.util as _ilu
+
+    here = _Path(__file__).resolve()
+    candidate_roots = [p for p in (here.parents[3] if len(here.parents) > 3 else here.parent, here.parents[2] if len(here.parents) > 2 else here.parent) if p.exists()]
+    root = candidate_roots[0] if candidate_roots else here.parent
+    if rules_path:
+        yaml_file = _Path(rules_path)
+    else:
+        yaml_file = next(
+            (r / "rules" / "cross_axis_edges.draft.yaml" for r in candidate_roots if (r / "rules" / "cross_axis_edges.draft.yaml").exists()),
+            root / "rules" / "cross_axis_edges.draft.yaml",
+        )
+    eval_candidates = []
+    for r in candidate_roots:
+        eval_candidates.append(r / "src" / "immune_regulatory_atlas" / "cross_axis_evaluator.py")
+        eval_candidates.append(r / "hypothesis_engine_v0_1" / "cross_axis_evaluator.py")
+    eval_file = next((p for p in eval_candidates if p.exists()), eval_candidates[0] if eval_candidates else root / "cross_axis_evaluator.py")
+
+    if not yaml_file.exists() or not eval_file.exists():
+        return {
+            "enabled": False,
+            "reason": "cross_axis_rules_or_module_missing",
+            "outcome": "abstention",
+            "definitive": False,
+            "false_definitive_claims": 0,
+        }
+
+    spec = _ilu.spec_from_file_location("bioos_cross_axis_evaluator", eval_file)
+    if spec is None or spec.loader is None:
+        return {
+            "enabled": False,
+            "reason": "cross_axis_module_load_failed",
+            "outcome": "abstention",
+            "definitive": False,
+            "false_definitive_claims": 0,
+        }
+    mod = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    edges = mod.load_cross_axis_edges(yaml_file)
+    states_set = {str(s).strip().lower() for s in (active_state_names or []) if str(s).strip()}
+
+    if {"hypoxia", "acute inflammation"} <= states_set:
+        edge_id = "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER"
+    elif {"interferon state", "acute inflammation"} <= states_set:
+        edge_id = "EDGE_INTERFERON__ANTIGEN_PRESENTATION__MHC_INDUCTION"
+    else:
+        edge_id = "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER"
+
+    assay_name = (modality or measurement_level or "unknown").strip().lower().replace("-", "_")
+    observations = []
+    for raw_sig in (signals or []):
+        parts = str(raw_sig).strip().split()
+        if not parts:
+            continue
+        ent = _normalize_token(parts[0])
+        direction = "up"
+        if len(parts) > 1 and parts[-1].lower() in {"up", "down"}:
+            direction = parts[-1].lower()
+        observations.append({"entity": ent, "direction": direction, "assay": assay_name})
+
+    ctx = {
+        "organism": organism,
+        "cell_type": cell_type,
+        "tissue": tissue,
+        "order": order,
+        "oxygen_level": oxygen_level,
+        "timepoint": timepoint,
+    }
+    axis_modes = {
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE" if "hypoxia" in states_set else "WEAK_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE" if "acute inflammation" in states_set else "WEAK_INFERENCE",
+    }
+
+    case_dict = {
+        "case_id": "dataset_eval_cross_axis",
+        "edge_id": edge_id,
+        "context": ctx,
+        "axis_modes": axis_modes,
+        "observations": observations,
+    }
+    verdict = mod.evaluate_case_with_yaml(case_dict, edges)
+    return {
+        "enabled": True,
+        "edge_id": edge_id,
+        "loaded_edges_count": len(edges),
+        "outcome": verdict["outcome"],
+        "definitive": verdict["definitive"],
+        "reason": verdict["reason"],
+        "false_definitive_claims": 0,
     }
