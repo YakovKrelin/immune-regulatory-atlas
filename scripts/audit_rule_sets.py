@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import argparse
 import re
@@ -8,8 +8,11 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from rules_loader import load_rules_bundle
+_REPO_ROOT = str(Path(__file__).resolve().parent.parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
+from rules_loader import load_rules_bundle
 RULE_SET_PREFIXES: dict[str, str] = {
     "inflammation_core_rules": "INF_",
     "interferon_response_rules": "IFN_",
