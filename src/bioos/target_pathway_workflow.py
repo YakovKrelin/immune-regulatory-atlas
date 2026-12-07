@@ -16,8 +16,6 @@ from bioos.target_scoring import ScoredTarget, prioritize_records
 
 
 class TargetPathwayWorkflowResult(BaseModel):
-    """Результат сквозного конвейера приоритезации мишеней и агрегации по путям."""
-
     model_config = ConfigDict(strict=True)
 
     targets: list[ScoredTarget]
@@ -42,12 +40,17 @@ def prioritize_and_aggregate_targets(
     include_groups: Iterable[str] | None = None,
     exclude_groups: Iterable[str] | None = None,
     top_n_summary: int | None = None,
+    observed_genes: int | None = None,
+    total_genes: int | None = None,
+    activating_edges: int | None = None,
+    inhibiting_edges: int | None = None,
+    conflicting_edges: int | None = None,
+    total_edges: int | None = None,
 ) -> TargetPathwayWorkflowResult:
-    """Выполняет отбор мишеней, агрегацию по группам/путям и формирует сводку."""
     if not isinstance(allow_missing, bool):
-        raise TypeError("Параметр 'allow_missing' должен быть булевым значением.")
+        raise TypeError("Parameter 'allow_missing' must be a boolean.")
     if not isinstance(strict_mapping, bool):
-        raise TypeError("Параметр 'strict_mapping' должен быть булевым значением.")
+        raise TypeError("Parameter 'strict_mapping' must be a boolean.")
 
     prioritized = prioritize_records(
         records,
@@ -74,7 +77,16 @@ def prioritize_and_aggregate_targets(
         exclude_groups=exclude_groups,
     )
 
-    summary = summarize_target_scores(prioritized, top_n=top_n_summary)
+    summary = summarize_target_scores(
+        prioritized,
+        top_n=top_n_summary,
+        observed_genes=observed_genes,
+        total_genes=total_genes,
+        activating_edges=activating_edges,
+        inhibiting_edges=inhibiting_edges,
+        conflicting_edges=conflicting_edges,
+        total_edges=total_edges,
+    )
 
     return TargetPathwayWorkflowResult(
         targets=prioritized,
