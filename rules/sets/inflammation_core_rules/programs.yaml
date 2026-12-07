@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 programs:
   INFLAMMATION_CORE_RULES_PRIMARY:
     title: Primary axis for core inflammatory signaling and myeloid recruitment

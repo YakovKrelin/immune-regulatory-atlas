@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 hypotheses:
   - id: IFN_H001
     title: "[interferon_response_rules] Acute Type I/II/III IFN-STAT-IRF antiviral and immune program is active"

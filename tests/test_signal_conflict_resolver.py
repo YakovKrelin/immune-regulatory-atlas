@@ -1,4 +1,4 @@
-﻿"""Branch-complete tests for signal_conflict_resolver."""
+"""Branch-complete tests for signal_conflict_resolver."""
 
 from __future__ import annotations
 

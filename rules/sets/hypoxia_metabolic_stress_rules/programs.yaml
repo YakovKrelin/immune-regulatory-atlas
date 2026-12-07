@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 programs:
   HYPOXIA_METABOLIC_STRESS_RULES_PRIMARY:
     title: Primary axis for hypoxia adaptation and glycolytic reprogramming

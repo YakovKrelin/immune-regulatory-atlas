@@ -3,6 +3,8 @@ from __future__ import annotations
 import pytest
 
 from hypothesis_engine_v0_1.perturbation_layer import (
+    CausalClaimAssessment,
+    CausalClaimStatus,
     ExpectedEffectDirection,
     PerturbationEvaluation,
     PerturbationLayer,
@@ -95,3 +97,34 @@ def test_duplicate_perturbation_and_unknown_id_raise_errors() -> None:
             hypothesis_id="H_ANY",
             observed_direction=ExpectedEffectDirection.NO_CHANGE,
         )
+
+
+def test_assess_causal_claim_branches() -> None:
+    layer = PerturbationLayer()
+    with pytest.raises(ValueError, match="hypothesis_id must be non-empty"):
+        layer.assess_causal_claim("   ")
+    blocked = layer.assess_causal_claim("H1")
+    assert blocked.status == CausalClaimStatus.BLOCKED_NO_PERTURBATION
+    assert blocked.allows_causal_claim is False
+    candidate = layer.assess_causal_claim("H1", has_observational_evidence=True)
+    assert candidate.status == CausalClaimStatus.CANDIDATE_MECHANISM
+    assert candidate.allows_causal_claim is False
+    layer.register_perturbation(
+        PerturbationSpec(
+            perturbation_id="P1",
+            target_entity="STAT3",
+            perturbation_type=PerturbationType.KNOCKDOWN,
+            expected_direction=ExpectedEffectDirection.DECREASE,
+        )
+    )
+    layer.evaluate_hypothesis("P1", "H1", ExpectedEffectDirection.INCREASE)
+    refuted = layer.assess_causal_claim("H1", has_observational_evidence=True)
+    assert refuted.status == CausalClaimStatus.REFUTED_OR_MISMATCHED
+    assert refuted.allows_causal_claim is False
+    layer.evaluate_hypothesis("P1", "H1", ExpectedEffectDirection.DECREASE)
+    supported = layer.assess_causal_claim("H1", has_observational_evidence=True)
+    assert isinstance(supported, CausalClaimAssessment)
+    assert supported.status == CausalClaimStatus.SUPPORTED_CAUSAL_CLAIM
+    assert supported.allows_causal_claim is True
+    assert supported.conclusive_evaluations == 2
+    assert supported.matched_evaluations == 1

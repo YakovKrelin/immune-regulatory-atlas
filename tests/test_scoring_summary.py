@@ -97,3 +97,58 @@ def test_summary_and_flatten_validation_errors():
             max_score=1.0,
             mean_score=1.0,
         )
+
+def test_summarize_optional_network_metrics() -> None:
+    s = summarize_target_scores(_sample_scored(), observed_genes=3, total_genes=12, activating_edges=3, inhibiting_edges=1, conflicting_edges=2, total_edges=8)
+    assert s.pathway_coverage_ratio == 0.25
+    assert s.regulatory_direction_balance == 0.5
+    assert s.conflicting_edge_ratio == 0.25
+    with pytest.raises(ValueError):
+        summarize_target_scores(_sample_scored(), observed_genes=3)
+
+
+def test_optional_network_metrics_edge_cases_and_validation() -> None:
+    with pytest.raises(ValueError):
+        summarize_target_scores(_sample_scored(), total_genes=10)
+
+    with pytest.raises(ValueError):
+        summarize_target_scores(_sample_scored(), activating_edges=2)
+
+    with pytest.raises(ValueError):
+        summarize_target_scores(_sample_scored(), inhibiting_edges=2)
+
+    with pytest.raises(ValueError):
+        summarize_target_scores(_sample_scored(), conflicting_edges=1)
+
+    with pytest.raises(ValueError):
+        summarize_target_scores(_sample_scored(), total_edges=4)
+
+    with pytest.raises(ValidationError):
+        ScoringSummary(
+            count=1,
+            top_n_applied=None,
+            min_score=1.0,
+            max_score=1.0,
+            mean_score=1.0,
+            pathway_coverage_ratio=float("nan"),
+        )
+
+    with pytest.raises(ValidationError):
+        ScoringSummary(
+            count=1,
+            top_n_applied=None,
+            min_score=1.0,
+            max_score=1.0,
+            mean_score=1.0,
+            regulatory_direction_balance=float("inf"),
+        )
+
+    with pytest.raises(ValidationError):
+        ScoringSummary(
+            count=1,
+            top_n_applied=None,
+            min_score=1.0,
+            max_score=1.0,
+            mean_score=1.0,
+            conflicting_edge_ratio=float("-inf"),
+        )

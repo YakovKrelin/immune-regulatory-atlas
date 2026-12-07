@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 conflicts:
   - id: IFN_C001_ACUTE_IFN_VS_NON_IFN_STATE
     kind: hypothesis_opposition

@@ -1,4 +1,4 @@
-﻿"""Tier classification helpers for immune regulatory evidence confidence."""
+"""Tier classification helpers for immune regulatory evidence confidence."""
 
 from __future__ import annotations
 

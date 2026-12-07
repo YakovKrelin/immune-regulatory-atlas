@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 programs:
   CELL_COMPOSITION_RULES_PRIMARY:
     title: Primary axis for T-cell and NK-cell lymphoid lineage composition

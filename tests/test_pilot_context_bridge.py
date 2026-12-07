@@ -1,4 +1,4 @@
-﻿from bioos.experimental.bifurcation_pilot import (
+from bioos.experimental.bifurcation_pilot import (
     AbsenceStatus,
     ContextField,
     ContextSpec,

@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 programs:
   TNF_NFKB_RULES_PRIMARY:
     title: Primary axis for TNF ligand/receptor and canonical NF-kB signaling

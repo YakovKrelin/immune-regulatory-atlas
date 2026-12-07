@@ -1,4 +1,4 @@
-﻿"""Evidence scoring helpers for immune regulatory signals."""
+"""Evidence scoring helpers for immune regulatory signals."""
 
 from __future__ import annotations
 

@@ -108,3 +108,79 @@ class PerturbationLayer:
 
     def evaluations_for_hypothesis(self, hypothesis_id: str) -> list[PerturbationEvaluation]:
         return [ev for ev in self.evaluations if ev.hypothesis_id == hypothesis_id]
+
+    def assess_causal_claim(self, hypothesis_id: str, *, has_observational_evidence: bool = False) -> CausalClaimAssessment:
+        return _assess_causal_claim_for_evaluations(self.evaluations_for_hypothesis(hypothesis_id), hypothesis_id, has_observational_evidence=has_observational_evidence)
+
+
+class CausalClaimStatus(str, Enum):
+    """Causal claim gating outcomes for a hypothesis."""
+
+    SUPPORTED_CAUSAL_CLAIM = "supported_causal_claim"
+    CANDIDATE_MECHANISM = "candidate_mechanism"
+    BLOCKED_NO_PERTURBATION = "blocked_no_perturbation"
+    REFUTED_OR_MISMATCHED = "refuted_or_mismatched"
+
+
+@dataclass(frozen=True)
+class CausalClaimAssessment:
+    """Result of enforcing causal-claim gating rules for a hypothesis."""
+
+    hypothesis_id: str
+    status: CausalClaimStatus
+    allows_causal_claim: bool
+    conclusive_evaluations: int
+    matched_evaluations: int
+    has_observational_evidence: bool
+    reason: str
+
+
+def _assess_causal_claim_for_evaluations(
+    evaluations: list[PerturbationEvaluation],
+    hypothesis_id: str,
+    *,
+    has_observational_evidence: bool = False,
+) -> CausalClaimAssessment:
+    if not hypothesis_id.strip():
+        raise ValueError("hypothesis_id must be non-empty")
+    conclusive = [ev for ev in evaluations if ev.is_conclusive]
+    matched = [ev for ev in conclusive if ev.matches_expectation]
+    if not conclusive:
+        if has_observational_evidence:
+            return CausalClaimAssessment(
+                hypothesis_id=hypothesis_id,
+                status=CausalClaimStatus.CANDIDATE_MECHANISM,
+                allows_causal_claim=False,
+                conclusive_evaluations=0,
+                matched_evaluations=0,
+                has_observational_evidence=True,
+                reason="No conclusive perturbation evidence; observational evidence supports candidate mechanism only.",
+            )
+        return CausalClaimAssessment(
+            hypothesis_id=hypothesis_id,
+            status=CausalClaimStatus.BLOCKED_NO_PERTURBATION,
+            allows_causal_claim=False,
+            conclusive_evaluations=0,
+            matched_evaluations=0,
+            has_observational_evidence=False,
+            reason="No perturbation evidence; causal claim blocked.",
+        )
+    if matched:
+        return CausalClaimAssessment(
+            hypothesis_id=hypothesis_id,
+            status=CausalClaimStatus.SUPPORTED_CAUSAL_CLAIM,
+            allows_causal_claim=True,
+            conclusive_evaluations=len(conclusive),
+            matched_evaluations=len(matched),
+            has_observational_evidence=has_observational_evidence,
+            reason="Supported by conclusive matching perturbation evaluation.",
+        )
+    return CausalClaimAssessment(
+        hypothesis_id=hypothesis_id,
+        status=CausalClaimStatus.REFUTED_OR_MISMATCHED,
+        allows_causal_claim=False,
+        conclusive_evaluations=len(conclusive),
+        matched_evaluations=0,
+        has_observational_evidence=has_observational_evidence,
+        reason="Conclusive perturbation evaluations did not match expected direction.",
+    )

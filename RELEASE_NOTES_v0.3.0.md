@@ -1,4 +1,4 @@
-﻿# Release v0.3.0
+# Release v0.3.0
 
 Comparison range: `v0.2.6` (7299b2f) -> `v0.3.0` (fe634d4)
 

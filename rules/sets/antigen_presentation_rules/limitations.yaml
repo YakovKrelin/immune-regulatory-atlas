@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 limitations:
   - limitation_id: APG_L001
     code: SURFACE_VS_TRANSCRIPT_GAP

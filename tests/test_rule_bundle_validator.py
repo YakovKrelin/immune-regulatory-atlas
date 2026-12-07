@@ -1,4 +1,4 @@
-﻿"""Branch-complete tests for rule_bundle_validator."""
+"""Branch-complete tests for rule_bundle_validator."""
 
 from __future__ import annotations
 

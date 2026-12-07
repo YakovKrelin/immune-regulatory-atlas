@@ -1,4 +1,4 @@
-﻿from bioos.models import Assertion, AssertionContext, BiologicalState, Module
+from bioos.models import Assertion, AssertionContext, BiologicalState, Module
 
 ASSERTIONS: list[Assertion] = [
     Assertion(

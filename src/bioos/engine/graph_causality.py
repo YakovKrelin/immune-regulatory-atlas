@@ -1,4 +1,4 @@
-﻿from bioos.models import Assertion
+from bioos.models import Assertion
 
 
 def get_neighborhood(assertions: list[Assertion], start_node: str, max_hops: int = 2) -> dict:

@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 programs:
   ANTIGEN_PRESENTATION_RULES_PRIMARY:
     title: Primary axis for MHC class I antigen processing and presentation machinery

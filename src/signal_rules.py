@@ -1,4 +1,4 @@
-﻿"""Deterministic signal normalization and rule evaluation helpers."""
+"""Deterministic signal normalization and rule evaluation helpers."""
 
 from __future__ import annotations
 

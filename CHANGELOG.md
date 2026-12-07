@@ -1,6 +1,6 @@
 ### [Stage 5] — 2026-11-30
-- обавлены схема `PilotAnalysis` (`pilot_analysis` в `HypothesisEngineOutput`), загрузчик YAML-правил `rules_loader.py` (`LoadedRulesBundle`, `rules/`) и новые тесты.
-- бновлены проверка блокирующих ограничений в `engine.py` и тесты пилота под новую структуру вывода; пройдены 363 теста с 100% покрытием строк и ветвлений.
+- Added `PilotAnalysis` schema (`pilot_analysis` in `HypothesisEngineOutput`), YAML rule loader `rules_loader.py` (`LoadedRulesBundle`, `rules/`), and new tests.
+- Updated blocking-limitation checks in `engine.py` and pilot tests for the new output structure; 363 tests passed with 100% line and branch coverage.
 
 ## [0.3.0] - 2026-11-24
 

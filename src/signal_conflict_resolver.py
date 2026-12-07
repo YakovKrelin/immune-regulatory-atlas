@@ -1,4 +1,4 @@
-﻿"""Deterministic resolution for conflicting immune signal evaluations."""
+"""Deterministic resolution for conflicting immune signal evaluations."""
 
 from __future__ import annotations
 
