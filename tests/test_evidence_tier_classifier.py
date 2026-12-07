@@ -1,4 +1,4 @@
-﻿"""Branch-complete tests for evidence_tier_classifier."""
+"""Branch-complete tests for evidence_tier_classifier."""
 
 from __future__ import annotations
 

@@ -230,7 +230,7 @@ def test_context_conflict_oxygen_boundary_values(
     assert len(_find_context_conflicts(payload)) == expected_len
 
 
-# --- добиваем ветки _evaluate_program ---
+# --- finishing up _evaluate_program branches ---
 
 
 def test_evaluate_program_supporting_ambiguous_and_unchanged_branches() -> None:
@@ -261,7 +261,7 @@ def test_evaluate_program_supporting_ambiguous_and_unchanged_branches() -> None:
     assert _evaluate_program(panel_unch, obs_unch, default_timepoint=None) == ProgramStatus.INDETERMINATE
 
 
-# --- ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂµÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂºÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ _merge_hypothesis_proposals ---
+# --- _merge_hypothesis_proposals ---
 
 
 def test_merge_hypothesis_proposals_empty_returns_not_assessed() -> None:
@@ -325,7 +325,7 @@ def test_merge_hypothesis_proposals_conflict_records_rule_conflict() -> None:
     assert conflicts[0].discarded_status == DataStatus.COMPATIBLE
 
 
-# --- ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â°ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â²ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â»ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â° R001-R005 ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¡ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂµÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂµÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â· run_hypothesis_engine ---
+# --- R001-R005 run_hypothesis_engine ---
 
 
 def _make_full_payload(
@@ -462,7 +462,7 @@ def test_rule_r004_nfkb_up_hif_not_measured() -> None:
     assert "R004" in out.hypotheses["H2"].applied_rules
 
 
-# --- ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¾ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¿ÃƒÆ’Ã¢â‚¬ËœÃƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã‚Â°ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂµÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¹ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Âµ ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¿ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¾ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â»ÃƒÆ’Ã¢â‚¬ËœÃƒâ€šÃ‚Â, _resolve_timepoint_known ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ _derive_evidence_details ---
+# --- _resolve_timepoint_known, _derive_evidence_details ---
 
 
 def test_missing_mandatory_and_context_fields_and_whitespace() -> None:
@@ -580,7 +580,7 @@ def test_derive_evidence_details_statuses_and_conflict() -> None:
     assert "ev-h1-con" in contradicting["H1"]
 
 
-# --- ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â°ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¹ HARD_ABSTENTION, extra_panels, ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂºÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¾ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â»ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂºÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¹ ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â°ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â±ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â»ÃƒÆ’Ã¢â‚¬ËœÃƒâ€¦Ã‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â´ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂµÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¹ ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ CONDITIONAL_INFERENCE ---
+# --- HARD_ABSTENTION, extra_panels, _merge_hypothesis_proposals ---
 
 
 def test_run_engine_early_hard_abstention_on_missing_mandatory_and_context_conflict() -> None:

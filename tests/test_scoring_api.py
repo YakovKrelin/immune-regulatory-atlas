@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from hypothesis_engine_v0_1.scoring_api import router

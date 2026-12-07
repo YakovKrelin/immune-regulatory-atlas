@@ -1,4 +1,4 @@
-﻿"""Branch-complete tests for hypothesis_summary."""
+"""Branch-complete tests for hypothesis_summary."""
 
 from __future__ import annotations
 

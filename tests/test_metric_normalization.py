@@ -1,4 +1,4 @@
-﻿import math
+import math
 import pytest
 
 from bioos.metric_normalization import min_max_scale_metrics, zscore_normalize_metrics

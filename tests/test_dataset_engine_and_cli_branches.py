@@ -1,4 +1,4 @@
-﻿import importlib.util as ilu
+import importlib.util as ilu
 from pathlib import Path
 from types import SimpleNamespace
 

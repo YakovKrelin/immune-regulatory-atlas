@@ -1,4 +1,4 @@
-﻿"""Branch-complete tests for signal_evidence_scorer."""
+"""Branch-complete tests for signal_evidence_scorer."""
 
 from __future__ import annotations
 

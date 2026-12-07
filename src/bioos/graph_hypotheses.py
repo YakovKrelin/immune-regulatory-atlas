@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import hashlib
 import json
@@ -9,7 +9,7 @@ from bioos.regulatory_graph import CausalCandidatePath, RegulatoryGraphResult
 
 
 class GraphHypothesisCandidate(BaseModel):
-    """Кандидат гипотезы, построенный из ранжированного регуляторного пути."""
+    """Hypothesis candidate built from a ranked regulatory path."""
 
     model_config = ConfigDict(frozen=True, str_strip_whitespace=True)
 
@@ -23,7 +23,7 @@ class GraphHypothesisCandidate(BaseModel):
 
 
 class RegulatoryGraphSnapshot(BaseModel):
-    """Снапшот результата графа и гипотез с проверкой целостности SHA-256."""
+    """Snapshot of graph and hypothesis results with SHA-256 integrity check."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -51,7 +51,7 @@ def build_graph_hypotheses(
     graph_result: RegulatoryGraphResult,
     max_hypotheses: int = 5,
 ) -> tuple[GraphHypothesisCandidate, ...]:
-    """Строит кандидаты гипотез из `candidate_paths` результата графа."""
+    """Builds hypothesis candidates from `candidate_paths` of the graph result."""
     hypotheses: list[GraphHypothesisCandidate] = []
     for idx, path in enumerate(graph_result.candidate_paths[:max_hypotheses], start=1):
         hypotheses.append(
@@ -72,7 +72,7 @@ def compute_snapshot_sha256(
     graph_result: RegulatoryGraphResult,
     hypotheses: tuple[GraphHypothesisCandidate, ...],
 ) -> str:
-    """Вычисляет детерминированный SHA-256 для связки графа и гипотез."""
+    """Calculates a deterministic SHA-256 for the combination of graph and hypotheses."""
     canonical_body = {
         "schema_version": "v0.2",
         "graph_result": graph_result.model_dump(mode="json"),
@@ -91,7 +91,7 @@ def create_regulatory_graph_snapshot(
     graph_result: RegulatoryGraphResult,
     max_hypotheses: int = 5,
 ) -> RegulatoryGraphSnapshot:
-    """Создаёт снапшот `v0.2` с контрольной суммой SHA-256."""
+    """Creates a `v0.2` snapshot with a SHA-256 checksum."""
     hypotheses = build_graph_hypotheses(graph_result, max_hypotheses=max_hypotheses)
     digest = compute_snapshot_sha256(graph_result, hypotheses)
     return RegulatoryGraphSnapshot(

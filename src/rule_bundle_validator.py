@@ -1,4 +1,4 @@
-﻿"""Validation helpers for immune regulatory rule bundles."""
+"""Validation helpers for immune regulatory rule bundles."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-﻿import json
+import json
 import runpy
 from pathlib import Path
 

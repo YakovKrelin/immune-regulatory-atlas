@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import math
 from typing import Any
@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, field_validator
 
 
 class FlatMetricRecordSchema(BaseModel):
-    """Валидация плоской записи мишени для нормализации и ранжирования."""
+    """Validates flat target record for normalization and ranking."""
 
     model_config = ConfigDict(strict=True, extra="allow")
 
@@ -18,23 +18,23 @@ class FlatMetricRecordSchema(BaseModel):
     def _validate_target(cls, value: str) -> str:
         cleaned = value.strip()
         if not cleaned:
-            raise ValueError("Поле 'target' не должно быть пустым.")
+            raise ValueError("The 'target' field should not be empty.")
         return cleaned
 
 
 def _to_numeric_or_nan(value: Any, field_name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"Поле '{field_name}' должно быть числом.")
+        raise TypeError(f"Field '{field_name}' must be a number.")
     number = float(value)
     if math.isinf(number):
-        raise ValueError(f"Поле '{field_name}' не должно быть бесконечным.")
+        raise ValueError(f"Field '{field_name}' must not be infinite.")
     return number
 
 
 def _to_finite_float(value: Any, field_name: str) -> float:
     number = _to_numeric_or_nan(value, field_name)
     if math.isnan(number):
-        raise ValueError(f"Поле '{field_name}' не должно быть NaN.")
+        raise ValueError(f"Field '{field_name}' must not be NaN.")
     return number
 
 
@@ -47,13 +47,13 @@ def _resolve_flat_metric(
 ) -> float:
     if raw_val is None:
         if not allow_missing:
-            raise ValueError(f"Пропущенное значение (None) в поле '{field_name}' запрещено.")
+            raise ValueError(f"Missing value (None) in field '{field_name}' is forbidden.")
         return missing_value
 
     num = _to_numeric_or_nan(raw_val, field_name)
     if math.isnan(num):
         if not allow_missing:
-            raise ValueError(f"Значение NaN в поле '{field_name}' запрещено.")
+            raise ValueError(f"NaN value in the '{field_name}' field is forbidden.")
         return missing_value
     return num
 
@@ -69,7 +69,7 @@ def min_max_scale_metrics(
     if not records:
         return []
     if not metric_keys:
-        raise ValueError("Список метрик (metric_keys) не должен быть пустым.")
+        raise ValueError("The list of metrics (metric_keys) must not be empty.")
 
     fallback = _to_finite_float(missing_value, "missing_value")
     parsed_records = [FlatMetricRecordSchema.model_validate(rec).model_dump() for rec in records]
@@ -114,7 +114,7 @@ def zscore_normalize_metrics(
     if not records:
         return []
     if not metric_keys:
-        raise ValueError("Список метрик (metric_keys) не должен быть пустым.")
+        raise ValueError("The list of metrics (metric_keys) must not be empty.")
 
     fallback = _to_finite_float(missing_value, "missing_value")
     parsed_records = [FlatMetricRecordSchema.model_validate(rec).model_dump() for rec in records]
@@ -160,7 +160,7 @@ def rank_flat_records_by_weighted_metrics(
     missing_value: float = 0.0,
 ) -> list[dict[str, Any]]:
     if not weights:
-        raise ValueError("Словарь весов (weights) не должен быть пустым.")
+        raise ValueError("The weights dictionary (weights) must not be empty.")
 
     fallback = _to_finite_float(missing_value, "missing_value")
     validated_weights: dict[str, float] = {
@@ -172,7 +172,7 @@ def rank_flat_records_by_weighted_metrics(
     for rec in records:
         raw_target = rec[target_key]
         if not isinstance(raw_target, str) or not raw_target.strip():
-            raise ValueError(f"Поле '{target_key}' должно быть непустой строкой.")
+            raise ValueError(f"The '{target_key}' field should be a non-empty string.")
         target_name = raw_target.strip()
 
         score = sum(

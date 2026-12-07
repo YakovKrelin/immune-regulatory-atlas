@@ -1,4 +1,4 @@
-﻿"""Summary helpers for immune regulatory hypothesis evaluations."""
+"""Summary helpers for immune regulatory hypothesis evaluations."""
 
 from __future__ import annotations
 

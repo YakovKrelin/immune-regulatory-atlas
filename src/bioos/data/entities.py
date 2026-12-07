@@ -1,4 +1,4 @@
-﻿from bioos.models import Entity
+from bioos.models import Entity
 
 ENTITIES: list[Entity] = [
     Entity(
