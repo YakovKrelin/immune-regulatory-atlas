@@ -110,3 +110,28 @@ def test_filter_by_context_and_summarize_strength() -> None:
         EvidenceStrength.CONFLICTING.value: 1,
         EvidenceStrength.RETRACTED.value: 1,
     }
+
+
+def test_filter_by_context_skips_non_matching_records() -> None:
+    layer = EvidenceLayer()
+    layer.add_many(
+        [
+            EvidenceRecord(
+                evidence_id="ev_match",
+                source_type="rnaseq",
+                source_id="S1",
+                context={"tissue": "lung", "oxygen": "hypoxia"},
+                evidence_strength=EvidenceStrength.STRONG,
+            ),
+            EvidenceRecord(
+                evidence_id="ev_mismatch",
+                source_type="rnaseq",
+                source_id="S2",
+                context={"tissue": "lung", "oxygen": "normoxia"},
+                evidence_strength=EvidenceStrength.STRONG,
+            ),
+        ]
+    )
+
+    filtered = layer.filter_by_context({"tissue": "lung", "oxygen": "hypoxia"})
+    assert [r.evidence_id for r in filtered] == ["ev_match"]
