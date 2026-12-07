@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import itertools
 import pytest
@@ -230,7 +230,7 @@ def test_context_conflict_oxygen_boundary_values(
     assert len(_find_context_conflicts(payload)) == expected_len
 
 
-# --- обиваем ветки _evaluate_program ---
+# --- добиваем ветки _evaluate_program ---
 
 
 def test_evaluate_program_supporting_ambiguous_and_unchanged_branches() -> None:
@@ -261,7 +261,7 @@ def test_evaluate_program_supporting_ambiguous_and_unchanged_branches() -> None:
     assert _evaluate_program(panel_unch, obs_unch, default_timepoint=None) == ProgramStatus.INDETERMINATE
 
 
-# --- етки _merge_hypothesis_proposals ---
+# --- ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂµÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂºÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ _merge_hypothesis_proposals ---
 
 
 def test_merge_hypothesis_proposals_empty_returns_not_assessed() -> None:
@@ -325,7 +325,7 @@ def test_merge_hypothesis_proposals_conflict_records_rule_conflict() -> None:
     assert conflicts[0].discarded_status == DataStatus.COMPATIBLE
 
 
-# --- равила R001-R005 через run_hypothesis_engine ---
+# --- ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â°ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â²ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â»ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â° R001-R005 ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¡ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂµÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂµÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â· run_hypothesis_engine ---
 
 
 def _make_full_payload(
@@ -462,7 +462,7 @@ def test_rule_r004_nfkb_up_hif_not_measured() -> None:
     assert "R004" in out.hypotheses["H2"].applied_rules
 
 
-# --- ропущенные поля, _resolve_timepoint_known и _derive_evidence_details ---
+# --- ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¾ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¿ÃƒÆ’Ã¢â‚¬ËœÃƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã‚Â°ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂµÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¹ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Âµ ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¿ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¾ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â»ÃƒÆ’Ã¢â‚¬ËœÃƒâ€šÃ‚Â, _resolve_timepoint_known ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ _derive_evidence_details ---
 
 
 def test_missing_mandatory_and_context_fields_and_whitespace() -> None:
@@ -580,7 +580,7 @@ def test_derive_evidence_details_statuses_and_conflict() -> None:
     assert "ev-h1-con" in contradicting["H1"]
 
 
-# --- анний HARD_ABSTENTION, extra_panels, конфликты наблюдений и CONDITIONAL_INFERENCE ---
+# --- ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â°ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¹ HARD_ABSTENTION, extra_panels, ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂºÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¾ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â»ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂºÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬ËœÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¹ ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â°ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â±ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â»ÃƒÆ’Ã¢â‚¬ËœÃƒâ€¦Ã‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â´ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚ÂµÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â½ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¹ ÃƒÆ’Ã‚ÂÃƒâ€šÃ‚Â¸ CONDITIONAL_INFERENCE ---
 
 
 def test_run_engine_early_hard_abstention_on_missing_mandatory_and_context_conflict() -> None:
@@ -917,6 +917,7 @@ def test_extra_panel_not_measured_and_orth_not_measured_and_h1_h2_weakly_support
 def test_last_partial_branches_markers_orth_and_last_elements() -> None:
     from hypothesis_engine_v0_1.engine import _evaluate_program, run_hypothesis_engine
     from hypothesis_engine_v0_1.schemas import DecisionStatus
+    from hypothesis_engine_v0_1.schemas import DecisionStatus
 
     panel = ProgramPanel(
         program_id="LAST_UN",
@@ -985,3 +986,16 @@ def test_engine_respects_custom_oxygen_thresholds_bundle() -> None:
     conflicts_norm = _find_context_conflicts(below_custom_normoxia, custom_bundle)
     assert len(conflicts_norm) == 1
     assert "<= 3%" in conflicts_norm[0]
+
+
+def test_engine_remaining_branch_edges_unchanged_and_extra_panel() -> None:
+    from hypothesis_engine_v0_1.engine import _evaluate_program, run_hypothesis_engine
+    from hypothesis_engine_v0_1.schemas import DecisionStatus
+    panel = ProgramPanel(program_id="P_NO_UN", core_markers=["CORE_UP"], supporting_markers=["SUPP_UP"], min_core_up=1, min_total_up=1, min_measured_for_unchanged=1)
+    obs_panel = [_make_obs("CORE_UP", SignalDirection.UP, timepoint="4h"), _make_obs("SUPP_UP", SignalDirection.UP, timepoint="4h")]
+    assert _evaluate_program(panel, obs_panel, "4h").value == "up"
+    payload = _make_full_payload(data_type="bulk_rna_seq", cell_composition_changed=True, observations=[_make_obs("IL6", SignalDirection.UP, timepoint="4h").model_dump(mode="json")])
+    payload.extra_panels = [ProgramPanel(program_id="EXTRA_NEUTRAL", core_markers=["NO_MATCH_MARKER"], supporting_markers=[], min_core_up=1, min_total_up=1, min_measured_for_unchanged=1)]
+    out = run_hypothesis_engine(payload)
+    assert isinstance(out.hypotheses["H1"].decision_status, DecisionStatus)
+
