@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 conflicts:
   - id: IL1_C001_ACUTE_IL1_VS_LOW_STATE
     kind: hypothesis_opposition

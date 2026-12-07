@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 hypotheses:
   - id: INF_H001
     title: "[inflammation_core_rules] Self-limiting acute inflammatory response resolving via clearance and efferocytosis"

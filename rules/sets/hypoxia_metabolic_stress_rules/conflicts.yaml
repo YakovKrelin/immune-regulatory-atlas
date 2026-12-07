@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 conflicts:
   - id: HYP_C001_ACUTE_HYPOXIA_VS_RECOVERY
     kind: hypothesis_opposition

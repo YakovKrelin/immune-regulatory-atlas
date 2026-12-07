@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 hypotheses:
   - id: CEL_H001
     title: "[cell_composition_rules] Lymphoid T/NK-skewed immune composition is enriched"

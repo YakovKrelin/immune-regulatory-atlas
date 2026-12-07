@@ -1,4 +1,4 @@
-﻿[![BIOOS CI](https://github.com/YakovKrelin/immune-regulatory-atlas/actions/workflows/bioos-ci.yml/badge.svg)](https://github.com/YakovKrelin/immune-regulatory-atlas/actions/workflows/bioos-ci.yml)
+[![BIOOS CI](https://github.com/YakovKrelin/immune-regulatory-atlas/actions/workflows/bioos-ci.yml/badge.svg)](https://github.com/YakovKrelin/immune-regulatory-atlas/actions/workflows/bioos-ci.yml)
 
 Multi-level human immune regulatory atlas, causal traversal engine, dataset evaluation service, and SHA-256 / PROV-O snapshot verification API.
 

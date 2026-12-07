@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 conflicts:
   - id: CEL_C001_LYMPHOID_VS_MYELOID_SKEW
     kind: hypothesis_opposition

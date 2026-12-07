@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Creates a verified Git bundle with rotation and writes the daily JSON report
     for the Immune Regulatory Atlas repository.

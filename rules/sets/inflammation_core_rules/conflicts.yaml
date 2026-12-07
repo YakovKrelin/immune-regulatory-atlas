@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 conflicts:
   - id: INF_C001_ACUTE_VS_CHRONIC_INFLAMMATION
     kind: hypothesis_opposition

@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 limitations:
   - limitation_id: INF_L001
     code: MISSING_TIMEPOINT

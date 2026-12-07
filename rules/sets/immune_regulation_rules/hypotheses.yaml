@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 hypotheses:
   - id: REG_H001
     title: "[immune_regulation_rules] Active Treg and immunoregulatory cytokine restraint is engaged"
