@@ -787,3 +787,94 @@ def test_rules_loader_governance_none_and_token_normalization_edge(tmp_path: Pat
     monkeypatch.setattr(rl, "_require_str_list", lambda raw, label, allow_empty=False: ["   "])
     with pytest.raises(rl.RulesValidationError, match="cannot contain blank or whitespace-only tokens"):
         rl._normalize_token_tuple(["   "], "conflicts.negative_evidence_tokens.retracted", set())
+
+def test_rules_loader_precedence_measurements_and_decision_policy_branches(tmp_path: Path) -> None:
+    import yaml
+    import rules_loader as rl
+
+    rules_src = Path(__file__).resolve().parent.parent / "rules"
+
+    # Lines 450, 468, 491, 545: None defaults when optional sections/keys are omitted
+    defaults_dir = _copy_rules(rules_src, tmp_path / "defaults")
+    conflicts_data = yaml.safe_load((defaults_dir / "conflicts.yaml").read_text(encoding="utf-8"))
+    conflicts_data.pop("target_mode_precedence", None)
+    conflicts_data.pop("status_precedence", None)
+    (defaults_dir / "conflicts.yaml").write_text(yaml.safe_dump(conflicts_data), encoding="utf-8")
+
+    meas_data = yaml.safe_load((defaults_dir / "measurements.yaml").read_text(encoding="utf-8"))
+    meas_data.pop("discriminating_measurements", None)
+    (defaults_dir / "measurements.yaml").write_text(yaml.safe_dump(meas_data), encoding="utf-8")
+
+    model_data = yaml.safe_load((defaults_dir / "il6_hypoxia_macrophage.yaml").read_text(encoding="utf-8"))
+    model_data.pop("decision_status_policy", None)
+    (defaults_dir / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(model_data), encoding="utf-8")
+
+    bundle = rl.load_rules_bundle(defaults_dir)
+    assert bundle.target_mode_precedence == rl.DEFAULT_TARGET_MODE_PRECEDENCE
+    assert bundle.status_precedence == rl.DEFAULT_STATUS_PRECEDENCE
+    assert bundle.discriminating_measurements == ()
+    assert isinstance(bundle.decision_status_policy, rl.DecisionStatusPolicySpec)
+
+    # Line 457: unsupported target_mode
+    bad_mode_dir = _copy_rules(rules_src, tmp_path / "bad_mode")
+    c_bad_mode = yaml.safe_load((bad_mode_dir / "conflicts.yaml").read_text(encoding="utf-8"))
+    c_bad_mode["target_mode_precedence"] = ["not_a_valid_mode"]
+    (bad_mode_dir / "conflicts.yaml").write_text(yaml.safe_dump(c_bad_mode), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="Unsupported target_mode"):
+        rl.load_rules_bundle(bad_mode_dir)
+
+    # Line 459: duplicate target_mode
+    dup_mode_dir = _copy_rules(rules_src, tmp_path / "dup_mode")
+    c_dup_mode = yaml.safe_load((dup_mode_dir / "conflicts.yaml").read_text(encoding="utf-8"))
+    c_dup_mode["target_mode_precedence"] = ["weak_inference", "weak_inference"]
+    (dup_mode_dir / "conflicts.yaml").write_text(yaml.safe_dump(c_dup_mode), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="Duplicate target_mode"):
+        rl.load_rules_bundle(dup_mode_dir)
+
+    # Line 476: unsupported status in status_precedence
+    bad_status_dir = _copy_rules(rules_src, tmp_path / "bad_status")
+    c_bad_status = yaml.safe_load((bad_status_dir / "conflicts.yaml").read_text(encoding="utf-8"))
+    c_bad_status["status_precedence"] = ["unknown_status_name"]
+    (bad_status_dir / "conflicts.yaml").write_text(yaml.safe_dump(c_bad_status), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="Unsupported status"):
+        rl.load_rules_bundle(bad_status_dir)
+
+    # Line 480: duplicate status in status_precedence
+    dup_status_dir = _copy_rules(rules_src, tmp_path / "dup_status")
+    c_dup_status = yaml.safe_load((dup_status_dir / "conflicts.yaml").read_text(encoding="utf-8"))
+    first_status = next(iter(rl.DEFAULT_STATUS_PRECEDENCE_ORDER))
+    c_dup_status["status_precedence"] = [first_status, first_status.upper()]
+    (dup_status_dir / "conflicts.yaml").write_text(yaml.safe_dump(c_dup_status), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="Duplicate status"):
+        rl.load_rules_bundle(dup_status_dir)
+
+    # Line 493: discriminating_measurements not a list
+    non_list_meas_dir = _copy_rules(rules_src, tmp_path / "non_list_meas")
+    m_non_list = yaml.safe_load((non_list_meas_dir / "measurements.yaml").read_text(encoding="utf-8"))
+    m_non_list["discriminating_measurements"] = {"id": "not_a_list"}
+    (non_list_meas_dir / "measurements.yaml").write_text(yaml.safe_dump(m_non_list), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="must be a list"):
+        rl.load_rules_bundle(non_list_meas_dir)
+
+    # Line 512: duplicate measurement_id in discriminating_measurements
+    dup_meas_dir = _copy_rules(rules_src, tmp_path / "dup_meas")
+    m_dup = yaml.safe_load((dup_meas_dir / "measurements.yaml").read_text(encoding="utf-8"))
+    sample_entry = {
+        "measurement_id": "DM_DUP_1",
+        "measurement": "Phospho-NFkB assay",
+        "recommended_assays": ["Western blot"],
+        "discriminates": ["H1", "H2"],
+        "rationale": "Separates pathway activation",
+    }
+    m_dup["discriminating_measurements"] = [dict(sample_entry), dict(sample_entry)]
+    (dup_meas_dir / "measurements.yaml").write_text(yaml.safe_dump(m_dup), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="Duplicate measurement_id"):
+        rl.load_rules_bundle(dup_meas_dir)
+
+    # Line 564: non_separable_pair length != 2
+    bad_pair_dir = _copy_rules(rules_src, tmp_path / "bad_pair")
+    mod_bad_pair = yaml.safe_load((bad_pair_dir / "il6_hypoxia_macrophage.yaml").read_text(encoding="utf-8"))
+    mod_bad_pair["decision_status_policy"] = {"non_separable_pair": ["H1"]}
+    (bad_pair_dir / "il6_hypoxia_macrophage.yaml").write_text(yaml.safe_dump(mod_bad_pair), encoding="utf-8")
+    with pytest.raises(rl.RulesValidationError, match="exactly 2 hypothesis IDs"):
+        rl.load_rules_bundle(bad_pair_dir)
