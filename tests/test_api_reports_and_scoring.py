@@ -1,8 +1,30 @@
+﻿from pathlib import Path
 from fastapi.testclient import TestClient
+from hypothesis_engine_v0_1 import api as api_module
 from hypothesis_engine_v0_1.api import create_app
 
 
-def test_list_and_load_reports():
+def test_list_and_load_reports(tmp_path: Path, monkeypatch):
+    repo_root = Path(api_module.__file__).resolve().parent.parent.resolve()
+    existing_reports = list((repo_root / "reports").glob("daily_report_*.json"))
+
+    if not existing_reports:
+        reports_dir = tmp_path / "reports"
+        reports_dir.mkdir(parents=True, exist_ok=True)
+        (reports_dir / "daily_report_sample.json").write_text(
+            '{"status": "ok", "items": []}',
+            encoding="utf-8-sig",
+        )
+        orig_path = api_module._Path
+
+        def _fake_path(value):
+            p = orig_path(value)
+            if p.resolve() == repo_root:
+                return orig_path(tmp_path)
+            return p
+
+        monkeypatch.setattr(api_module, "_Path", _fake_path)
+
     client = TestClient(create_app())
     res = client.get("/v0.1/hypothesis-engine/reports")
     assert res.status_code == 200
