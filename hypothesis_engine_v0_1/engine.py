@@ -16,6 +16,7 @@ except ModuleNotFoundError:
         _sys.path.insert(0, _repo_root)
     from rules_loader import LoadedRulesBundle, load_rules_bundle, compute_rules_bundle_hash
 from hypothesis_engine_v0_1.conflict_detector import evaluate_rule_conflicts, resolve_rule_conflict_target_mode
+from hypothesis_engine_v0_1.evidence_tier_calibration import CalibrationContext, calibrate_tier
 from hypothesis_engine_v0_1.schemas import (
     BiologicalContext,
     DataStatus,
@@ -389,6 +390,57 @@ def _merge_hypothesis_proposals(
             rationale=winning_reason,
         ),
         generated_conflicts,
+    )
+
+
+
+def _compute_calibration_score(
+    data_status: DataStatus,
+    evidence_status: EvidenceStatus,
+    supporting_count: int,
+    contradicting_count: int,
+    has_conflict: bool,
+) -> float:
+    base_map: dict[DataStatus, float] = {
+        DataStatus.SUPPORTED: 0.90,
+        DataStatus.COMPATIBLE: 0.80,
+        DataStatus.NOT_SUPPORTED_BY_DATA: 0.20,
+        DataStatus.CONTRADICTED: 0.10,
+        DataStatus.NOT_ASSESSED: 0.0,
+    }
+    score = base_map.get(data_status, 0.0)
+    if score == 0.0 and evidence_status == EvidenceStatus.SUPPORTED:
+        score = 0.85
+    elif score == 0.0 and evidence_status == EvidenceStatus.PLAUSIBLE:
+        score = 0.55
+    elif score == 0.0 and evidence_status == EvidenceStatus.CONTRADICTED:
+        score = 0.15
+
+    if supporting_count > 0 and contradicting_count == 0 and score > 0.0:
+        score = min(1.0, score + 0.05)
+    if contradicting_count > 0 or has_conflict:
+        score = max(0.0, score - 0.15)
+    return round(min(1.0, max(0.0, score)), 4)
+
+
+def _apply_hypothesis_calibration(
+    evaluation: HypothesisEvaluation,
+    context: CalibrationContext,
+    has_conflict: bool,
+) -> HypothesisEvaluation:
+    score = _compute_calibration_score(
+        data_status=evaluation.data_status,
+        evidence_status=evaluation.evidence_status,
+        supporting_count=len(evaluation.supporting_evidence),
+        contradicting_count=len(evaluation.contradicting_evidence),
+        has_conflict=has_conflict,
+    )
+    cal = calibrate_tier(score, context=context)
+    return evaluation.model_copy(
+        update={
+            "calibrated_tier": cal.calibrated_tier,
+            "calibration_reasons": list(cal.reasons),
+        }
     )
 
 
@@ -861,15 +913,25 @@ def run_hypothesis_engine(
             missing_context_fields=missing_context,
             context_conflicts=all_context_conflicts,
             hypotheses={
-                h_id: HypothesisEvaluation(
-                    hypothesis_id=h_id,
-                    name=_resolve_hypothesis_title(h_id, bundle),
-                    evidence_status=ev_statuses[h_id],
-                    evidence_conflict=ev_conflicts[h_id],
-                    supporting_evidence=ev_supporting[h_id],
-                    contradicting_evidence=ev_contradicting[h_id],
-                    data_status=DataStatus.NOT_ASSESSED,
-                    decision_status=DecisionStatus.NOT_ASSESSED,
+                h_id: _apply_hypothesis_calibration(
+                    HypothesisEvaluation(
+                        hypothesis_id=h_id,
+                        name=_resolve_hypothesis_title(h_id, bundle),
+                        evidence_status=ev_statuses[h_id],
+                        evidence_conflict=ev_conflicts[h_id],
+                        supporting_evidence=ev_supporting[h_id],
+                        contradicting_evidence=ev_contradicting[h_id],
+                        data_status=DataStatus.NOT_ASSESSED,
+                        decision_status=DecisionStatus.NOT_ASSESSED,
+                    ),
+                    context=CalibrationContext(
+                        has_perturbation=False,
+                        context_matched=False,
+                        readout_matched=False,
+                        has_unresolved_contradiction=ev_conflicts[h_id] or ev_statuses[h_id] == EvidenceStatus.CONTRADICTED,
+                        high_epistemic_uncertainty=bool(missing_context),
+                    ),
+                    has_conflict=ev_conflicts[h_id],
                 )
                 for h_id in _resolve_hypothesis_ids(bundle)
             },
@@ -1045,6 +1107,15 @@ def run_hypothesis_engine(
     evaluations: dict[str, HypothesisEvaluation] = {}
     rule_conflicts: list[RuleConflict] = []
 
+    has_perturbation_signal = any(
+        "perturbation" in obs.observation_id.lower()
+        or "perturbation" in obs.entity.lower()
+        or "perturbation" in obs.assay.lower()
+        for obs in payload.observations
+    )
+    context_ok = not missing_context and not all_context_conflicts
+    bulk_ambiguous = is_bulk and payload.cell_composition_changed is None
+
     for h_id in _resolve_hypothesis_ids(bundle):
         ev, h_conflicts = _merge_hypothesis_proposals(
             h_id=h_id,
@@ -1055,7 +1126,26 @@ def run_hypothesis_engine(
             contradicting_ids=ev_contradicting[h_id],
             rules_bundle=bundle,
         )
-        evaluations[h_id] = ev
+        readout_ok = not bulk_ambiguous and (
+            h_id != "H3" or orth_prog not in {ProgramStatus.NOT_MEASURED, ProgramStatus.INDETERMINATE}
+        )
+        unresolved_contra = (
+            ev.evidence_conflict
+            or ev.evidence_status == EvidenceStatus.CONTRADICTED
+            or (ev.rule_conflict and ev.resolution is None)
+        )
+        high_unc = (not timepoint_known) or bool(missing_context) or (h_id == "H3" and orth_prog == ProgramStatus.NOT_MEASURED)
+        evaluations[h_id] = _apply_hypothesis_calibration(
+            ev,
+            context=CalibrationContext(
+                has_perturbation=has_perturbation_signal,
+                context_matched=context_ok,
+                readout_matched=readout_ok,
+                has_unresolved_contradiction=unresolved_contra,
+                high_epistemic_uncertainty=high_unc,
+            ),
+            has_conflict=ev.rule_conflict,
+        )
         rule_conflicts.extend(h_conflicts)
 
     measurements = _build_discriminating_measurements(payload, program_statuses, bundle)
