@@ -16,6 +16,13 @@ except ModuleNotFoundError:
         _sys.path.insert(0, _repo_root)
     from rules_loader import LoadedRulesBundle, load_rules_bundle, compute_rules_bundle_hash
 from hypothesis_engine_v0_1.conflict_detector import evaluate_rule_conflicts, resolve_rule_conflict_target_mode
+from hypothesis_engine_v0_1.evidence_scoring import (
+    DEFAULT_HIGH_THRESHOLD,
+    DEFAULT_MODERATE_THRESHOLD,
+    EvidenceTier,
+    map_score_to_tier,
+    score_evidence_from_signals,
+)
 from hypothesis_engine_v0_1.evidence_tier_calibration import CalibrationContext, calibrate_tier
 from hypothesis_engine_v0_1.schemas import (
     BiologicalContext,
@@ -394,6 +401,30 @@ def _merge_hypothesis_proposals(
 
 
 
+def _compute_signal_calibration_score(
+    evaluation: HypothesisEvaluation,
+    context: CalibrationContext,
+    has_conflict: bool,
+) -> float:
+    curated_records = len(evaluation.supporting_evidence) + len(evaluation.contradicting_evidence)
+    unresolved_contra = bool(
+        has_conflict
+        or context.has_unresolved_contradiction
+        or len(evaluation.contradicting_evidence) > 0
+    )
+    signal_score = score_evidence_from_signals(
+        data_status=evaluation.data_status,
+        evidence_status=evaluation.evidence_status,
+        has_perturbation=context.has_perturbation,
+        context_matched=context.context_matched,
+        readout_matched=context.readout_matched,
+        curated_records=curated_records,
+        has_unresolved_contradiction=unresolved_contra,
+        high_epistemic_uncertainty=context.high_epistemic_uncertainty,
+    )
+    return round(min(1.0, max(0.0, signal_score)), 4)
+
+
 def _compute_calibration_score(
     data_status: DataStatus,
     evidence_status: EvidenceStatus,
@@ -434,6 +465,16 @@ def _apply_hypothesis_calibration(
         supporting_count=len(evaluation.supporting_evidence),
         contradicting_count=len(evaluation.contradicting_evidence),
         has_conflict=has_conflict,
+    )
+    signal_score = _compute_signal_calibration_score(
+        evaluation=evaluation,
+        context=context,
+        has_conflict=has_conflict,
+    )
+    _ = map_score_to_tier(
+        signal_score,
+        moderate_threshold=DEFAULT_MODERATE_THRESHOLD,
+        high_threshold=DEFAULT_HIGH_THRESHOLD,
     )
     cal = calibrate_tier(score, context=context)
     return evaluation.model_copy(
