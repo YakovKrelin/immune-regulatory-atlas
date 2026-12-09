@@ -103,3 +103,84 @@ def classify_tier(
     if score >= moderate_threshold:
         return EvidenceTier.MODERATE
     return EvidenceTier.LOW
+
+
+_DATA_STATUS_FIDELITY: dict[str, float] = {
+    "compatible": 0.90,
+    "partially_compatible": 0.65,
+    "conflicting": 0.25,
+    "not_assessed": 0.0,
+}
+
+_EVIDENCE_STATUS_SUPPORT: dict[str, float] = {
+    "supported": 0.90,
+    "plausible": 0.60,
+    "contradicted": 0.20,
+    "not_assessed": 0.0,
+}
+
+
+def _status_value(status: object) -> str:
+    raw = getattr(status, "value", status)
+    return str(raw).strip().lower()
+
+
+def score_evidence_from_signals(
+    *,
+    data_status: object,
+    evidence_status: object,
+    has_perturbation: bool = False,
+    context_matched: bool = True,
+    readout_matched: bool = True,
+    curated_records: int = 0,
+    has_unresolved_contradiction: bool = False,
+    high_epistemic_uncertainty: bool = False,
+    weights: EvidenceWeights | None = None,
+) -> float:
+    """Build EvidenceFactors from domain signals and compute weighted score in [0.0, 1.0]."""
+    if curated_records < 0:
+        raise ValueError(f"curated_records must be non-negative, got {curated_records}")
+
+    ev_key = _status_value(evidence_status)
+    data_key = _status_value(data_status)
+
+    base_type = _EVIDENCE_STATUS_SUPPORT.get(ev_key, 0.0)
+    if curated_records > 0 and ev_key in {"supported", "plausible"}:
+        curation_bonus = min(0.10, 0.05 * curated_records)
+        evidence_type_score = min(1.0, base_type + curation_bonus)
+    else:
+        evidence_type_score = base_type
+
+    context_match_score = 1.0 if context_matched else 0.35
+
+    base_fidelity = _DATA_STATUS_FIDELITY.get(data_key, 0.0)
+    if not readout_matched:
+        base_fidelity *= 0.5
+    if has_unresolved_contradiction:
+        base_fidelity *= 0.5
+    measurement_fidelity_score = min(1.0, max(0.0, base_fidelity))
+
+    replication_score = 0.85 if has_perturbation else 0.40
+    if high_epistemic_uncertainty:
+        replication_score = max(0.0, replication_score - 0.25)
+
+    factors = EvidenceFactors(
+        evidence_type_score=evidence_type_score,
+        context_match_score=context_match_score,
+        measurement_fidelity_score=measurement_fidelity_score,
+        replication_consistency_score=replication_score,
+    )
+    return score_evidence(factors, weights=weights)
+
+
+def map_score_to_tier(
+    score: float,
+    moderate_threshold: float = DEFAULT_MODERATE_THRESHOLD,
+    high_threshold: float = DEFAULT_HIGH_THRESHOLD,
+) -> EvidenceTier:
+    """Validate score in [0.0, 1.0] and map deterministically to EvidenceTier."""
+    return classify_tier(
+        score,
+        moderate_threshold=moderate_threshold,
+        high_threshold=high_threshold,
+    )
