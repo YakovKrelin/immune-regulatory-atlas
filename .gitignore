@@ -21,3 +21,6 @@ htmlcov/
 
 .coverage.*
 reports/
+
+# Local backup artifacts
+backups/

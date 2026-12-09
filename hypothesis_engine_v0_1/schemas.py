@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import re
 from enum import Enum
+
+from hypothesis_engine_v0_1.evidence_scoring import EvidenceTier
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
@@ -296,6 +298,8 @@ class HypothesisEvaluation(BaseModel):
     applied_rules: list[str] = Field(default_factory=list)
     resolution: str | None = None
     rationale: str = ""
+    calibrated_tier: EvidenceTier | None = None
+    calibration_reasons: list[str] = Field(default_factory=list)
 
 
 class RuleConflict(BaseModel):

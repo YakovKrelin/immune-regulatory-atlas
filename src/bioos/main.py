@@ -582,6 +582,17 @@ def _evaluate_dataset_payload(
             "Transcript-level measurement (RNA-seq) does not directly confirm protein abundance, post-translational activation, or cytokine secretion."
         )
 
+    from bioos.engine.dataset_engine import evaluate_cross_axis_for_dataset
+
+    cross_axis_summary = evaluate_cross_axis_for_dataset(
+        organism="human",
+        tissue=tissue,
+        cell_type=cell_type,
+        modality=modality,
+        signals=signals,
+        active_state_names=[str(s.get("name", "")) for s in active_states],
+    )
+
     return {
         "dataset_name": name,
         "modality": modality,
@@ -589,6 +600,7 @@ def _evaluate_dataset_payload(
         "cell_type": cell_type,
         "signals": signals,
         "active_states": active_states,
+        "cross_axis": cross_axis_summary,
         "modality_warnings": modality_warnings,
         "disclaimer": "Not a clinical diagnosis; hypothesis-supportive regulatory assessment only.",
         "knowledge_base_sha256": _knowledge_base_sha256(),

@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Immune Regulatory Atlas</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:1200px;margin:1.5rem auto;padding:0 1rem;background:#f8fafc;color:#0f172a}
+    textarea{width:100%;height:260px;font-family:monospace;font-size:12px}
+    pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto;max-height:360px;font-size:12px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+    .card{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:1rem;margin-bottom:1rem}
+    .badge{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:12px;font-weight:700;background:#e2e8f0}
+    button{padding:.55rem .9rem;cursor:pointer;font-weight:600}
+    h3{margin-top:0}
+  </style>
+</head>
+<body>
+  <h1>Immune Regulatory Atlas</h1>
+    <div class="card">
+    <h3>Saved Daily Reports</h3>
+    <p><select id="rep"></select> <button id="loadRepBtn" type="button">Load Report</button></p>
+    <pre id="repOut">No report loaded.</pre>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Scenario &amp; Input</h3>
+      <p><select id="fix"></select> <button id="loadBtn" type="button">Load Fixture</button></p>
+      <textarea id="inp"></textarea>
+      <p><label><input type="checkbox" id="strict" checked> strict_postprocess</label> <button id="runBtn" type="button">Evaluate &amp; Render</button></p>
+    </div>
+    <div class="card">
+      <h3>Inference &amp; Guardrail Summary</h3>
+      <div id="summary"><span class="badge">idle</span></div>
+      <h4>Hypotheses</h4>
+      <div id="hyps">None</div>
+      <h4>Pairwise Relations &amp; Measurements</h4>
+      <div id="extra">None</div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Rendered Markdown</h3>
+      <pre id="md">Ready.</pre>
+    </div>
+    <div class="card">
+      <h3>Full Response JSON</h3>
+      <pre id="raw"></pre>
+    </div>
+  </div>
+  <script>
+    const inp = document.getElementById("inp");
+    inp.value = JSON.stringify({query_id:"demo-1",scenario:"il6_hypoxia_macrophage",context:{organism:"Homo sapiens",cell_type:"macrophage",condition:{oxygen:"hypoxia"}},observations:[]}, null, 2);
+    async function initFixtures(){
+      const r = await fetch("/v0.1/hypothesis-engine/fixtures");
+      const d = await r.json();
+      const sel = document.getElementById("fix");
+      (d.fixtures || []).forEach(x => { const o = document.createElement("option"); o.value = x; o.textContent = x; sel.appendChild(o); });
+    }
+    document.getElementById("loadBtn").onclick = async () => {
+      const val = document.getElementById("fix").value;
+      if(!val) return;
+      const r = await fetch("/v0.1/hypothesis-engine/fixtures/load?path=" + encodeURIComponent(val));
+      inp.value = JSON.stringify(await r.json(), null, 2);
+    };
+    document.getElementById("runBtn").onclick = async () => {
+      const res = await fetch("/v0.1/hypothesis-engine/evaluate-and-render", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({engine_input:JSON.parse(inp.value), strict_postprocess:document.getElementById("strict").checked})
+      });
+      const data = await res.json();
+      const out = data.engine_output || {};
+      document.getElementById("summary").innerHTML =
+        `<span class="badge">mode: ${out.mode ?? res.status}</span> <span class="badge">valid: ${data.validation_passed ?? false}</span>` +
+        (out.abstention_reason ? `<p><strong>Abstention:</strong> ${out.abstention_reason}</p>` : "") +
+        `<p><small>input_hash: ${data.input_hash || "-"} | output_hash: ${data.output_hash || "-"}</small></p>`;
+      const hyps = out.hypotheses || {};
+      const hKeys = Object.keys(hyps);
+      document.getElementById("hyps").innerHTML = hKeys.length
+        ? "<ul>" + hKeys.map(k => `<li><strong>${k}</strong>: ${JSON.stringify(hyps[k])}</li>`).join("") + "</ul>"
+        : "None";
+      const rels = out.pairwise_relations || [];
+      const meas = out.discriminating_measurements || [];
+      document.getElementById("extra").innerHTML =
+        `<div><strong>Pairwise (${rels.length}):</strong> ${rels.map(r => JSON.stringify(r)).join("; ") || "none"}</div>` +
+        `<div><strong>Discriminating Measurements (${meas.length}):</strong> ${meas.map(m => JSON.stringify(m)).join("; ") || "none"}</div>`;
+      document.getElementById("md").textContent = data.markdown ?? JSON.stringify(data, null, 2);
+      document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+    };
+        async function initReports(){
+      const r = await fetch("/v0.1/hypothesis-engine/reports");
+      const d = await r.json();
+      const sel = document.getElementById("rep");
+      (d.reports || []).forEach(x => { const o = document.createElement("option"); o.value = x; o.textContent = x; sel.appendChild(o); });
+    }
+    document.getElementById("loadRepBtn").onclick = async () => {
+      const val = document.getElementById("rep").value;
+      if(!val) return;
+      const r = await fetch("/v0.1/hypothesis-engine/reports/load?path=" + encodeURIComponent(val));
+      document.getElementById("repOut").textContent = JSON.stringify(await r.json(), null, 2);
+    };
+    initFixtures();
+    initReports();
+  </script>
+  <div class="card">
+    <h3>Scoring Sandbox (/v0.1/hypothesis-engine/scoring/evaluate)</h3>
+    <textarea id="scoreInp" style="height:130px">{"observations":[],"policy":null}</textarea>
+    <p><button id="sampleScoreBtn" type="button">Load Sample Observation</button> <button id="scoreBtn" type="button">Run Scoring</button></p>
+    <pre id="scoreOut">Ready.</pre>
+  </div>
+</body>
+</html>

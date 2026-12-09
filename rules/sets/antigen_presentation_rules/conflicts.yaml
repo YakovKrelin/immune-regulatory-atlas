@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 conflicts:
   - id: APG_C001_CLASS1_ACTIVE_VS_IMPAIRED
     kind: hypothesis_opposition

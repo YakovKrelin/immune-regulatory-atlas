@@ -141,3 +141,156 @@ def test_records_for_entity_filters_by_kind() -> None:
 def test_missing_provenance_lineage_returns_empty_list() -> None:
     layer = ProvenanceLayer()
     assert layer.lineage_chain("NON_EXISTENT") == []
+
+
+def test_provenance_record_rejects_blank_required_fields() -> None:
+    for bad_prov_id in ("", "   "):
+        with pytest.raises(ValueError, match="provenance_id"):
+            ProvenanceRecord(
+                provenance_id=bad_prov_id,
+                entity_kind=ProvenanceEntityKind.SOURCE,
+                entity_id="SRC_1",
+            )
+
+    for bad_entity_id in ("", " \t "):
+        with pytest.raises(ValueError, match="entity_id"):
+            ProvenanceRecord(
+                provenance_id="PROV_1",
+                entity_kind=ProvenanceEntityKind.SOURCE,
+                entity_id=bad_entity_id,
+            )
+
+
+def test_get_by_id_and_missing_parent_in_lineage_chain() -> None:
+    orphan = ProvenanceRecord(
+        provenance_id="PROV_CHILD",
+        entity_kind=ProvenanceEntityKind.HYPOTHESIS,
+        entity_id="H_CHILD",
+        parent_ids=("PROV_MISSING_PARENT",),
+    )
+    layer = ProvenanceLayer(records=[orphan])
+
+    assert layer.get_by_id("PROV_CHILD") == orphan
+    assert layer.get_by_id("PROV_UNKNOWN") is None
+
+    chain = layer.lineage_chain("PROV_CHILD")
+    assert [item.provenance_id for item in chain] == ["PROV_CHILD"]
+
+
+def test_summary_by_kind_includes_zero_counts_for_unused_kinds() -> None:
+    layer = ProvenanceLayer(
+        records=[
+            ProvenanceRecord(
+                provenance_id="PROV_ONLY_SRC",
+                entity_kind=ProvenanceEntityKind.SOURCE,
+                entity_id="SRC_ONLY",
+            )
+        ]
+    )
+    summary = layer.summary_by_kind()
+    assert summary[ProvenanceEntityKind.SOURCE.value] == 1
+    for kind in ProvenanceEntityKind:
+        if kind != ProvenanceEntityKind.SOURCE:
+            assert summary[kind.value] == 0
+
+
+def test_provenance_record_rejects_blank_required_fields() -> None:
+    for bad_prov_id in ("", "   "):
+        with pytest.raises(ValueError, match="provenance_id"):
+            ProvenanceRecord(
+                provenance_id=bad_prov_id,
+                entity_kind=ProvenanceEntityKind.SOURCE,
+                entity_id="SRC_1",
+            )
+
+    for bad_entity_id in ("", " \t "):
+        with pytest.raises(ValueError, match="entity_id"):
+            ProvenanceRecord(
+                provenance_id="PROV_1",
+                entity_kind=ProvenanceEntityKind.SOURCE,
+                entity_id=bad_entity_id,
+            )
+
+
+def test_get_by_id_and_missing_parent_in_lineage_chain() -> None:
+    orphan = ProvenanceRecord(
+        provenance_id="PROV_CHILD",
+        entity_kind=ProvenanceEntityKind.HYPOTHESIS,
+        entity_id="H_CHILD",
+        parent_ids=("PROV_MISSING_PARENT",),
+    )
+    layer = ProvenanceLayer(records=[orphan])
+
+    assert layer.get_by_id("PROV_CHILD") == orphan
+    assert layer.get_by_id("PROV_UNKNOWN") is None
+
+    chain = layer.lineage_chain("PROV_CHILD")
+    assert [item.provenance_id for item in chain] == ["PROV_CHILD"]
+
+
+def test_summary_by_kind_includes_zero_counts_for_unused_kinds() -> None:
+    layer = ProvenanceLayer(
+        records=[
+            ProvenanceRecord(
+                provenance_id="PROV_ONLY_SRC",
+                entity_kind=ProvenanceEntityKind.SOURCE,
+                entity_id="SRC_ONLY",
+            )
+        ]
+    )
+    summary = layer.summary_by_kind()
+    assert summary[ProvenanceEntityKind.SOURCE.value] == 1
+    for kind in ProvenanceEntityKind:
+        if kind != ProvenanceEntityKind.SOURCE:
+            assert summary[kind.value] == 0
+
+
+def test_provenance_record_rejects_blank_required_fields() -> None:
+    for bad_prov_id in ("", "   "):
+        with pytest.raises(ValueError, match="provenance_id"):
+            ProvenanceRecord(
+                provenance_id=bad_prov_id,
+                entity_kind=ProvenanceEntityKind.SOURCE,
+                entity_id="SRC_1",
+            )
+
+    for bad_entity_id in ("", " \t "):
+        with pytest.raises(ValueError, match="entity_id"):
+            ProvenanceRecord(
+                provenance_id="PROV_1",
+                entity_kind=ProvenanceEntityKind.SOURCE,
+                entity_id=bad_entity_id,
+            )
+
+
+def test_get_by_id_and_missing_parent_in_lineage_chain() -> None:
+    orphan = ProvenanceRecord(
+        provenance_id="PROV_CHILD",
+        entity_kind=ProvenanceEntityKind.HYPOTHESIS,
+        entity_id="H_CHILD",
+        parent_ids=("PROV_MISSING_PARENT",),
+    )
+    layer = ProvenanceLayer(records=[orphan])
+
+    assert layer.get_by_id("PROV_CHILD") == orphan
+    assert layer.get_by_id("PROV_UNKNOWN") is None
+
+    chain = layer.lineage_chain("PROV_CHILD")
+    assert [item.provenance_id for item in chain] == ["PROV_CHILD"]
+
+
+def test_summary_by_kind_includes_zero_counts_for_unused_kinds() -> None:
+    layer = ProvenanceLayer(
+        records=[
+            ProvenanceRecord(
+                provenance_id="PROV_ONLY_SRC",
+                entity_kind=ProvenanceEntityKind.SOURCE,
+                entity_id="SRC_ONLY",
+            )
+        ]
+    )
+    summary = layer.summary_by_kind()
+    assert summary[ProvenanceEntityKind.SOURCE.value] == 1
+    for kind in ProvenanceEntityKind:
+        if kind != ProvenanceEntityKind.SOURCE:
+            assert summary[kind.value] == 0

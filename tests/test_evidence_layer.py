@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import pytest
 
@@ -10,106 +10,128 @@ from hypothesis_engine_v0_1.evidence_layer import (
 )
 
 
-def test_evidence_record_creation_and_retrieval() -> None:
-    rec = EvidenceRecord(
-        evidence_id="EV001",
-        source_type="dataset",
-        source_id="GSE_MACROPHAGE_HYPOXIA_01",
-        context={"species": "Homo sapiens", "cell_type": "macrophage", "oxygen": "1%"},
-        evidence_type=EvidenceType.TRANSCRIPTOMIC,
+def test_evidence_record_rejects_blank_required_fields() -> None:
+    for bad_id in ("", "   "):
+        with pytest.raises(ValueError, match="evidence_id"):
+            EvidenceRecord(evidence_id=bad_id, source_type="bulk_rnaseq", source_id="GSE1000")
+
+    for bad_source_type in ("", "  "):
+        with pytest.raises(ValueError, match="source_type"):
+            EvidenceRecord(evidence_id="ev_1", source_type=bad_source_type, source_id="GSE1000")
+
+    for bad_source_id in ("", "\t"):
+        with pytest.raises(ValueError, match="source_id"):
+            EvidenceRecord(evidence_id="ev_2", source_type="bulk_rnaseq", source_id=bad_source_id)
+
+
+def test_add_get_duplicate_and_retracted_filtering() -> None:
+    layer = EvidenceLayer()
+    assert layer.get_by_id("missing") is None
+
+    rec_active = EvidenceRecord(
+        evidence_id="ev_1",
+        source_type="proteomics",
+        source_id="PXD001",
+        context={"tissue": "lung", "condition": "hypoxia"},
+        evidence_type=EvidenceType.PROTEOMIC,
         evidence_strength=EvidenceStrength.STRONG,
-        limitations=("Small sample size",),
-        provenance={"pipeline": "rnaseq_norm_v1", "bundle_hash": "abc123"},
     )
-    layer = EvidenceLayer()
-    layer.add_record(rec)
-
-    fetched = layer.get_by_id("EV001")
-    assert fetched is not None
-    assert fetched.source_id == "GSE_MACROPHAGE_HYPOXIA_01"
-    assert fetched.evidence_strength == EvidenceStrength.STRONG
-    assert fetched.provenance["pipeline"] == "rnaseq_norm_v1"
-
-
-def test_duplicate_evidence_id_raises_value_error() -> None:
-    rec1 = EvidenceRecord(evidence_id="EV001", source_type="pub", source_id="PMID:100")
-    rec2 = EvidenceRecord(evidence_id="EV001", source_type="pub", source_id="PMID:101")
-    layer = EvidenceLayer()
-    layer.add_record(rec1)
-
-    with pytest.raises(ValueError, match="Duplicate evidence_id"):
-        layer.add_record(rec2)
-
-
-def test_active_records_excludes_retracted_by_default() -> None:
-    active = EvidenceRecord(
-        evidence_id="EV002",
-        source_type="assay",
-        source_id="ASSAY_02",
-        evidence_strength=EvidenceStrength.MODERATE,
-    )
-    retracted = EvidenceRecord(
-        evidence_id="EV003",
-        source_type="assay",
-        source_id="ASSAY_03",
+    rec_retracted = EvidenceRecord(
+        evidence_id="ev_2",
+        source_type="literature",
+        source_id="PMID99999",
+        context={"tissue": "lung", "condition": "hypoxia"},
+        evidence_type=EvidenceType.LITERATURE_REPORT,
         evidence_strength=EvidenceStrength.RETRACTED,
     )
-    layer = EvidenceLayer(records=[active, retracted])
+    rec_weak = EvidenceRecord(
+        evidence_id="ev_3",
+        source_type="perturbation",
+        source_id="CRISPR_01",
+        context={"tissue": "spleen"},
+        evidence_type=EvidenceType.PERTURBATION,
+        evidence_strength=EvidenceStrength.WEAK,
+    )
 
-    assert [r.evidence_id for r in layer.active_records()] == ["EV002"]
-    assert len(layer.active_records(include_retracted=True)) == 2
+    layer.add_many([rec_active, rec_retracted, rec_weak])
+    assert layer.get_by_id("ev_2") == rec_retracted
+
+    with pytest.raises(ValueError, match="Duplicate evidence_id"):
+        layer.add_record(rec_active)
+
+    assert [r.evidence_id for r in layer.active_records()] == ["ev_1", "ev_3"]
+    assert [r.evidence_id for r in layer.active_records(include_retracted=True)] == ["ev_1", "ev_2", "ev_3"]
 
 
 def test_filter_by_context_and_summarize_strength() -> None:
-    r1 = EvidenceRecord(
-        evidence_id="EV010",
-        source_type="dataset",
-        source_id="DS10",
-        context={"tissue": "lung", "hypoxia": True},
-        evidence_strength=EvidenceStrength.STRONG,
-    )
-    r2 = EvidenceRecord(
-        evidence_id="EV011",
-        source_type="dataset",
-        source_id="DS11",
-        context={"tissue": "lung", "hypoxia": False},
-        evidence_strength=EvidenceStrength.WEAK,
-    )
-    r3 = EvidenceRecord(
-        evidence_id="EV012",
-        source_type="dataset",
-        source_id="DS12",
-        context={"tissue": "lung", "hypoxia": True},
-        evidence_strength=EvidenceStrength.RETRACTED,
-    )
     layer = EvidenceLayer()
-    layer.add_many([r1, r2, r3])
+    layer.add_many(
+        [
+            EvidenceRecord(
+                evidence_id="ev_a",
+                source_type="rnaseq",
+                source_id="S1",
+                context={"organ": "lung", "state": "inflamed"},
+                evidence_strength=EvidenceStrength.MODERATE,
+            ),
+            EvidenceRecord(
+                evidence_id="ev_b",
+                source_type="rnaseq",
+                source_id="S2",
+                context={"organ": "lung", "state": "baseline"},
+                evidence_strength=EvidenceStrength.RETRACTED,
+            ),
+            EvidenceRecord(
+                evidence_id="ev_c",
+                source_type="clinical",
+                source_id="C1",
+                context={"organ": "lung", "state": "inflamed"},
+                evidence_type=EvidenceType.CLINICAL_OBSERVATION,
+                evidence_strength=EvidenceStrength.CONFLICTING,
+            ),
+        ]
+    )
 
-    lung_hypoxia = layer.filter_by_context({"tissue": "lung", "hypoxia": True})
-    assert [r.evidence_id for r in lung_hypoxia] == ["EV010"]
+    assert [r.evidence_id for r in layer.filter_by_context({"organ": "lung"})] == ["ev_a", "ev_c"]
+    assert [r.evidence_id for r in layer.filter_by_context({"organ": "lung"}, include_retracted=True)] == [
+        "ev_a",
+        "ev_b",
+        "ev_c",
+    ]
+    assert [r.evidence_id for r in layer.filter_by_context({"organ": "lung", "state": "inflamed"})] == [
+        "ev_a",
+        "ev_c",
+    ]
 
-    summary = layer.summarize_strength()
-    assert summary["strong"] == 1
-    assert summary["weak"] == 1
-    assert summary["retracted"] == 1
-
-
-@pytest.mark.parametrize(
-    ("field_name", "bad_value", "match_msg"),
-    [
-        ("evidence_id", "", "evidence_id must be non-empty"),
-        ("source_type", " ", "source_type must be non-empty"),
-        ("source_id", "", "source_id must be non-empty"),
-    ],
-)
-def test_evidence_record_requires_non_empty_identifiers(
-    field_name: str, bad_value: str, match_msg: str
-) -> None:
-    kwargs = {
-        "evidence_id": "EV_OK",
-        "source_type": "dataset",
-        "source_id": "SRC_OK",
+    assert layer.summarize_strength() == {
+        EvidenceStrength.STRONG.value: 0,
+        EvidenceStrength.MODERATE.value: 1,
+        EvidenceStrength.WEAK.value: 0,
+        EvidenceStrength.CONFLICTING.value: 1,
+        EvidenceStrength.RETRACTED.value: 1,
     }
-    kwargs[field_name] = bad_value
-    with pytest.raises(ValueError, match=match_msg):
-        EvidenceRecord(**kwargs)
+
+
+def test_filter_by_context_skips_non_matching_records() -> None:
+    layer = EvidenceLayer()
+    layer.add_many(
+        [
+            EvidenceRecord(
+                evidence_id="ev_match",
+                source_type="rnaseq",
+                source_id="S1",
+                context={"tissue": "lung", "oxygen": "hypoxia"},
+                evidence_strength=EvidenceStrength.STRONG,
+            ),
+            EvidenceRecord(
+                evidence_id="ev_mismatch",
+                source_type="rnaseq",
+                source_id="S2",
+                context={"tissue": "lung", "oxygen": "normoxia"},
+                evidence_strength=EvidenceStrength.STRONG,
+            ),
+        ]
+    )
+
+    filtered = layer.filter_by_context({"tissue": "lung", "oxygen": "hypoxia"})
+    assert [r.evidence_id for r in filtered] == ["ev_match"]

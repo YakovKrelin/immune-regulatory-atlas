@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 conflicts:
   - id: REG_C001_SUPPRESSIVE_REG_VS_LOW_RESTRAINT
     kind: hypothesis_opposition

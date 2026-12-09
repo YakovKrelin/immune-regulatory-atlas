@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from hypothesis_engine_v0_1.stage5_governance_and_pilot import (
     CoreEngineOutput,

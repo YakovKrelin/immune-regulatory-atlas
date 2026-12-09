@@ -1,4 +1,5 @@
 ﻿from __future__ import annotations
+from __future__ import annotations
 
 from dataclasses import is_dataclass
 import json

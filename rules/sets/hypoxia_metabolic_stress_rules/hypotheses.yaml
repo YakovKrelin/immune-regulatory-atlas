@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 hypotheses:
   - id: HYP_H001
     title: "[hypoxia_metabolic_stress_rules] Acute hypoxia-driven glycolytic and angiogenic adaptation is active"

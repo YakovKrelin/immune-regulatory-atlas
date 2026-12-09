@@ -1,0 +1,59 @@
+schema_version: 1
+cross_axis_edges:
+- id: EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER
+  axes:
+    source: hypoxia_metabolic_stress_rules
+    target: inflammation_core_rules
+  review_status: draft
+  effect_on: IL6_output
+  effect_sign: context_dependent
+  default_sign: unknown
+  default_on_sign: hard_abstention
+  temporal_order_matters: true
+  sign_by_context:
+  - organism:
+    - human
+    - mouse
+    cell_type: macrophage
+    order: hypoxia_then_LPS
+    oxygen_level: null
+    oxygen_level_note: TBD_from_source
+    sign: suppress
+    on_sign: downgrade_to_weak
+  - organism:
+    - human
+    - mouse
+    cell_type: macrophage
+    order: LPS_then_hypoxia
+    sign: unknown
+    on_sign: hard_abstention
+  required_context:
+  - organism
+  - cell_type
+  - order
+  - oxygen_level
+  - timepoint
+  required_measurements:
+  - M_IL6_SECRETED
+  - M_HIF_ACTIVITY
+  - M_NFKB_ACTIVITY
+  shared_markers:
+  - IL6
+  shared_marker_policy:
+    mode: single_count_non_separable
+    confidence_cap: min_axis_confidence
+  manipulation_checks:
+  - measurement_id: M_HIF1A_PROTEIN
+    condition:
+      oxygen_level: null
+      condition_note: TBD
+  discriminating_perturbations:
+  - P_HIF_KD_THEN_IL6
+  - P_NFKB_INHIBIT_THEN_IL6
+  negative_control:
+  - C_NORMOXIA_NO_LPS
+  evidence:
+    source: null
+  evidence_doi: 10.3390/cells15080683
+  experimental_readout: Preconditioning oxygen tension (1-2% vs 21% O2), stimulus
+    sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout

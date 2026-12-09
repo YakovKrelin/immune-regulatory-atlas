@@ -1,0 +1,38 @@
+{
+  "case_id": "CASE_TEMPLATE_001",
+  "inference_mode": "WEAK_INFERENCE",
+  "decision_status": "PROVISIONAL",
+  "forbidden_outputs": [
+    "CONDITIONAL_INFERENCE",
+    "UNSUPPORTED_CAUSAL_CLAIM"
+  ],
+  "pairwise_relations": [
+    {
+      "h1_id": "H1",
+      "h2_id": "H2",
+      "relation": "NON_EXCLUSIVE_NOT_SEPARABLE"
+    }
+  ],
+  "provenance": [
+    {
+      "entity_type": "observation",
+      "entity_id": "OBS_001",
+      "source_id": "DOI:10.1000/verified-example",
+      "review_status": "reviewed",
+      "graph_version": "v1.0",
+      "rules_version": "stage5-rc1",
+      "model_version": "qwen2.5:14b"
+    }
+  ],
+  "uncertainty": {
+    "aleatoric": "moderate",
+    "epistemic": "high",
+    "reason": "Missing timepoint and partial marker coverage."
+  },
+  "evidence_strength": "low",
+  "measurement_level_mismatch": false,
+  "context_match": "partial",
+  "perturbation_recommendations": [
+    "Measure time-resolved readout across matched condition."
+  ]
+}

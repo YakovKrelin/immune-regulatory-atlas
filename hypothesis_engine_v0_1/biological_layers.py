@@ -35,7 +35,7 @@ ENTITY_SYNONYMS: dict[str, tuple[str, str]] = {
     "macrophage": ("macrophage", "cell_type"),
     "macrophages": ("macrophage", "cell_type"),
     "mphi": ("macrophage", "cell_type"),
-    "mφ": ("macrophage", "cell_type"),
+"mφ": ("macrophage", "cell_type"),
     "epithelial cell": ("epithelial_cell", "cell_type"),
     "epithelial cells": ("epithelial_cell", "cell_type"),
     "endothelial cell": ("endothelial_cell", "cell_type"),

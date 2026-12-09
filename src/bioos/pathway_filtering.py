@@ -11,10 +11,10 @@ from bioos.pathway_aggregation import GroupScoreSummary
 
 def _coerce_finite_float(value: Any, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"Параметр '{label}' должен быть числом.")
+        raise TypeError(f"Parameter '{label}' must be a number.")
     number = float(value)
     if not math.isfinite(number):
-        raise ValueError(f"Параметр '{label}' должен быть конечным числом.")
+        raise ValueError(f"Parameter '{label}' must be a finite number.")
     return number
 
 
@@ -22,18 +22,18 @@ def _normalize_group_set(groups: Iterable[str] | None, label: str) -> set[str] |
     if groups is None:
         return None
     if isinstance(groups, (str, bytes)) or not isinstance(groups, Iterable):
-        raise TypeError(f"Параметр '{label}' должен быть итерируемой коллекцией строк.")
+        raise TypeError(f"Parameter '{label}' must be an iterable collection of strings.")
 
     normalized: set[str] = set()
     for name in groups:
         if not isinstance(name, str) or not name.strip():
-            raise ValueError(f"Элемент '{label}' должен быть непустой строкой.")
+            raise ValueError(f"Element '{label}' must be a non-empty string.")
         normalized.add(name.strip())
     return normalized
 
 
 class PathwayFilterCriteria(BaseModel):
-    """Параметры фильтрации агрегированных путей/групп с проверкой через Pydantic v2."""
+    """Filtering parameters for aggregated paths/groups with validation through Pydantic v2."""
 
     model_config = ConfigDict(strict=True)
 
@@ -46,14 +46,14 @@ class PathwayFilterCriteria(BaseModel):
     @classmethod
     def _validate_min_score(cls, value: float | None) -> float | None:
         if value is not None and not math.isfinite(value):
-            raise ValueError("Параметр 'min_score' должен быть конечным числом.")
+            raise ValueError("The 'min_score' parameter should be a finite number.")
         return value
 
     @field_validator("min_targets")
     @classmethod
     def _validate_min_targets(cls, value: int | None) -> int | None:
         if value is not None and value <= 0:
-            raise ValueError("Параметр 'min_targets' должен быть положительным целым числом.")
+            raise ValueError("The 'min_targets' parameter should be a positive integer.")
         return value
 
     @model_validator(mode="after")
@@ -63,7 +63,7 @@ class PathwayFilterCriteria(BaseModel):
             if overlap:
                 names = ", ".join(sorted(overlap))
                 raise ValueError(
-                    f"Группы не могут одновременно входить в include_groups и exclude_groups: {names}."
+f"Groups cannot simultaneously be in include_groups and exclude_groups: {names}."
                 )
         return self
 
@@ -89,7 +89,7 @@ def _coerce_summary(item: Any) -> GroupScoreSummary:
             target_count=item.get("target_count"),  # type: ignore[arg-type]
             targets=targets,  # type: ignore[arg-type]
         )
-    raise TypeError("Каждый элемент должен быть GroupScoreSummary или отображением.")
+    raise TypeError("Each element must be a GroupScoreSummary or a representation.")
 
 
 def _matches_criteria(summary: GroupScoreSummary, criteria: PathwayFilterCriteria) -> bool:
@@ -112,12 +112,12 @@ def filter_group_summaries(
     include_groups: Iterable[str] | None = None,
     exclude_groups: Iterable[str] | None = None,
 ) -> list[GroupScoreSummary]:
-    """Фильтрует сводки путей/групп по порогу оценки, числу мишеней и спискам групп."""
+    """Filters path/group summaries by score threshold, number of targets, and group lists."""
     parsed_min_score = (
         None if min_score is None else _coerce_finite_float(min_score, "min_score")
     )
     if min_targets is not None and (isinstance(min_targets, bool) or not isinstance(min_targets, int)):
-        raise TypeError("Параметр 'min_targets' должен быть целым числом или None.")
+        raise TypeError("The 'min_targets' parameter must be an integer or None.")
 
     criteria = PathwayFilterCriteria(
         min_score=parsed_min_score,

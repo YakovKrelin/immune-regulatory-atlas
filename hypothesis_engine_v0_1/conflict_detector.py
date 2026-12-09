@@ -269,7 +269,7 @@ def evaluate_rule_conflicts(
     program_statuses: dict[str, object] | None = None,
     active_hypotheses: set[str] | list[str] | tuple[str, ...] | None = None,
 ) -> list[DetectedConflict]:
-    """Оценивает декларативные правила конфликтов (C001-C003) из бандла правил."""
+    """Evaluates declarative conflict rules (C001-C003) from the rules bundle."""
     if rules_bundle is None:
         return []
     conflicts_map = getattr(rules_bundle, "conflicts", None)
@@ -343,7 +343,7 @@ def resolve_rule_conflict_target_mode(
     rules_bundle: object | None,
     triggered_conflict_ids: list[str] | set[str] | tuple[str, ...],
 ) -> str | None:
-    """Возвращает приоритетный target_mode ('hard_abstention' или 'weak_inference') для сработавших правил."""
+    """Returns the prioritized target_mode ('hard_abstention' or 'weak_inference') for triggered rules."""
     if rules_bundle is None or not triggered_conflict_ids:
         return None
     conflicts_map = getattr(rules_bundle, "conflicts", None)

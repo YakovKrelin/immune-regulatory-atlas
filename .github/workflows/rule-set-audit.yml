@@ -1,4 +1,4 @@
-﻿name: Rule-Set Audit & Tests
+name: Rule-Set Audit & Tests
 
 on:
   push:

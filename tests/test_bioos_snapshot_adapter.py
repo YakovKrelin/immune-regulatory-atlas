@@ -1,4 +1,4 @@
-﻿from unittest.mock import patch
+from unittest.mock import patch
 
 from bioos.engine.graph_snapshot import RegulatoryGraphSnapshot
 from bioos.experimental.bifurcation_pilot import Direction, InferenceMode, Observation

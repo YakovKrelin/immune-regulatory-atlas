@@ -117,3 +117,9 @@ def test_workflow_validation_errors():
         summary=summary,
     )
     assert valid.targets[0].target_id == "G1"
+
+def test_workflow_optional_network_metrics() -> None:
+    res = prioritize_and_aggregate_targets(_sample_records(), {"survival": 1.0, "specificity": 1.0}, {"TP53": "p53_axis"}, observed_genes=1, total_genes=4, activating_edges=2, inhibiting_edges=2, conflicting_edges=0, total_edges=4)
+    assert res.summary.pathway_coverage_ratio == 0.25
+    assert res.summary.regulatory_direction_balance == 0.0
+    assert res.summary.conflicting_edge_ratio == 0.0

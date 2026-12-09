@@ -1,4 +1,4 @@
-﻿# Immune Regulatory Atlas — Branch Summary
+# Immune Regulatory Atlas — Branch Summary
 
 - **Branch:** `feat/declarative-rules-and-pilot-v2`
 - **Audit Script:** `scripts/audit_rule_sets.py`

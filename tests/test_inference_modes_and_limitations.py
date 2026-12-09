@@ -1,4 +1,4 @@
-﻿from immune_regulatory_atlas.inference_modes import (
+from immune_regulatory_atlas.inference_modes import (
     InferenceContext,
     InferenceMode,
     Limitation,

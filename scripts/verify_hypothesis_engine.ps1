@@ -1,4 +1,4 @@
-﻿param(
+param(
     [int]$MinCoverage = 90,
     [switch]$InstallCoverageIfMissing,
     [switch]$InstallPackageIfMissing

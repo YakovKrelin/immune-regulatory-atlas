@@ -17,7 +17,7 @@ router = APIRouter(prefix="/v2", tags=["v0.2"])
 
 
 class RegulatoryGraphSnapshotRequest(BaseModel):
-    """Запрос на построение регуляторного подграфа, гипотез и снапшота v0.2."""
+    """Request to build a regulatory subgraph, hypotheses, and snapshot v0.2."""
 
     model_config = ConfigDict(frozen=True)
 

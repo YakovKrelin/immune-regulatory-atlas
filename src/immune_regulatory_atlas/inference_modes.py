@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 from immune_regulatory_atlas.axis_completeness import AtlasCompletenessReport, evaluate_axis_completeness

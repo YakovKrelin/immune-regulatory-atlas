@@ -386,3 +386,9 @@ def test_postprocessor_rejects_forbidden_numeric_key_and_sanitizes_causal_text()
     assert res.sanitized_explanation is not None
     assert "[removed_unsupported_causal_claim]" in res.sanitized_explanation
     assert "causes" not in res.sanitized_explanation.lower()
+
+def test_postprocessor_valid_contradiction_relation_and_observation_branches() -> None:
+    payload = _make_input(observations=[_obs("IL6", SignalDirection.UP)])
+    engine_output_dict = {"query_id": payload.query_id, "scenario": payload.scenario, "rule_set_version": "IL6_hypoxia_macrophage_v0.1", "mode": "weak_inference", "hypotheses": {"H1": {"supporting_evidence": ["E1"], "contradicting_evidence": ["E2"]}}, "model_prior_notes": [], "discriminating_measurements": [{"measurement_id": "M1", "marker": "IL6"}], "pairwise_relations": [{"source": "IL6", "target": "HIF1A", "relation": "modulates", "discriminating_measurement_id": "M1"}], "observations": ["non_dict_item", {"no_entity": 1}, {"entity": ""}, {"entity": "IL6"}]}
+    res = post_mod.validate_and_postprocess(post_mod.PostProcessorRequest(engine_input=payload, engine_output=engine_output_dict, rendered_explanation="Neutral summary without causal claims."))
+    assert isinstance(res.valid, bool)

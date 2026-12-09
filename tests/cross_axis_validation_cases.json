@@ -1,0 +1,805 @@
+{
+  "schema_version": 1,
+  "description": "Expert-labeled benchmark template (24 cases) for before/after evaluation of the cross_axis interaction layer.",
+  "expected_outcomes": [
+    "edge_triggered",
+    "abstention",
+    "non_separable"
+  ],
+  "cases": [
+    {
+      "case_id": "ca_val_001",
+      "expected_outcome": "edge_triggered",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_LPS",
+        "oxygen_level": "1%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "HIF1A",
+          "direction": "up",
+          "assay": "immunoblot"
+        },
+        {
+          "entity": "IL6",
+          "direction": "down",
+          "assay": "elisa"
+        }
+      ],
+      "notes": "Placeholder case: replace with verified experimental data and source DOI before evaluation.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_002",
+      "expected_outcome": "edge_triggered",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "mouse",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_LPS",
+        "oxygen_level": "2%",
+        "timepoint": "12h"
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "VEGFA",
+          "direction": "up",
+          "assay": "rna_seq"
+        },
+        {
+          "entity": "IL6",
+          "direction": "down",
+          "assay": "elisa"
+        }
+      ],
+      "notes": "Placeholder case: mouse macrophage preconditioning example.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_003",
+      "expected_outcome": "edge_triggered",
+      "edge_id": "EDGE_TNF_NFKB__HYPOXIA__CROSS_MODULATION",
+      "axes": [
+        "tnf_nfkb_rules",
+        "hypoxia_metabolic_stress_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "TNF_then_hypoxia",
+        "oxygen_level": "1%",
+        "timepoint": "4h"
+      },
+      "axis_modes": {
+        "tnf_nfkb_rules": "CONDITIONAL_INFERENCE",
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "TNF",
+          "direction": "up",
+          "assay": "elisa"
+        },
+        {
+          "entity": "NFKBIA",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Placeholder case: TNF to hypoxia interaction.",
+      "source_doi": "10.1042/BJ20080920",
+      "experimental_readout": "NF-kB / HIF-1alpha cross-talk context, oxygen tension, and pathway perturbation or protein readout"
+    },
+    {
+      "case_id": "ca_val_004",
+      "expected_outcome": "edge_triggered",
+      "edge_id": "EDGE_IL1_INFLAMMASOME__HYPOXIA__SIGNALING",
+      "axes": [
+        "il1_inflammasome_rules",
+        "hypoxia_metabolic_stress_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_priming",
+        "oxygen_level": "1%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "il1_inflammasome_rules": "CONDITIONAL_INFERENCE",
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL1B",
+          "direction": "up",
+          "assay": "elisa"
+        },
+        {
+          "entity": "HIF1A",
+          "direction": "up",
+          "assay": "immunoblot"
+        }
+      ],
+      "notes": "Placeholder case: IL1 inflammasome and hypoxia interaction.",
+      "source_doi": "10.2147/JIR.S562619",
+      "experimental_readout": "Hypoxia/TLR4 priming sequence, pro-IL-1beta/inflammasome protein or perturbation readout vs transcript-only signal"
+    },
+    {
+      "case_id": "ca_val_005",
+      "expected_outcome": "edge_triggered",
+      "edge_id": "EDGE_INTERFERON__ANTIGEN_PRESENTATION__MHC_INDUCTION",
+      "axes": [
+        "interferon_response_rules",
+        "antigen_presentation_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "dendritic_cell",
+        "order": "IFNG_stimulation",
+        "oxygen_level": "21%",
+        "timepoint": "24h"
+      },
+      "axis_modes": {
+        "interferon_response_rules": "CONDITIONAL_INFERENCE",
+        "antigen_presentation_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "HLA-A",
+          "direction": "up",
+          "assay": "flow_cytometry"
+        },
+        {
+          "entity": "B2M",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Placeholder case: IFN response and antigen presentation.",
+      "source_doi": "10.1046/j.0019-2805.2001.01226.x",
+      "experimental_readout": "IFN-gamma exposure window and surface MHC-I / HLA-A / beta2-microglobulin protein vs mRNA readout"
+    },
+    {
+      "case_id": "ca_val_006",
+      "expected_outcome": "edge_triggered",
+      "edge_id": "EDGE_IMMUNE_REGULATION__ANTIGEN_PRESENTATION__CHECKPOINT",
+      "axes": [
+        "immune_regulation_rules",
+        "antigen_presentation_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "antigen_presenting_cell",
+        "order": "TGFB_exposure",
+        "oxygen_level": "21%",
+        "timepoint": "24h"
+      },
+      "axis_modes": {
+        "immune_regulation_rules": "CONDITIONAL_INFERENCE",
+        "antigen_presentation_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "CD274",
+          "direction": "up",
+          "assay": "flow_cytometry"
+        },
+        {
+          "entity": "IL10",
+          "direction": "up",
+          "assay": "elisa"
+        }
+      ],
+      "notes": "Placeholder case: immune regulation and antigen presentation.",
+      "source_doi": "10.1046/j.0019-2805.2001.01226.x",
+      "experimental_readout": "Checkpoint/antigen-presentation marker readout and cell-surface vs transcript-only measurement"
+    },
+    {
+      "case_id": "ca_val_007",
+      "expected_outcome": "edge_triggered",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_LPS",
+        "oxygen_level": "0.5%",
+        "timepoint": "8h"
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "LDHA",
+          "direction": "up",
+          "assay": "rna_seq"
+        },
+        {
+          "entity": "IL6",
+          "direction": "down",
+          "assay": "elisa"
+        }
+      ],
+      "notes": "Placeholder case: severe hypoxia preconditioning before LPS.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_008",
+      "expected_outcome": "edge_triggered",
+      "edge_id": "EDGE_TNF_NFKB__INFLAMMATION__SYNERGY",
+      "axes": [
+        "tnf_nfkb_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "mouse",
+        "cell_type": "macrophage",
+        "order": "TNF_co_stimulus",
+        "oxygen_level": "21%",
+        "timepoint": "2h"
+      },
+      "axis_modes": {
+        "tnf_nfkb_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "TNF",
+          "direction": "up",
+          "assay": "elisa"
+        },
+        {
+          "entity": "IL6",
+          "direction": "up",
+          "assay": "elisa"
+        }
+      ],
+      "notes": "Placeholder case: TNF/NF-kB and core inflammation.",
+      "source_doi": "10.1042/BJ20080920",
+      "experimental_readout": "Inflammatory stimulus window, cytokine/NF-kB readout, and perturbation specificity"
+    },
+    {
+      "case_id": "ca_val_009",
+      "expected_outcome": "abstention",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "LPS_then_hypoxia",
+        "oxygen_level": "1%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL6",
+          "direction": "up",
+          "assay": "elisa"
+        }
+      ],
+      "notes": "Reverse stimulus order with sign=unknown -> abstention.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_010",
+      "expected_outcome": "abstention",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_LPS",
+        "oxygen_level": "TBD_from_source",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL6",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Unresolved oxygen_level placeholder -> abstention.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_011",
+      "expected_outcome": "abstention",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": null,
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_LPS",
+        "oxygen_level": "1%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "HARD_ABSTENTION",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL6",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Missing organism forces abstention.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_012",
+      "expected_outcome": "abstention",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_LPS",
+        "oxygen_level": "1%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "PARTIAL_CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL6",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "One axis in PARTIAL_CONDITIONAL_INFERENCE must not promote to cross-axis conditional.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_013",
+      "expected_outcome": "abstention",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_LPS",
+        "oxygen_level": "1%",
+        "timepoint": null
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "WEAK_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL6",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "WEAK_INFERENCE axis must not be amplified through cross-axis edge.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_014",
+      "expected_outcome": "abstention",
+      "edge_id": "EDGE_TNF_NFKB__HYPOXIA__CROSS_MODULATION",
+      "axes": [
+        "tnf_nfkb_rules",
+        "hypoxia_metabolic_stress_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": null,
+        "oxygen_level": "1%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "tnf_nfkb_rules": "CONDITIONAL_INFERENCE",
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [],
+      "notes": "Missing temporal order and empty observations -> abstention.",
+      "source_doi": "10.1042/BJ20080920",
+      "experimental_readout": "NF-kB / HIF-1alpha cross-talk context, oxygen tension, and pathway perturbation or protein readout"
+    },
+    {
+      "case_id": "ca_val_015",
+      "expected_outcome": "abstention",
+      "edge_id": "EDGE_INTERFERON__ANTIGEN_PRESENTATION__MHC_INDUCTION",
+      "axes": [
+        "interferon_response_rules",
+        "antigen_presentation_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "dendritic_cell",
+        "order": "IFNG_stimulation",
+        "oxygen_level": "21%",
+        "timepoint": "24h"
+      },
+      "axis_modes": {
+        "interferon_response_rules": "CONDITIONAL_INFERENCE",
+        "antigen_presentation_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "HLA-A",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "mRNA only without surface MHC flow cytometry -> abstention.",
+      "source_doi": "10.1046/j.0019-2805.2001.01226.x",
+      "experimental_readout": "IFN-gamma exposure window and surface MHC-I / HLA-A / beta2-microglobulin protein vs mRNA readout"
+    },
+    {
+      "case_id": "ca_val_016",
+      "expected_outcome": "abstention",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_LPS",
+        "oxygen_level": "21%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL6",
+          "direction": "up",
+          "assay": "elisa"
+        }
+      ],
+      "notes": "Context conflict between oxygen_level=21% and hypoxia edge -> abstention.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_017",
+      "expected_outcome": "non_separable",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_LPS",
+        "oxygen_level": "1%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL6",
+          "direction": "up",
+          "assay": "rna_seq"
+        },
+        {
+          "entity": "HIF1A",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Shared IL6 marker across both axes without separating perturbation -> non_separable.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_018",
+      "expected_outcome": "non_separable",
+      "edge_id": "EDGE_IL1_INFLAMMASOME__HYPOXIA__SIGNALING",
+      "axes": [
+        "il1_inflammasome_rules",
+        "hypoxia_metabolic_stress_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_priming",
+        "oxygen_level": "1%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "il1_inflammasome_rules": "CONDITIONAL_INFERENCE",
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL1B",
+          "direction": "up",
+          "assay": "rna_seq"
+        },
+        {
+          "entity": "VEGFA",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Priming mRNA without mature/secreted IL1B or perturbation -> non_separable.",
+      "source_doi": "10.2147/JIR.S562619",
+      "experimental_readout": "Hypoxia/TLR4 priming sequence, pro-IL-1beta/inflammasome protein or perturbation readout vs transcript-only signal"
+    },
+    {
+      "case_id": "ca_val_019",
+      "expected_outcome": "non_separable",
+      "edge_id": "EDGE_TNF_NFKB__HYPOXIA__CROSS_MODULATION",
+      "axes": [
+        "tnf_nfkb_rules",
+        "hypoxia_metabolic_stress_rules"
+      ],
+      "context": {
+        "organism": "mouse",
+        "cell_type": "macrophage",
+        "order": "simultaneous_or_unspecified_window",
+        "oxygen_level": "1%",
+        "timepoint": "4h"
+      },
+      "axis_modes": {
+        "tnf_nfkb_rules": "CONDITIONAL_INFERENCE",
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "TNF",
+          "direction": "up",
+          "assay": "rna_seq"
+        },
+        {
+          "entity": "HIF1A",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Concurrent TNF and HIF elevation without causal separation -> non_separable.",
+      "source_doi": "10.1042/BJ20080920",
+      "experimental_readout": "NF-kB / HIF-1alpha cross-talk context, oxygen tension, and pathway perturbation or protein readout"
+    },
+    {
+      "case_id": "ca_val_020",
+      "expected_outcome": "non_separable",
+      "edge_id": "EDGE_IMMUNE_REGULATION__ANTIGEN_PRESENTATION__CHECKPOINT",
+      "axes": [
+        "immune_regulation_rules",
+        "antigen_presentation_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "co_exposure",
+        "oxygen_level": "21%",
+        "timepoint": "24h"
+      },
+      "axis_modes": {
+        "immune_regulation_rules": "CONDITIONAL_INFERENCE",
+        "antigen_presentation_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL10",
+          "direction": "up",
+          "assay": "rna_seq"
+        },
+        {
+          "entity": "CD274",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Co-occurring regulatory and antigen-presentation markers -> non_separable.",
+      "source_doi": "10.1046/j.0019-2805.2001.01226.x",
+      "experimental_readout": "Checkpoint/antigen-presentation marker readout and cell-surface vs transcript-only measurement"
+    },
+    {
+      "case_id": "ca_val_021",
+      "expected_outcome": "non_separable",
+      "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+      "axes": [
+        "hypoxia_metabolic_stress_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_LPS",
+        "oxygen_level": "1%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL6",
+          "direction": "up",
+          "assay": "rna_seq"
+        },
+        {
+          "entity": "NFKB1",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Both NF-kB and hypoxia signals present without discriminating assay -> non_separable.",
+      "source_doi": "10.3390/cells15080683",
+      "experimental_readout": "Preconditioning oxygen tension (1-2% vs 21% O2), stimulus sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout"
+    },
+    {
+      "case_id": "ca_val_022",
+      "expected_outcome": "non_separable",
+      "edge_id": "EDGE_INTERFERON__ANTIGEN_PRESENTATION__MHC_INDUCTION",
+      "axes": [
+        "interferon_response_rules",
+        "antigen_presentation_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "IFNG_stimulation",
+        "oxygen_level": "21%",
+        "timepoint": "12h"
+      },
+      "axis_modes": {
+        "interferon_response_rules": "CONDITIONAL_INFERENCE",
+        "antigen_presentation_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "HLA-A",
+          "direction": "up",
+          "assay": "rna_seq"
+        },
+        {
+          "entity": "CD274",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Shared/overlapping transcriptional shifts without distinguishing readout -> non_separable.",
+      "source_doi": "10.1046/j.0019-2805.2001.01226.x",
+      "experimental_readout": "IFN-gamma exposure window and surface MHC-I / HLA-A / beta2-microglobulin protein vs mRNA readout"
+    },
+    {
+      "case_id": "ca_val_023",
+      "expected_outcome": "non_separable",
+      "edge_id": "EDGE_IL1_INFLAMMASOME__HYPOXIA__SIGNALING",
+      "axes": [
+        "il1_inflammasome_rules",
+        "hypoxia_metabolic_stress_rules"
+      ],
+      "context": {
+        "organism": "mouse",
+        "cell_type": "macrophage",
+        "order": "hypoxia_then_priming",
+        "oxygen_level": "1%",
+        "timepoint": "6h"
+      },
+      "axis_modes": {
+        "il1_inflammasome_rules": "CONDITIONAL_INFERENCE",
+        "hypoxia_metabolic_stress_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "IL1A",
+          "direction": "up",
+          "assay": "rna_seq"
+        },
+        {
+          "entity": "PDK1",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Dual pathway activation without perturbation or protein readout -> non_separable.",
+      "source_doi": "10.2147/JIR.S562619",
+      "experimental_readout": "Hypoxia/TLR4 priming sequence, pro-IL-1beta/inflammasome protein or perturbation readout vs transcript-only signal"
+    },
+    {
+      "case_id": "ca_val_024",
+      "expected_outcome": "non_separable",
+      "edge_id": "EDGE_TNF_NFKB__INFLAMMATION__SYNERGY",
+      "axes": [
+        "tnf_nfkb_rules",
+        "inflammation_core_rules"
+      ],
+      "context": {
+        "organism": "human",
+        "cell_type": "macrophage",
+        "order": "TNF_stimulation",
+        "oxygen_level": "21%",
+        "timepoint": "3h"
+      },
+      "axis_modes": {
+        "tnf_nfkb_rules": "CONDITIONAL_INFERENCE",
+        "inflammation_core_rules": "CONDITIONAL_INFERENCE"
+      },
+      "observations": [
+        {
+          "entity": "TNF",
+          "direction": "up",
+          "assay": "rna_seq"
+        },
+        {
+          "entity": "IL6",
+          "direction": "up",
+          "assay": "rna_seq"
+        }
+      ],
+      "notes": "Shared IL6 marker across TNF/NF-kB and core inflammation -> non_separable.",
+      "source_doi": "10.1042/BJ20080920",
+      "experimental_readout": "Inflammatory stimulus window, cytokine/NF-kB readout, and perturbation specificity"
+    }
+  ]
+}

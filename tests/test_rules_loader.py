@@ -278,7 +278,7 @@ def test_load_rules_bundle_scoring_policy_edge_and_error_cases(tmp_path: Path) -
 
     base_model = yaml.safe_load((repo_rules / "il6_hypoxia_macrophage.yaml").read_text(encoding="utf-8"))
 
-    # Граничные валидные значения: 0.0 и 1.0 + непустые source_weights
+# Boundary valid values: 0.0 and 1.0 + non-empty source_weights
     valid_model = {
         **base_model,
         "scoring_policy": {

@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
@@ -20,7 +20,7 @@ class HypothesisEvaluationRequest(BaseModel):
 
 @router.post("/evaluate", response_model=ScoringTrace)
 def evaluate_hypothesis_endpoint(payload: HypothesisEvaluationRequest) -> ScoringTrace:
-    """ценивает список наблюдений по заданной политике скоринга."""
+    """evaluates a list of observations according to a given scoring policy."""
     return evaluate_weighted_hypothesis(
         observations=payload.observations,
         policy=payload.policy,

@@ -1,4 +1,4 @@
-﻿schema_version: 1
+schema_version: 1
 hypotheses:
   - id: APG_H001
     title: "[antigen_presentation_rules] MHC class I antigen processing and presentation machinery is active"

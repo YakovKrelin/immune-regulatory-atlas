@@ -1,0 +1,9 @@
+{
+  "limitation_id": "L001",
+  "text": "Unknown timepoint.",
+  "affects_mode": true,
+  "blocks_conditional_inference": true,
+  "severity": "moderate",
+  "target_axis": "temporal",
+  "missing_fields": ["timepoint"]
+}
