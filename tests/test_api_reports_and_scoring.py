@@ -16,6 +16,7 @@ def test_list_and_load_reports(tmp_path: Path, monkeypatch):
             '{"status": "ok", "items": []}',
             encoding="utf-8-sig",
         )
+        fake_module_file = resolved_tmp / "hypothesis_engine_v0_1" / "api.py"
         orig_path = api_module._Path
 
         def _fake_path(value):
@@ -25,7 +26,7 @@ def test_list_and_load_reports(tmp_path: Path, monkeypatch):
             except OSError:
                 resolved = p
             if resolved == repo_root:
-                return orig_path(resolved_tmp)
+                return orig_path(fake_module_file)
             return p
 
         monkeypatch.setattr(api_module, "_Path", _fake_path)
