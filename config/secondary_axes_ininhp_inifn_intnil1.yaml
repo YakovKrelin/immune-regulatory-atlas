@@ -1,0 +1,46 @@
+schema_version: "0.1"
+bundle_id: secondary_axes_core_01
+description: >
+  Secondary integration rule bundle for INHYP_, INIFN_, and INTNIL1_,
+  including deterministic conflict handling and NOT_MEASURED resolution.
+
+defaults:
+  valid_states:
+    - UP
+    - DOWN
+    - BASELINE
+    - MIXED
+    - NOT_MEASURED
+  conflict_policy:
+    on_upstream_conflict: DOWNGRADE_TO_MIXED
+    confidence_cap_on_conflict: 0.50
+    on_opposing_regulatory_signal: ROUTE_TO_ANTAGONISTIC_RULE
+  missing_data_policy:
+    pairwise_min_measured_axes: 2
+    pairwise_partial_state: NOT_MEASURED
+    pairwise_missing_reason: INSUFFICIENT_UPSTREAM_AXES
+    multi_axis_allow_partial: true
+    multi_axis_partial_confidence_penalty: 0.20
+
+secondary_axes:
+  - id: inflammation_hypoxia_integration
+    prefix: INHYP_
+    upstream_axes:
+      - INF
+      - HYP
+    biological_question: "Как гипоксия модулирует воспаление?"
+    rules:
+      - rule_id: INHYP_001
+        name: hypoxic_inflammatory_synergy
+        mode: SYNERGISTIC_AMPLIFICATION
+        conditions:
+          INF:
+            state: UP
+            min_confidence: 0.65
+          HYP:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: HYPOXIC_INFLAMMATORY_SYNERGY
+          direction: UP
+          confidence_formula: "min(INF.confidence, HYP.confidence) * 0.95"

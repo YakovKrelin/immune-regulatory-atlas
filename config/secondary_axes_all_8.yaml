@@ -1,0 +1,548 @@
+schema_version: "0.1"
+bundle_id: secondary_axes_full_01
+description: >
+  Complete secondary integration rule bundle covering all 8 secondary axes
+  (INHYP_, INIFN_, INTNIL1_, HYPCMP_, IFNAP_, REGINF_, REGTME_, SYS_)
+  with deterministic conflict handling and NOT_MEASURED resolution.
+
+defaults:
+  valid_states:
+    - UP
+    - DOWN
+    - BASELINE
+    - MIXED
+    - NOT_MEASURED
+  conflict_policy:
+    on_upstream_conflict: DOWNGRADE_TO_MIXED
+    confidence_cap_on_conflict: 0.50
+    on_opposing_regulatory_signal: ROUTE_TO_ANTAGONISTIC_RULE
+  missing_data_policy:
+    pairwise_min_measured_axes: 2
+    pairwise_partial_state: NOT_MEASURED
+    pairwise_missing_reason: INSUFFICIENT_UPSTREAM_AXES
+    multi_axis_allow_partial: true
+    multi_axis_partial_confidence_penalty: 0.20
+
+secondary_axes:
+  - id: inflammation_hypoxia_integration
+    prefix: INHYP_
+    upstream_axes:
+      - INF
+      - HYP
+    biological_question: "Как гипоксия модулирует воспаление?"
+    rules:
+      - rule_id: INHYP_001
+        name: hypoxic_inflammatory_synergy
+        mode: SYNERGISTIC_AMPLIFICATION
+        conditions:
+          INF:
+            state: UP
+            min_confidence: 0.65
+          HYP:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: HYPOXIC_INFLAMMATORY_SYNERGY
+          direction: UP
+          confidence_formula: "min(INF.confidence, HYP.confidence) * 0.95"
+
+      - rule_id: INHYP_002
+        name: normoxic_acute_inflammation
+        mode: CONTEXT_GATING
+        conditions:
+          INF:
+            state: UP
+            min_confidence: 0.60
+          HYP:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.50
+        output:
+          phenotype: NORMOXIC_ACUTE_INFLAMMATION
+          direction: UP
+          confidence_formula: "min(INF.confidence, HYP.confidence) * 0.90"
+
+      - rule_id: INHYP_003
+        name: non_inflammatory_hypoxia
+        mode: CONTEXT_GATING
+        conditions:
+          INF:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.50
+          HYP:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: NON_INFLAMMATORY_HYPOXIA
+          direction: BASELINE
+          confidence_formula: "min(INF.confidence, HYP.confidence) * 0.90"
+
+      - rule_id: INHYP_004
+        name: hypoxic_immunosuppressive_shift
+        mode: COMPENSATORY_DAMPENING
+        conditions:
+          INF:
+            state: DOWN
+            min_confidence: 0.60
+          HYP:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: HYPOXIC_IMMUNOSUPPRESSIVE_SHIFT
+          direction: DOWN
+          confidence_formula: "min(INF.confidence, HYP.confidence) * 0.90"
+
+  - id: inflammation_interferon_integration
+    prefix: INIFN_
+    upstream_axes:
+      - INF
+      - IFN
+    biological_question: "Как воспаление и IFN усиливают или ограничивают друг друга?"
+    rules:
+      - rule_id: INIFN_001
+        name: coordinated_type1_inflammatory_burst
+        mode: SYNERGISTIC_AMPLIFICATION
+        conditions:
+          INF:
+            state: UP
+            min_confidence: 0.65
+          IFN:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: COORDINATED_TYPE1_INFLAMMATORY_BURST
+          direction: UP
+          confidence_formula: "min(INF.confidence, IFN.confidence) * 0.95"
+
+      - rule_id: INIFN_002
+        name: chronic_ifn_feedback_brake
+        mode: COMPENSATORY_DAMPENING
+        conditions:
+          INF:
+            state: DOWN
+            min_confidence: 0.60
+          IFN:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: CHRONIC_IFN_FEEDBACK_BRAKE
+          direction: DOWN
+          confidence_formula: "min(INF.confidence, IFN.confidence) * 0.90"
+
+      - rule_id: INIFN_003
+        name: sterile_myeloid_inflammation
+        mode: CONTEXT_GATING
+        conditions:
+          INF:
+            state: UP
+            min_confidence: 0.65
+          IFN:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.50
+        output:
+          phenotype: STERILE_MYELOID_INFLAMMATION
+          direction: UP
+          confidence_formula: "min(INF.confidence, IFN.confidence) * 0.90"
+
+      - rule_id: INIFN_004
+        name: global_immune_quiescence
+        mode: COMPOSITE_PHENOTYPE
+        conditions:
+          INF:
+            state: DOWN
+            min_confidence: 0.60
+          IFN:
+            state: DOWN
+            min_confidence: 0.60
+        output:
+          phenotype: GLOBAL_IMMUNE_QUIESCENCE
+          direction: DOWN
+          confidence_formula: "min(INF.confidence, IFN.confidence) * 0.90"
+
+  - id: inflammation_tnf_il1_integration
+    prefix: INTNIL1_
+    upstream_axes:
+      - INF
+      - TNF
+      - IL1
+    biological_question: "Как TNF и IL-1 формируют воспалительный каскад?"
+    rules:
+      - rule_id: INTNIL1_001
+        name: dual_cytokine_storm_cascade
+        mode: SYNERGISTIC_AMPLIFICATION
+        conditions:
+          INF:
+            state: UP
+            min_confidence: 0.65
+          TNF:
+            state: UP
+            min_confidence: 0.65
+          IL1:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: DUAL_CYTOKINE_STORM_CASCADE
+          direction: UP
+          confidence_formula: "min(INF.confidence, TNF.confidence, IL1.confidence) * 0.95"
+
+      - rule_id: INTNIL1_002
+        name: tnf_dominant_inflammation
+        mode: CONTEXT_GATING
+        conditions:
+          INF:
+            state: UP
+            min_confidence: 0.65
+          TNF:
+            state: UP
+            min_confidence: 0.65
+          IL1:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.50
+        output:
+          phenotype: TNF_DOMINANT_INFLAMMATION
+          direction: UP
+          confidence_formula: "min(INF.confidence, TNF.confidence, IL1.confidence) * 0.90"
+
+      - rule_id: INTNIL1_003
+        name: il1_inflammasome_dominant
+        mode: CONTEXT_GATING
+        conditions:
+          INF:
+            state: UP
+            min_confidence: 0.65
+          IL1:
+            state: UP
+            min_confidence: 0.65
+          TNF:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.50
+        output:
+          phenotype: IL1_INFLAMMASOME_DOMINANT
+          direction: UP
+          confidence_formula: "min(INF.confidence, IL1.confidence, TNF.confidence) * 0.90"
+
+      - rule_id: INTNIL1_004
+        name: upstream_primed_unamplified
+        mode: CONTEXT_GATING
+        conditions:
+          INF:
+            state: BASELINE
+            min_confidence: 0.50
+          TNF:
+            state: UP
+            min_confidence: 0.60
+          IL1:
+            state: UP
+            min_confidence: 0.60
+        output:
+          phenotype: UPSTREAM_PRIMED_UNAMPLIFIED
+          direction: BASELINE
+          confidence_formula: "min(INF.confidence, TNF.confidence, IL1.confidence) * 0.85"
+
+  - id: hypoxia_cell_composition_integration
+    prefix: HYPCMP_
+    upstream_axes:
+      - HYP
+      - CMP
+    biological_question: "Как гипоксия меняет клеточный состав и интерпретацию сигнала?"
+    rules:
+      - rule_id: HYPCMP_001
+        name: compositional_myeloid_hypoxia_shift
+        mode: CONTEXT_GATING
+        conditions:
+          HYP:
+            state: UP
+            min_confidence: 0.65
+          CMP:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: COMPOSITIONAL_MYELOID_HYPOXIA_SHIFT
+          direction: UP
+          confidence_formula: "min(HYP.confidence, CMP.confidence) * 0.90"
+
+      - rule_id: HYPCMP_002
+        name: cell_intrinsic_hypoxic_response
+        mode: CONTEXT_GATING
+        conditions:
+          HYP:
+            state: UP
+            min_confidence: 0.65
+          CMP:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.55
+        output:
+          phenotype: CELL_INTRINSIC_HYPOXIC_RESPONSE
+          direction: UP
+          confidence_formula: "min(HYP.confidence, CMP.confidence) * 0.92"
+
+      - rule_id: HYPCMP_003
+        name: compositional_shift_without_hypoxia
+        mode: CONTEXT_GATING
+        conditions:
+          HYP:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.50
+          CMP:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: COMPOSITIONAL_SHIFT_WITHOUT_HYPOXIA
+          direction: BASELINE
+          confidence_formula: "min(HYP.confidence, CMP.confidence) * 0.88"
+
+  - id: interferon_antigen_presentation_integration
+    prefix: IFNAP_
+    upstream_axes:
+      - IFN
+      - AP
+    biological_question: "Как IFN меняет антигенную презентацию и T-cell ответ?"
+    rules:
+      - rule_id: IFNAP_001
+        name: coupled_ifn_antigen_presentation
+        mode: SYNERGISTIC_AMPLIFICATION
+        conditions:
+          IFN:
+            state: UP
+            min_confidence: 0.65
+          AP:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: COUPLED_IFN_ANTIGEN_PRESENTATION
+          direction: UP
+          confidence_formula: "min(IFN.confidence, AP.confidence) * 0.95"
+
+      - rule_id: IFNAP_002
+        name: ifn_resistant_presentation_loss
+        mode: CONTEXT_GATING
+        conditions:
+          IFN:
+            state: UP
+            min_confidence: 0.65
+          AP:
+            state: DOWN
+            min_confidence: 0.60
+        output:
+          phenotype: IFN_RESISTANT_PRESENTATION_LOSS
+          direction: DOWN
+          confidence_formula: "min(IFN.confidence, AP.confidence) * 0.92"
+
+      - rule_id: IFNAP_003
+        name: basal_presentation_without_ifn_drive
+        mode: CONTEXT_GATING
+        conditions:
+          IFN:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.50
+          AP:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: BASAL_PRESENTATION_WITHOUT_IFN_DRIVE
+          direction: UP
+          confidence_formula: "min(IFN.confidence, AP.confidence) * 0.85"
+
+  - id: immune_regulation_inflammation_integration
+    prefix: REGINF_
+    upstream_axes:
+      - REG
+      - INF
+    biological_question: "Как регуляция сдерживает или не сдерживает воспаление?"
+    rules:
+      - rule_id: REGINF_001
+        name: compensated_restrained_inflammation
+        mode: COMPENSATORY_DAMPENING
+        conditions:
+          REG:
+            state: UP
+            min_confidence: 0.65
+          INF:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: COMPENSATED_RESTRAINED_INFLAMMATION
+          direction: MIXED
+          confidence_formula: "min(REG.confidence, INF.confidence) * 0.90"
+
+      - rule_id: REGINF_002
+        name: unrestrained_hyper_inflammation
+        mode: CONTEXT_GATING
+        conditions:
+          REG:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.55
+          INF:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: UNRESTRAINED_HYPER_INFLAMMATION
+          direction: UP
+          confidence_formula: "min(REG.confidence, INF.confidence) * 0.92"
+
+      - rule_id: REGINF_003
+        name: dominant_regulatory_suppression
+        mode: COMPENSATORY_DAMPENING
+        conditions:
+          REG:
+            state: UP
+            min_confidence: 0.65
+          INF:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.55
+        output:
+          phenotype: DOMINANT_REGULATORY_SUPPRESSION
+          direction: DOWN
+          confidence_formula: "min(REG.confidence, INF.confidence) * 0.90"
+
+  - id: immune_regulation_tumor_microenvironment_integration
+    prefix: REGTME_
+    upstream_axes:
+      - REG
+      - CMP
+      - AP
+    biological_question: "Как регуляция, состав клеток и презентация формируют TME?"
+    rules:
+      - rule_id: REGTME_001
+        name: inflamed_hot_tme
+        mode: COMPOSITE_PHENOTYPE
+        conditions:
+          REG:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.55
+          CMP:
+            state: UP
+            min_confidence: 0.65
+          AP:
+            state: UP
+            min_confidence: 0.65
+        output:
+          phenotype: INFLAMED_HOT_TME
+          direction: UP
+          confidence_formula: "min(REG.confidence, CMP.confidence, AP.confidence) * 0.92"
+
+      - rule_id: REGTME_002
+        name: immunosuppressed_excluded_tme
+        mode: COMPOSITE_PHENOTYPE
+        conditions:
+          REG:
+            state: UP
+            min_confidence: 0.65
+          CMP:
+            state: UP
+            min_confidence: 0.60
+          AP:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.50
+        output:
+          phenotype: IMMUNOSUPPRESSED_EXCLUDED_TME
+          direction: DOWN
+          confidence_formula: "min(REG.confidence, CMP.confidence, AP.confidence) * 0.90"
+
+      - rule_id: REGTME_003
+        name: immune_desert_cold_tme
+        mode: COMPOSITE_PHENOTYPE
+        conditions:
+          REG:
+            allowed_states:
+              - BASELINE
+              - DOWN
+            min_confidence: 0.50
+          CMP:
+            state: DOWN
+            min_confidence: 0.60
+          AP:
+            state: DOWN
+            min_confidence: 0.60
+        output:
+          phenotype: IMMUNE_DESERT_COLD_TME
+          direction: DOWN
+          confidence_formula: "min(REG.confidence, CMP.confidence, AP.confidence) * 0.90"
+
+  - id: systemic_integration
+    prefix: SYS_
+    upstream_axes:
+      - INF
+      - HYP
+      - IFN
+      - TNF
+      - IL1
+      - CMP
+      - AP
+      - REG
+    biological_question: "Как несколько осей формируют сложный фенотип?"
+    rules:
+      - rule_id: SYS_001
+        name: systemic_hyperactivation
+        mode: COMPOSITE_PHENOTYPE
+        aggregation:
+          min_active_axes: 4
+          active_state: UP
+          min_confidence: 0.65
+        output:
+          phenotype: SYSTEMIC_HYPERACTIVATION
+          direction: UP
+          confidence_formula: "mean_active_confidence * 0.88"
+
+      - rule_id: SYS_002
+        name: immune_exhaustion_tme
+        mode: COMPOSITE_PHENOTYPE
+        conditions:
+          REG:
+            state: UP
+            min_confidence: 0.65
+          HYP:
+            state: UP
+            min_confidence: 0.60
+          AP:
+            state: DOWN
+            min_confidence: 0.60
+        output:
+          phenotype: IMMUNE_EXHAUSTION_TME
+          direction: DOWN
+          confidence_formula: "min(REG.confidence, HYP.confidence, AP.confidence) * 0.88"
+
+      - rule_id: SYS_003
+        name: homeostatic_baseline
+        mode: COMPOSITE_PHENOTYPE
+        aggregation:
+          required_state_across_measured: BASELINE
+          min_measured_axes: 4
+          min_confidence: 0.55
+        output:
+          phenotype: HOMEOSTATIC_BASELINE
+          direction: BASELINE
+          confidence_formula: "min_measured_confidence * 0.90"
+
+      - rule_id: SYS_004
+        name: discordant_multi_axis
+        mode: COMPOSITE_PHENOTYPE
+        conflict_trigger:
+          min_conflicting_or_opposing_axes: 2
+        output:
+          phenotype: DISCORDANT_MULTI_AXIS
+          direction: MIXED
+          confidence_formula: "min(0.50, min_measured_confidence * 0.80)"
