@@ -437,3 +437,185 @@ def test_cli_dunder_main_missing_pyproject_branch(monkeypatch: pytest.MonkeyPatc
         lambda *args, **kwargs: subprocess.CompletedProcess(args[0], 0, stdout="", stderr=""),
     )
     test_cli_module_dunder_main_execution()
+# --- targeted-branch-tests (cli) ---
+import json
+from types import SimpleNamespace
+from hypothesis_engine_v0_1 import cli as cli_module
+from hypothesis_engine_v0_1.schemas import HypothesisEngineOutput
+
+
+def _minimal_engine_payload() -> dict:
+    return {
+        "query_id": "q-cli-branch-test",
+        "target": {"entity": "IL6", "role": "cytokine"},
+        "context": {
+            "organism": "Homo sapiens",
+            "cell_type": "monocyte",
+            "condition": {"oxygen": "hypoxia"},
+        },
+        "observations": [],
+    }
+
+
+def test_cli_missing_file_returns_2(tmp_path, capsys):
+    missing = tmp_path / "does_not_exist.json"
+    rc = cli_module.main([str(missing)])
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "input file not found" in err
+
+
+def test_cli_json_and_violations_strict_vs_no_strict(tmp_path, monkeypatch, capsys):
+    input_file = tmp_path / "input.json"
+    input_file.write_text(json.dumps(_minimal_engine_payload()), encoding="utf-8")
+
+    fake_out = HypothesisEngineOutput.model_construct(
+        query_id="q-cli-branch-test",
+        scenario="default",
+        rule_set_version="0.1",
+        summary="Stubbed output",
+        hypotheses={},
+        pairwise_relations=[],
+        context_conflicts=[],
+        rule_conflicts=[],
+        discriminating_measurements=[],
+        limitations=[],
+        missing_mandatory_fields=[],
+        program_statuses={},
+    )
+    fake_render = SimpleNamespace(
+        markdown="### Summary\n- item",
+        used_llm=True,
+        validation_passed=False,
+        violations=["claim mismatch"],
+        explanation_hash="abc123",
+    )
+
+    monkeypatch.setattr(cli_module, "run_hypothesis_engine", lambda inp: fake_out)
+    monkeypatch.setattr(cli_module, "render_hypothesis_report", lambda req, llm_client=None: fake_render)
+    monkeypatch.setattr(cli_module, "compute_canonical_sha256", lambda obj: "hashval")
+    monkeypatch.setattr(
+        cli_module,
+        "evaluate_axis_completeness",
+        lambda obs: SimpleNamespace(to_dict=lambda: {"complete": True}),
+    )
+
+    class _FakeOllamaClient:
+        def __init__(self, cfg):
+            self.cfg = cfg
+
+    monkeypatch.setattr(cli_module, "OllamaExplanationClient", _FakeOllamaClient)
+
+    rc_json = cli_module.main(
+        [
+            str(input_file),
+            "--json",
+            "--max-bullets",
+            "3",
+            "--ollama-model",
+            "qwen2.5:14b",
+            "--ollama-url",
+            "http://localhost:11434",
+            "--no-strict",
+        ]
+    )
+    assert rc_json == 0
+    captured_json = capsys.readouterr()
+    parsed = json.loads(captured_json.out)
+    assert parsed["used_llm"] is True
+    assert parsed["validation_passed"] is False
+
+    rc_strict = cli_module.main([str(input_file)])
+    assert rc_strict == 1
+    captured_md = capsys.readouterr()
+    assert "Post-Processor Violations" in captured_md.err
+    assert "claim mismatch" in captured_md.err
+
+# --- targeted-branch-tests (cli._extract_cli_observations) ---
+from types import SimpleNamespace
+from hypothesis_engine_v0_1.cli import _extract_cli_observations
+
+
+def test_extract_cli_observations_all_branches():
+    # Empty / missing observations branches
+    assert _extract_cli_observations({}) == {}
+    assert _extract_cli_observations(SimpleNamespace(observations=None)) == {}
+    assert _extract_cli_observations({"observations": []}) == {}
+
+    # Dict observations branch
+    dict_obs_out = _extract_cli_observations({"observations": {"HIF1A": "up", "IL1B": "down"}})
+    assert dict_obs_out == {"HIF1A": "up", "IL1B": "down"}
+
+    # Iterable items: dict items, object items, fallback status, and skipped items without marker
+    items = [
+        {"gene": "  HIF1A  ", "status": "elevated"},
+        {"target": "TNF", "value": 2.5},
+        {"gene": "JUN"},
+        {"marker": "   ", "direction": "up"},
+        SimpleNamespace(symbol="  IL6  ", level="mrna"),
+        SimpleNamespace(factor="STAT3", value=None),
+        SimpleNamespace(entity="", direction="down"),
+    ]
+    extracted = _extract_cli_observations(SimpleNamespace(observations=items))
+    assert extracted == {
+        "HIF1A": "elevated",
+        "TNF": 2.5,
+        "JUN": "MEASURED",
+        "IL6": "mrna",
+        "STAT3": "MEASURED",
+    }
+# --- targeted-branch-tests (schemas-extra) ---
+import pytest
+from hypothesis_engine_v0_1 import schemas as schemas_module
+
+
+def test_schemas_duplicate_program_id_target_in_panel_and_oxygen_parser():
+    assert schemas_module.parse_oxygen_percent(None) is None
+    assert schemas_module.parse_oxygen_percent("") is None
+    assert schemas_module.parse_oxygen_percent("normoxia") is None
+    assert schemas_module.parse_oxygen_percent("1.5% O2") == 1.5
+
+    input_cls = getattr(schemas_module, "HypothesisEngineInput", None)
+    if input_cls is None:
+        return
+
+    base_payload = {
+        "query_id": "q-schema-extra",
+        "target": {"entity": "HIF1A", "role": "transcription_factor"},
+        "context": {"organism": "Homo sapiens", "cell_type": "monocyte", "condition": {}},
+        "observations": [],
+    }
+
+    with pytest.raises(ValueError, match="Duplicate program_id"):
+        input_cls.model_validate(
+            {
+                **base_payload,
+                "extra_panels": [
+                    {
+                        "program_id": "ORTHOGONAL_MACROPHAGE_STATE_PROGRAM",
+                        "core_markers": ["VEGFA"],
+                        "supporting_markers": [],
+                        "min_core_up": 1,
+                        "min_total_up": 1,
+                        "min_measured_for_unchanged": 1,
+                    }
+                ],
+            }
+        )
+
+    with pytest.raises(ValueError, match="cannot appear in panel"):
+        input_cls.model_validate(
+            {
+                **base_payload,
+                "extra_panels": [
+                    {
+                        "program_id": "CUSTOM_PANEL",
+                        "core_markers": ["HIF1A"],
+                        "supporting_markers": [],
+                        "min_core_up": 1,
+                        "min_total_up": 1,
+                        "min_measured_for_unchanged": 1,
+                    }
+                ],
+            }
+        )

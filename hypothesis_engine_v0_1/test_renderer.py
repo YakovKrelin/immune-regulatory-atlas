@@ -181,3 +181,79 @@ def test_renderer_empty_optional_sections_branches() -> None:
     assert "### Pairwise Relations" not in md
     assert "### Priority Measurements" not in md
     assert "### Limitations" not in md
+# --- targeted-branch-tests (renderer) ---
+from types import SimpleNamespace
+from hypothesis_engine_v0_1 import renderer as renderer_module
+from hypothesis_engine_v0_1.schemas import HypothesisEngineOutput
+
+
+def test_renderer_optional_sections_and_limitations():
+    output = HypothesisEngineOutput.model_construct(
+        query_id="q-renderer-branch-test",
+        scenario="default",
+        rule_set_version="0.1",
+        rules_bundle_hash="bundlehash01",
+        mode=SimpleNamespace(value="conditional"),
+        summary="Test summary",
+        missing_mandatory_fields=["context.tissue"],
+        program_statuses={"HIF_AXIS": SimpleNamespace(value="active")},
+        hypotheses={
+            "H1": SimpleNamespace(
+                hypothesis_id="H1",
+                name="Hypoxia drive",
+                data_status=SimpleNamespace(value="supported"),
+                decision_status=SimpleNamespace(value="advance"),
+                evidence_status=SimpleNamespace(value="moderate"),
+            )
+        },
+        pairwise_relations=[
+            SimpleNamespace(
+                hypotheses=["H1", "H2"],
+                relation=SimpleNamespace(value="compatible"),
+                reason="consistent direction",
+            )
+        ],
+        context_conflicts=["conflicting oxygen condition"],
+        rule_conflicts=[
+            SimpleNamespace(
+                affected_hypothesis_ids=["H1"],
+                selected_status=SimpleNamespace(value="advance"),
+                discarded_status=SimpleNamespace(value="hold"),
+            )
+        ],
+        discriminating_measurements=[
+            SimpleNamespace(
+                priority=1,
+                measurement_id="M1",
+                measurement="IL6 secretion",
+                recommended_assays=["ELISA"],
+            )
+        ],
+        limitations=["Small sample size"],
+    )
+
+    rendered = renderer_module.render_deterministic_markdown(output, max_bullets=2)
+    assert "Program Statuses" in rendered
+    assert "Pairwise Relations" in rendered
+    assert "Conflicts" in rendered
+    assert "Priority Measurements" in rendered
+    assert "Limitations" in rendered
+
+    output_no_lim = HypothesisEngineOutput.model_construct(
+        query_id="q-renderer-no-lim",
+        scenario="default",
+        rule_set_version="0.1",
+        rules_bundle_hash=None,
+        mode=SimpleNamespace(value="weak"),
+        summary="No lims",
+        missing_mandatory_fields=[],
+        program_statuses={},
+        hypotheses={},
+        pairwise_relations=[],
+        context_conflicts=[],
+        rule_conflicts=[],
+        discriminating_measurements=[],
+        limitations=[],
+    )
+    rendered_no_lim = renderer_module.render_deterministic_markdown(output_no_lim, max_bullets=2)
+    assert "Limitations" not in rendered_no_lim

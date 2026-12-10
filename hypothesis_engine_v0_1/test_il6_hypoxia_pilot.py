@@ -248,3 +248,22 @@ def test_build_pilot_analysis_none_branch() -> None:
     from hypothesis_engine_v0_1.engine import _build_pilot_analysis
 
     assert _build_pilot_analysis(None, None) is None
+# --- targeted-branch-tests (il1_hypoxia_pilot) ---
+from hypothesis_engine_v0_1 import il1_hypoxia_pilot as il1_mod
+
+
+def test_il1_hypoxia_pilot_pathway_branches():
+    observations = [
+        {"entity": "IL1B", "level": "mrna", "assay": "qpcr", "direction": "up"},
+        {"entity": "IL1B", "level": "mature", "assay": "western", "direction": "up"},
+        {"entity": "IL1B", "level": "secreted", "assay": "elisa", "direction": "up"},
+        {"entity": "CASP1", "level": "protein", "assay": "caspase-1", "direction": "up"},
+        {"entity": "IL1A", "level": "mrna", "assay": "qpcr", "direction": "down"},
+    ]
+    pathway = il1_mod.evaluate_il1_pathway(observations)
+    assert pathway["il1b_priming_status"] == "observed_increase"
+    assert pathway["il1b_secretion_status"] == "observed"
+    assert pathway["h3_data_status"] == "partial_unconfirmed"
+
+    if hasattr(il1_mod, "build_pilot_analysis"):
+        assert il1_mod.build_pilot_analysis(None) is None

@@ -122,3 +122,150 @@ def test_evaluate_and_render_strict_postprocess_returns_422_on_causal_claim() ->
     assert any("elevated because of" in v.lower() for v in detail["violations"])
     assert len(detail["input_hash"]) == 64
     assert len(detail["output_hash"]) == 64
+# --- targeted-branch-tests (api) ---
+from types import SimpleNamespace
+import pytest
+from hypothesis_engine_v0_1 import api as api_module
+from hypothesis_engine_v0_1.schemas import HypothesisEngineInput, HypothesisEngineOutput
+
+
+def test_api_get_llm_client_and_create_app_override():
+    assert api_module.get_llm_client() is None
+    dummy_llm = SimpleNamespace(render_markdown=lambda **kwargs: "stub")
+    app = api_module.create_app(llm_client=dummy_llm)
+    assert app is not None
+    assert api_module.get_llm_client in app.dependency_overrides
+
+
+def test_api_strict_postprocess_raises_422_on_violations(monkeypatch):
+    bad_render = SimpleNamespace(
+        markdown="bad output",
+        used_llm=False,
+        validation_passed=False,
+        violations=["unsupported causal assertion"],
+        explanation_hash="exp_hash",
+    )
+    valid_input = HypothesisEngineInput.model_validate(
+        {
+            "query_id": "q-api-422",
+            "target": {"entity": "IL6", "role": "cytokine"},
+            "context": {"organism": "Homo sapiens", "cell_type": "monocyte", "condition": {}},
+            "observations": [],
+        }
+    )
+    valid_output = HypothesisEngineOutput.model_construct(
+        query_id="q-api-422",
+        scenario="default",
+        rule_set_version="0.1",
+        summary="Stubbed output",
+        hypotheses={},
+        pairwise_relations=[],
+        context_conflicts=[],
+        rule_conflicts=[],
+        discriminating_measurements=[],
+        limitations=[],
+        missing_mandatory_fields=[],
+        program_statuses={},
+    )
+    monkeypatch.setattr(api_module, "run_hypothesis_engine", lambda inp: valid_output)
+    monkeypatch.setattr(api_module, "render_hypothesis_report", lambda req, llm_client=None: bad_render)
+    monkeypatch.setattr(api_module, "compute_canonical_sha256", lambda obj: "canon_hash")
+
+    req_obj = SimpleNamespace(
+        engine_input=valid_input,
+        max_bullets_per_section=5,
+        strict_postprocess=True,
+    )
+    with pytest.raises(api_module.HTTPException) as exc_info:
+        api_module.evaluate_and_render_route(request=req_obj, llm_client=None)
+    assert exc_info.value.status_code == 422
+
+# --- targeted-branch-tests (api-routes) ---
+from pathlib import Path as _TestPath
+from types import SimpleNamespace
+import pytest
+from hypothesis_engine_v0_1 import api as api_module
+
+
+def test_api_fixtures_reports_scoring_and_ui_branches(tmp_path, monkeypatch):
+    # list_fixtures & load_fixture (valid and invalid paths)
+    fixtures_res = api_module.list_fixtures()
+    assert "fixtures" in fixtures_res
+
+    valid_fixture = tmp_path / "sample.json"
+    valid_fixture.write_text('{"ok": true}', encoding="utf-8")
+    repo_root = _TestPath(api_module.__file__).resolve().parent.parent
+    rel_fixture = valid_fixture.relative_to(repo_root).as_posix() if valid_fixture.is_relative_to(repo_root) else None
+
+    if rel_fixture:
+        assert api_module.load_fixture(rel_fixture) == {"ok": True}
+
+    with pytest.raises(api_module.HTTPException) as bad_fix:
+        api_module.load_fixture("../outside.txt")
+    assert bad_fix.value.status_code == 400
+
+    # list_reports & load_report (valid and invalid paths)
+    reports_res = api_module.list_reports()
+    assert "reports" in reports_res
+
+    reports_dir = repo_root / "reports"
+    reports_dir.mkdir(exist_ok=True)
+    temp_report = reports_dir / "daily_report_branch_test.json"
+    try:
+        temp_report.write_text('{"report": 1}', encoding="utf-8")
+        assert api_module.load_report(f"reports/{temp_report.name}") == {"report": 1}
+    finally:
+        if temp_report.exists():
+            temp_report.unlink()
+
+    with pytest.raises(api_module.HTTPException) as bad_rep:
+        api_module.load_report("hypothesis_engine_v0_1/sample_input.json")
+    assert bad_rep.value.status_code == 400
+
+    # evaluate_scoring_endpoint: invalid payload -> 422
+    with pytest.raises(api_module.HTTPException) as bad_score:
+        api_module.evaluate_scoring_endpoint({"observations": "not-a-list"})
+    assert bad_score.value.status_code == 422
+
+    # create_app routes: '/' (found vs 404) and '/scoring/evaluate' (valid)
+    web_dir = repo_root / "web"
+    index_file = web_dir / "index.html"
+    existed_before = index_file.exists()
+    original_html = index_file.read_text(encoding="utf-8") if existed_before else None
+    try:
+        if index_file.exists():
+            index_file.unlink()
+        app_missing_ui = api_module.create_app()
+        ui_route = next(r for r in app_missing_ui.routes if getattr(r, "path", None) == "/")
+        with pytest.raises(api_module.HTTPException) as missing_ui_exc:
+            ui_route.endpoint()
+        assert missing_ui_exc.value.status_code == 404
+
+        web_dir.mkdir(exist_ok=True)
+        index_file.write_text("<html><body>OK</body></html>", encoding="utf-8")
+        assert "OK" in ui_route.endpoint()
+    finally:
+        if existed_before and original_html is not None:
+            web_dir.mkdir(exist_ok=True)
+            index_file.write_text(original_html, encoding="utf-8")
+        elif index_file.exists():
+            index_file.unlink()
+
+# --- targeted-branch-tests (api-final-lines) ---
+from pathlib import Path as _FinalPath
+from hypothesis_engine_v0_1 import api as api_module
+
+
+def test_api_load_fixture_valid_and_scoring_valid_payload():
+    repo_root = _FinalPath(api_module.__file__).resolve().parent.parent
+    temp_fix = repo_root / "hypothesis_engine_v0_1" / "_tmp_branch_fixture.json"
+    try:
+        temp_fix.write_text('{"fixture_ok": true}', encoding="utf-8")
+        loaded = api_module.load_fixture("hypothesis_engine_v0_1/_tmp_branch_fixture.json")
+        assert loaded == {"fixture_ok": True}
+    finally:
+        if temp_fix.exists():
+            temp_fix.unlink()
+
+    scored = api_module.evaluate_scoring_endpoint({"observations": []})
+    assert isinstance(scored, dict)

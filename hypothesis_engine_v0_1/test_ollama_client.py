@@ -11,24 +11,6 @@ import pytest
 from hypothesis_engine_v0_1.ollama_client import OllamaClientConfig, OllamaExplanationClient
 
 
-class _DummyResponse:
-    """Minimal context manager mocking urllib.request.urlopen JSON responses."""
-
-    def __init__(self, payload: dict | str, status: int = 200) -> None:
-        raw_text = payload if isinstance(payload, str) else json.dumps(payload)
-        self._raw = raw_text.encode("utf-8")
-        self.status = status
-
-    def read(self) -> bytes:
-        return self._raw
-
-    def __enter__(self) -> _DummyResponse:
-        return self
-
-    def __exit__(self, exc_type, exc, tb) -> bool:
-        return False
-
-
 def _make_config(endpoint: str = "chat") -> OllamaClientConfig:
     """Create an OllamaClientConfig instance with explicit field values."""
     return OllamaClientConfig(
@@ -323,3 +305,105 @@ def test_num_ctx_and_top_p_included_in_options_when_set(monkeypatch: pytest.Monk
     assert isinstance(options, dict)
     assert options.get("top_p") == 0.85
     assert options.get("num_ctx") == 4096
+# --- targeted-branch-tests (ollama_client) ---
+import io
+import json
+import urllib.error
+import urllib.request
+import pytest
+from hypothesis_engine_v0_1.ollama_client import OllamaClientConfig, OllamaExplanationClient
+
+
+class _DummyResponse:
+    def __init__(self, body, status: int = 200):
+        self.status = status
+        if isinstance(body, bytes):
+            raw = body
+        elif isinstance(body, str):
+            raw = body.encode("utf-8")
+        elif isinstance(body, dict):
+            raw = json.dumps(body).encode("utf-8")
+        else:
+            raw = bytes(body)
+        self._buf = io.BytesIO(raw)
+
+    def read(self, *args):
+        return self._buf.read(*args)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self._buf.close()
+        return False
+
+
+def test_ollama_qwen25_14b_config_and_generate_mode(monkeypatch):
+    gen_cfg = OllamaClientConfig(
+        base_url="http://localhost:11434/",
+        model="qwen2.5:14b",
+        endpoint="generate",
+        top_p=0.8,
+        num_predict=256,
+        num_ctx=2048,
+        seed=7,
+        keep_alive="5m",
+    )
+    assert gen_cfg.model == "qwen2.5:14b"
+    assert gen_cfg.base_url == "http://localhost:11434/"
+
+    client = OllamaExplanationClient(gen_cfg)
+    assert client._build_url() == "http://localhost:11434/api/generate"
+
+    built = client._build_payload(system_prompt="sys", user_payload_json='{"a":1}')
+    assert built["prompt"].startswith("Render a concise Markdown summary")
+    assert built["options"]["top_p"] == 0.8
+    assert built["options"]["num_predict"] == 256
+    assert built["options"]["num_ctx"] == 2048
+    assert built["options"]["seed"] == 7
+    assert built["keep_alive"] == "5m"
+
+    captured = {}
+
+    def _fake_urlopen(req, timeout=None):
+        captured["url"] = req.full_url
+        captured["timeout"] = timeout
+        return _DummyResponse(json.dumps({"response": "  Summary text  "}).encode("utf-8"))
+
+    monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen)
+    out = client.render_markdown(system_prompt="sys", user_payload_json='{"a":1}')
+    assert out == "Summary text"
+    assert captured["url"] == "http://localhost:11434/api/generate"
+    assert captured["timeout"] == gen_cfg.timeout_seconds
+
+
+def test_ollama_http_url_and_empty_response_errors(monkeypatch):
+    client = OllamaExplanationClient(OllamaClientConfig(endpoint="chat", keep_alive=None))
+
+    def _raise_http(req, timeout=None):
+        raise urllib.error.HTTPError(
+            req.full_url,
+            502,
+            "Bad Gateway",
+            hdrs=None,
+            fp=io.BytesIO(b"upstream failure"),
+        )
+
+    monkeypatch.setattr(urllib.request, "urlopen", _raise_http)
+    with pytest.raises(RuntimeError, match="Ollama HTTP error 502"):
+        client.render_markdown(system_prompt="sys", user_payload_json="{}")
+
+    def _raise_url(req, timeout=None):
+        raise urllib.error.URLError("connection refused")
+
+    monkeypatch.setattr(urllib.request, "urlopen", _raise_url)
+    with pytest.raises(RuntimeError, match="Failed to reach Ollama"):
+        client.render_markdown(system_prompt="sys", user_payload_json="{}")
+
+    monkeypatch.setattr(
+        urllib.request,
+        "urlopen",
+        lambda req, timeout=None: _DummyResponse(json.dumps({"message": {"content": "   "}}).encode("utf-8")),
+    )
+    with pytest.raises(RuntimeError, match="empty response payload"):
+        client.render_markdown(system_prompt="sys", user_payload_json="{}")
