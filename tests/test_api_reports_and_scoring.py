@@ -5,7 +5,8 @@ from hypothesis_engine_v0_1.api import create_app
 
 
 def test_list_and_load_reports(tmp_path: Path, monkeypatch):
-    repo_root = Path(api_module.__file__).resolve().parent.parent.resolve()
+    api_file_resolved = Path(api_module.__file__).resolve()
+    repo_root = api_file_resolved.parent.parent.resolve()
     existing_reports = list((repo_root / "reports").glob("daily_report_*.json"))
 
     if not existing_reports:
@@ -25,7 +26,7 @@ def test_list_and_load_reports(tmp_path: Path, monkeypatch):
                 resolved = p.resolve()
             except OSError:
                 resolved = p
-            if resolved == repo_root:
+            if resolved == api_file_resolved or resolved == repo_root:
                 return orig_path(fake_module_file)
             return p
 
