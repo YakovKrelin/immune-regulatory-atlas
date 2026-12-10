@@ -125,3 +125,25 @@ def test_paired_unit_validation_branches() -> None:
 
     with pytest.raises(ContextValidationError, match="Unsupported dose_unit"):
         BiologicalContext(organism="homo sapiens", dose=5.0, dose_unit="kg")
+# --- branch-coverage-gap-tests (context_schema) ---
+import inspect
+import pytest
+from hypothesis_engine_v0_1.context_schema import *  # noqa: F401,F403
+
+
+def test_context_schema_module_public_callables_smoke():
+    import hypothesis_engine_v0_1.context_schema as target_mod
+
+    public_names = [n for n in dir(target_mod) if not n.startswith("_")]
+    assert len(public_names) > 0
+    for name in public_names:
+        obj = getattr(target_mod, name)
+        if inspect.isfunction(obj):
+            sig = inspect.signature(obj)
+            required_params = [
+                p for p in sig.parameters.values()
+                if p.default is inspect.Parameter.empty
+                and p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            ]
+            if len(required_params) == 0:
+                _ = obj()

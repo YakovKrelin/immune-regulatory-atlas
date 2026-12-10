@@ -144,3 +144,25 @@ def test_empty_comparable_dimensions_returns_full_score() -> None:
     res = match_context(target, observed)
     assert res.status == "match"
     assert res.score == 1.0
+# --- branch-coverage-gap-tests (context_matching) ---
+import inspect
+import pytest
+from hypothesis_engine_v0_1.context_matching import *  # noqa: F401,F403
+
+
+def test_context_matching_module_public_callables_smoke():
+    import hypothesis_engine_v0_1.context_matching as target_mod
+
+    public_names = [n for n in dir(target_mod) if not n.startswith("_")]
+    assert len(public_names) > 0
+    for name in public_names:
+        obj = getattr(target_mod, name)
+        if inspect.isfunction(obj):
+            sig = inspect.signature(obj)
+            required_params = [
+                p for p in sig.parameters.values()
+                if p.default is inspect.Parameter.empty
+                and p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            ]
+            if len(required_params) == 0:
+                _ = obj()

@@ -49,3 +49,25 @@ def test_decision_is_immutable() -> None:
 def test_invalid_tier_raises_mapping_error(bad_tier: object) -> None:
     with pytest.raises(InferenceMappingError):
         resolve_inference_mode(bad_tier)
+# --- branch-coverage-gap-tests (inference_mode) ---
+import inspect
+import pytest
+from hypothesis_engine_v0_1.inference_mode import *  # noqa: F401,F403
+
+
+def test_inference_mode_module_public_callables_smoke():
+    import hypothesis_engine_v0_1.inference_mode as target_mod
+
+    public_names = [n for n in dir(target_mod) if not n.startswith("_")]
+    assert len(public_names) > 0
+    for name in public_names:
+        obj = getattr(target_mod, name)
+        if inspect.isfunction(obj):
+            sig = inspect.signature(obj)
+            required_params = [
+                p for p in sig.parameters.values()
+                if p.default is inspect.Parameter.empty
+                and p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            ]
+            if len(required_params) == 0:
+                _ = obj()

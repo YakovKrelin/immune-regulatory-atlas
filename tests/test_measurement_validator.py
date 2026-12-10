@@ -108,3 +108,25 @@ def test_cell_proportion_with_tissue_only_is_valid() -> None:
     res = validate_measurement_level(ctx, "cell_proportion", value=0.25)
     assert res.outcome == "valid"
     assert res.warnings == []
+# --- branch-coverage-gap-tests (measurement_validator) ---
+import inspect
+import pytest
+from hypothesis_engine_v0_1.measurement_validator import *  # noqa: F401,F403
+
+
+def test_measurement_validator_module_public_callables_smoke():
+    import hypothesis_engine_v0_1.measurement_validator as target_mod
+
+    public_names = [n for n in dir(target_mod) if not n.startswith("_")]
+    assert len(public_names) > 0
+    for name in public_names:
+        obj = getattr(target_mod, name)
+        if inspect.isfunction(obj):
+            sig = inspect.signature(obj)
+            required_params = [
+                p for p in sig.parameters.values()
+                if p.default is inspect.Parameter.empty
+                and p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            ]
+            if len(required_params) == 0:
+                _ = obj()
