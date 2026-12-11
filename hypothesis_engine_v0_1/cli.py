@@ -11,7 +11,12 @@ from hypothesis_engine_v0_1.engine import run_hypothesis_engine
 from hypothesis_engine_v0_1.ollama_client import OllamaClientConfig, OllamaExplanationClient
 from hypothesis_engine_v0_1.postprocessor import compute_canonical_sha256
 from hypothesis_engine_v0_1.renderer import RenderReportRequest, render_hypothesis_report
+from hypothesis_engine_v0_1.causal_claim_perturbation import CausalClaimStatus
+from hypothesis_engine_v0_1.governance_pipeline import GovernanceGateInput, run_governance_gate
+from hypothesis_engine_v0_1.llm_contract_policy import ClaimKind, LLMClaimItem, LLMContractPayload
+from hypothesis_engine_v0_1.negative_evidence_schema import NegativeEvidenceSpec
 from hypothesis_engine_v0_1.schemas import HypothesisEngineInput
+from hypothesis_engine_v0_1.uncertainty_mode import InferenceUncertaintyMode
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -53,6 +58,12 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Do not exit with status 1 when post-processor reports violations.",
     )
+    parser.add_argument(
+        "--governance-json",
+        type=Path,
+        default=None,
+        help="Optional JSON file with negative_evidence and llm_payload for governance gating.",
+    )
     return parser
 
 
@@ -63,6 +74,45 @@ def main(argv: list[str] | None = None) -> int:
     if not args.input_json.exists():
         print(f"Error: input file not found: {args.input_json}", file=sys.stderr)
         return 2
+
+    if args.governance_json is not None:
+        if not args.governance_json.exists():
+            print(f"Error: governance file not found: {args.governance_json}", file=sys.stderr)
+            return 2
+        gov_raw = json.loads(args.governance_json.read_text(encoding="utf-8-sig"))
+        neg_specs = [NegativeEvidenceSpec(**item) for item in gov_raw.get("negative_evidence", ())]
+        raw_llm = gov_raw.get("llm_payload")
+        llm_payload = None
+        if raw_llm is not None:
+            claims = tuple(
+                LLMClaimItem(
+                    kind=ClaimKind(c["kind"]),
+                    statement=c["statement"],
+                    evidence_refs=tuple(c.get("evidence_refs", ())),
+                )
+                for c in raw_llm.get("claims", ())
+            )
+            llm_payload = LLMContractPayload(
+                mode=InferenceUncertaintyMode(raw_llm["mode"]),
+                causal_status=CausalClaimStatus(raw_llm["causal_status"]),
+                abstained=raw_llm["abstained"],
+                summary=raw_llm["summary"],
+                claims=claims,
+                disclosed_limitations=tuple(raw_llm.get("disclosed_limitations", ())),
+            )
+        gate_in = GovernanceGateInput(
+            negative_evidence=neg_specs,
+            expected_claim_direction=gov_raw.get("expected_claim_direction"),
+            base_mode=InferenceUncertaintyMode(gov_raw.get("base_mode", "conditional")),
+            causal_status=CausalClaimStatus(gov_raw.get("causal_status", "candidate_mechanism")),
+            llm_payload=llm_payload,
+        )
+        governance_res = run_governance_gate(gate_in)
+        if not governance_res.is_valid:
+            for err in governance_res.errors:
+                print(f"Governance violation: {err}", file=sys.stderr)
+            if not args.no_strict:
+                return 1
 
     raw_data = json.loads(args.input_json.read_text(encoding="utf-8-sig"))
     engine_input = HypothesisEngineInput.model_validate(raw_data)

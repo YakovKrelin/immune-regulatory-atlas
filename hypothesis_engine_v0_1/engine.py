@@ -1298,3 +1298,19 @@ def run_hypothesis_engine(
         model_prior_notes=list(payload.model_prior_notes),
         pilot_analysis=_build_pilot_analysis(_pilot_il1, _pilot_hyps),
     )
+
+from hypothesis_engine_v0_1.governance_pipeline import (
+    GovernanceGateInput,
+    GovernanceGateOutput,
+    run_governance_gate,
+)
+
+
+def run_engine_with_governance(
+    engine_input: HypothesisEngineInput,
+    gate_input: GovernanceGateInput | None = None,
+) -> tuple[HypothesisEngineOutput, GovernanceGateOutput | None]:
+    engine_output = run_hypothesis_engine(engine_input)
+    if gate_input is None:
+        return engine_output, None
+    return engine_output, run_governance_gate(gate_input)

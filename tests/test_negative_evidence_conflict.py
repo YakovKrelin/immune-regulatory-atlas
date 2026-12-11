@@ -78,7 +78,6 @@ def test_moderate_single_conflict_downgrades_conditional_to_partial():
     assert res.effective_mode is InferenceUncertaintyMode.PARTIAL_CONDITIONAL
     assert any("partial_conditional" in w for w in res.warnings)
 
-    # Already partial_conditional stays partial_conditional without duplicate downgrade
     res_already_partial = evaluate_negative_evidence_conflicts(
         [moderate_opp],
         base_mode=InferenceUncertaintyMode.PARTIAL_CONDITIONAL,
@@ -153,7 +152,7 @@ def test_rejects_invalid_inputs_and_policy():
     bad = evaluate_negative_evidence_conflicts(
         "not_a_sequence",
         expected_claim_direction="sideways",
-        base_mode="conditional",  # type: ignore[arg-type]
+        base_mode="conditional",
         policy="not_a_policy",
     )
     assert bad.is_valid is False
@@ -163,7 +162,7 @@ def test_rejects_invalid_inputs_and_policy():
     bad_item_and_policy = evaluate_negative_evidence_conflicts(
         [NegativeEvidenceSpec(evidence_type="bad_type", target="")],
         policy=NegativeEvidenceConflictPolicy(
-            critical_conflict_severity=True,  # type: ignore[arg-type]
+            critical_conflict_severity=True,
             absence_conflict_threshold=1.5,
             irreproducibility_conflict_threshold=-0.1,
             max_conflicts_before_abstention=0,

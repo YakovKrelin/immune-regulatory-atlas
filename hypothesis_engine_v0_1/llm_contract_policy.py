@@ -234,7 +234,12 @@ def post_validate_llm_contract(
                 f"payload.claims[{idx}].evidence_refs",
                 errors,
             )
-            if c_kind is not None and isinstance(raw_claim.statement, str) and raw_claim.statement.strip() and refs is not None:
+            if (
+                c_kind is not None
+                and isinstance(raw_claim.statement, str)
+                and raw_claim.statement.strip()
+                and refs is not None
+            ):
                 validated_claims.append((c_kind, raw_claim.statement.strip(), refs))
             else:
                 claims_ok = False

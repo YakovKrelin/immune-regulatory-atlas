@@ -183,23 +183,23 @@ def test_post_validate_rejects_malformed_inputs_and_constraints():
     assert any("LLMContractConstraints" in v for v in res_not_constraints.violations)
 
     bad_constraints = LLMContractConstraints(
-        mode="conditional",  # type: ignore[arg-type]
-        causal_status="causal_claim",  # type: ignore[arg-type]
-        should_abstain=1,  # type: ignore[arg-type]
-        has_conflict=0,  # type: ignore[arg-type]
-        forbidden_phrases="not_a_sequence",  # type: ignore[arg-type]
+        mode="conditional",
+        causal_status="causal_claim",
+        should_abstain=1,
+        has_conflict=0,
+        forbidden_phrases="not_a_sequence",
     )
     res_bad_payload = post_validate_llm_contract("not_a_payload", bad_constraints)
     assert res_bad_payload.is_valid is False
     assert len(res_bad_payload.violations) >= 5
 
     malformed_payload = LLMContractPayload(
-        mode="bad_mode",  # type: ignore[arg-type]
-        causal_status="bad_status",  # type: ignore[arg-type]
-        abstained="false",  # type: ignore[arg-type]
+        mode="bad_mode",
+        causal_status="bad_status",
+        abstained="false",
         summary="   ",
-        claims="not_a_seq",  # type: ignore[arg-type]
-        disclosed_limitations="not_a_seq",  # type: ignore[arg-type]
+        claims="not_a_seq",
+        disclosed_limitations="not_a_seq",
     )
     good_constraints = LLMContractConstraints(
         mode=InferenceUncertaintyMode.CONDITIONAL,
@@ -215,9 +215,9 @@ def test_post_validate_rejects_malformed_inputs_and_constraints():
         abstained=False,
         summary="Valid summary.",
         claims=(
-            "not_a_claim_item",  # type: ignore[arg-type]
+            "not_a_claim_item",
             LLMClaimItem(
-                kind="bad_kind",  # type: ignore[arg-type]
+                kind="bad_kind",
                 statement="   ",
                 evidence_refs=("",),
             ),
