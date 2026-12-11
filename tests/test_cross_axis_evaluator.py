@@ -300,3 +300,24 @@ def test_cross_axis_evaluator_cli_entrypoint(tmp_path, monkeypatch, capsys) -> N
     runpy.run_path(str(mod.__file__), run_name="__main__")
     captured = capsys.readouterr()
     assert "\"total_cases\": 0" in captured.out
+
+
+def test_cross_axis_evaluator_yaml_import_fallback(monkeypatch) -> None:
+    import builtins
+    import importlib.util
+    from pathlib import Path
+
+    mod_path = Path("src/immune_regulatory_atlas/cross_axis_evaluator.py")
+    real_import = builtins.__import__
+
+    def _mock_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "yaml":
+            raise ModuleNotFoundError("No module named 'yaml'")
+        return real_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.setattr(builtins, "__import__", _mock_import)
+    spec = importlib.util.spec_from_file_location("cross_axis_evaluator_no_yaml", mod_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.yaml is None

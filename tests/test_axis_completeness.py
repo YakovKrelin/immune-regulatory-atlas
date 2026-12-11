@@ -186,3 +186,33 @@ def test_evaluate_context_completeness() -> None:
     parsed = json.loads(report.to_json())
     assert parsed["total_slots"] == 96
 
+
+
+def test_axis_completeness_validation_errors_and_edge_branches(tmp_path) -> None:
+    import pytest
+    from immune_regulatory_atlas.axis_completeness import _is_explicitly_not_measured
+
+    # Non-dict JSON root -> ValueError (line 32)
+    bad_root = tmp_path / "list_root.json"
+    bad_root.write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON object"):
+        load_recommended_96_factors(bad_root)
+
+    # Missing or non-list axis -> ValueError (line 37)
+    missing_axis = tmp_path / "missing_axis.json"
+    missing_axis.write_text('{"inflammation_core_rules": "not_a_list"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="Missing or invalid factor list"):
+        load_recommended_96_factors(missing_axis)
+
+    # Wrong factor count != 12 -> ValueError (line 40)
+    wrong_count = tmp_path / "wrong_count.json"
+    wrong_count.write_text('{"inflammation_core_rules": ["IL6"]}', encoding="utf-8")
+    with pytest.raises(ValueError, match="exactly 12 factors"):
+        load_recommended_96_factors(wrong_count)
+
+    # Non-None, non-str value in _is_explicitly_not_measured -> False (line 50)
+    assert _is_explicitly_not_measured(1.5) is False
+
+    # Duplicate normalized keys & blank key in observations (branch 126->124)
+    report = evaluate_axis_completeness({"": "UP", "il6": "UP", "IL6": "DOWN"})
+    assert report.axes["inflammation_core_rules"].measured_count == 1
