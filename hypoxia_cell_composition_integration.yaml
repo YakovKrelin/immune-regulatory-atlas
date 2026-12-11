@@ -1,0 +1,137 @@
+module_id: hypoxia_cell_composition_integration
+prefix: HYP_COMP
+axes:
+  - hypoxia
+  - cell_composition
+  - cross_axis
+missing_signal_policy: NOT_MEASURED
+inference_modes:
+  - strict
+  - conservative
+
+factors:
+  # Hypoxia axis factors (HYP_COMP_F01 - HYP_COMP_F05)
+  - id: HYP_COMP_F01
+    axis: hypoxia
+    label: HIF-1alpha stabilization and nuclear transcriptional program
+    on_not_measured: NOT_MEASURED
+  - id: HYP_COMP_F02
+    axis: hypoxia
+    label: HIF-2alpha chronic hypoxic adaptation program
+    on_not_measured: NOT_MEASURED
+  - id: HYP_COMP_F03
+    axis: hypoxia
+    label: Glycolytic shift and lactate accumulation under low oxygen
+    on_not_measured: NOT_MEASURED
+  - id: HYP_COMP_F04
+    axis: hypoxia
+    label: Angiogenic and vascular remodeling drive (VEGF / endothelial stress)
+    on_not_measured: NOT_MEASURED
+  - id: HYP_COMP_F05
+    axis: hypoxia
+    label: Adenosinergic and hypoxic immune-suppression signal (CD39/CD73/A2AR)
+    on_not_measured: NOT_MEASURED
+
+  # Cell composition axis factors (HYP_COMP_F06 - HYP_COMP_F10)
+  - id: HYP_COMP_F06
+    axis: cell_composition
+    label: Tumor-associated macrophage / myeloid lineage proportion and polarization
+    on_not_measured: NOT_MEASURED
+  - id: HYP_COMP_F07
+    axis: cell_composition
+    label: Cytotoxic CD8+ T cell and NK cell effector fraction
+    on_not_measured: NOT_MEASURED
+  - id: HYP_COMP_F08
+    axis: cell_composition
+    label: Regulatory T cell (Treg) and suppressive lymphoid fraction
+    on_not_measured: NOT_MEASURED
+  - id: HYP_COMP_F09
+    axis: cell_composition
+    label: Dendritic cell abundance and antigen-presenting subset balance
+    on_not_measured: NOT_MEASURED
+  - id: HYP_COMP_F10
+    axis: cell_composition
+    label: Stromal / fibroblast and endothelial compartment share
+    on_not_measured: NOT_MEASURED
+
+  # Cross-axis regulatory factors (HYP_COMP_F11 - HYP_COMP_F12)
+  - id: HYP_COMP_F11
+    axis: cross_axis
+    label: Spatial oxygen gradient vs immune cell exclusion or infiltration
+    on_not_measured: NOT_MEASURED
+  - id: HYP_COMP_F12
+    axis: cross_axis
+    label: Metabolic competition between hypoxic cells and infiltrating immune subsets
+    on_not_measured: NOT_MEASURED
+
+hypotheses:
+  - id: HYP_COMP_H01
+    label: Hypoxia-driven immunosuppressive myeloid and Treg remodeling
+    supporting_factors: [HYP_COMP_F01, HYP_COMP_F03, HYP_COMP_F05, HYP_COMP_F06, HYP_COMP_F08, HYP_COMP_F11]
+    inhibiting_factors: [HYP_COMP_F07]
+  - id: HYP_COMP_H02
+    label: Vascular-stromal remodeling under chronic HIF-2alpha signaling
+    supporting_factors: [HYP_COMP_F02, HYP_COMP_F04, HYP_COMP_F10, HYP_COMP_F11]
+    inhibiting_factors: [HYP_COMP_F01]
+  - id: HYP_COMP_H03
+    label: Effector-permissive immune composition despite focal hypoxic stress
+    supporting_factors: [HYP_COMP_F07, HYP_COMP_F09]
+    inhibiting_factors: [HYP_COMP_F05, HYP_COMP_F08, HYP_COMP_F12]
+  - id: HYP_COMP_H04
+    label: Metabolic-lactate exclusion limiting effector infiltration and DC function
+    supporting_factors: [HYP_COMP_F01, HYP_COMP_F03, HYP_COMP_F12]
+    inhibiting_factors: [HYP_COMP_F07, HYP_COMP_F09]
+
+conflicts:
+  - id: HYP_COMP_C01
+    between: [HYP_COMP_F01, HYP_COMP_F07]
+    axes: [hypoxia, cell_composition]
+    description: Strong HIF-1alpha/hypoxic program co-occurs with high cytotoxic CD8+/NK fraction
+  - id: HYP_COMP_C02
+    between: [HYP_COMP_F01, HYP_COMP_F02]
+    axes: [hypoxia, cross_axis]
+    description: Acute HIF-1alpha glycolytic drive conflicts with chronic HIF-2alpha adaptation state
+  - id: HYP_COMP_C03
+    between: [HYP_COMP_F09, HYP_COMP_F12]
+    axes: [cell_composition, cross_axis]
+    description: Preserved dendritic cell abundance conflicts with lactate/metabolic suppression
+  - id: HYP_COMP_C04
+    between: [HYP_COMP_H01, HYP_COMP_H03]
+    axes: [hypoxia, cell_composition, cross_axis]
+    description: Competing immunosuppressive myeloid/Treg remodeling vs effector-permissive composition
+
+measurements:
+  - id: HYP_COMP_M01
+    targets: [HYP_COMP_F01, HYP_COMP_F02, HYP_COMP_F03]
+    assay: HIF-1alpha/HIF-2alpha pathway activity and glycolysis/lactate readout
+  - id: HYP_COMP_M02
+    targets: [HYP_COMP_F06, HYP_COMP_F07, HYP_COMP_F08, HYP_COMP_F09]
+    assay: Deconvolution or cytometry profiling of myeloid, CD8+/NK, Treg, and DC fractions
+  - id: HYP_COMP_M03
+    targets: [HYP_COMP_F04, HYP_COMP_F05, HYP_COMP_F10]
+    assay: Vascular/stromal fraction estimates paired with VEGF and adenosinergic markers
+  - id: HYP_COMP_M04
+    targets: [HYP_COMP_F11, HYP_COMP_F12]
+    assay: Spatial hypoxia-immune colocalization and metabolic competition index
+
+cross_axis_links:
+  - id: HYP_COMP_X01
+    source_axis: hypoxia
+    target_axis: cell_composition
+    relation: modulates
+    factor_refs: [HYP_COMP_F01, HYP_COMP_F05, HYP_COMP_F06, HYP_COMP_F07]
+  - id: HYP_COMP_X02
+    source_axis: cell_composition
+    target_axis: hypoxia
+    relation: modulates
+    factor_refs: [HYP_COMP_F10, HYP_COMP_F04]
+  - id: HYP_COMP_X03
+    source_axis: cross_axis
+    target_axis: cell_composition
+    relation: modulates
+    factor_refs: [HYP_COMP_F11, HYP_COMP_F08, HYP_COMP_F09]
+  - id: HYP_COMP_X04
+    source_axis: cross_axis
+    target_axis: hypoxia
+    relation: modulates
+    factor_refs: [HYP_COMP_F12, HYP_COMP_F03]

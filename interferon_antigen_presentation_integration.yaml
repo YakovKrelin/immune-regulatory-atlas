@@ -1,0 +1,137 @@
+module_id: interferon_antigen_presentation_integration
+prefix: IFN_AGP
+axes:
+  - interferon
+  - antigen_presentation
+  - cross_axis
+missing_signal_policy: NOT_MEASURED
+inference_modes:
+  - strict
+  - conservative
+
+factors:
+  # Interferon axis factors (IFN_AGP_F01 - IFN_AGP_F05)
+  - id: IFN_AGP_F01
+    axis: interferon
+    label: Type I interferon signaling (IFN-alpha/beta via IFNAR1/2)
+    on_not_measured: NOT_MEASURED
+  - id: IFN_AGP_F02
+    axis: interferon
+    label: Type II interferon signaling (IFN-gamma via IFNGR1/2)
+    on_not_measured: NOT_MEASURED
+  - id: IFN_AGP_F03
+    axis: interferon
+    label: STAT1 / IRF1 transcriptional activation drive
+    on_not_measured: NOT_MEASURED
+  - id: IFN_AGP_F04
+    axis: interferon
+    label: Canonical ISG expression program (ISG15, MX1, CXCL9/10)
+    on_not_measured: NOT_MEASURED
+  - id: IFN_AGP_F05
+    axis: interferon
+    label: Negative feedback attenuation via SOCS1, USP18, or PTPN2
+    on_not_measured: NOT_MEASURED
+
+  # Antigen presentation axis factors (IFN_AGP_F06 - IFN_AGP_F10)
+  - id: IFN_AGP_F06
+    axis: antigen_presentation
+    label: MHC Class I heavy chain (HLA-A/B/C) and beta-2-microglobulin expression
+    on_not_measured: NOT_MEASURED
+  - id: IFN_AGP_F07
+    axis: antigen_presentation
+    label: Antigen processing and peptide loading machinery (TAP1/TAP2, tapasin, ERAP1)
+    on_not_measured: NOT_MEASURED
+  - id: IFN_AGP_F08
+    axis: antigen_presentation
+    label: Immunoproteasome subunit induction (PSMB8/LMP7, PSMB9/LMP2, PSMB10/MECL1)
+    on_not_measured: NOT_MEASURED
+  - id: IFN_AGP_F09
+    axis: antigen_presentation
+    label: MHC Class II expression and CIITA transcriptional regulation
+    on_not_measured: NOT_MEASURED
+  - id: IFN_AGP_F10
+    axis: antigen_presentation
+    label: Dendritic cell maturation, costimulation (CD80/CD86/CD40), and cross-presentation
+    on_not_measured: NOT_MEASURED
+
+  # Cross-axis regulatory factors (IFN_AGP_F11 - IFN_AGP_F12)
+  - id: IFN_AGP_F11
+    axis: cross_axis
+    label: Adaptive immune checkpoint counter-regulation (PD-L1 / IDO1) induced by IFN
+    on_not_measured: NOT_MEASURED
+  - id: IFN_AGP_F12
+    axis: cross_axis
+    label: Epigenetic or genetic silencing of antigen presentation despite IFN exposure
+    on_not_measured: NOT_MEASURED
+
+hypotheses:
+  - id: IFN_AGP_H01
+    label: Canonical IFN-driven MHC-I/II and immunoproteasome antigen presentation boost
+    supporting_factors: [IFN_AGP_F02, IFN_AGP_F03, IFN_AGP_F06, IFN_AGP_F07, IFN_AGP_F08, IFN_AGP_F09]
+    inhibiting_factors: [IFN_AGP_F12]
+  - id: IFN_AGP_H02
+    label: Dendritic cell licensing and cross-presentation under Type I/II IFN synergy
+    supporting_factors: [IFN_AGP_F01, IFN_AGP_F02, IFN_AGP_F03, IFN_AGP_F10]
+    inhibiting_factors: [IFN_AGP_F05]
+  - id: IFN_AGP_H03
+    label: Blunted antigen presentation despite interferon activity due to silencing or feedback
+    supporting_factors: [IFN_AGP_F02, IFN_AGP_F04, IFN_AGP_F05, IFN_AGP_F12]
+    inhibiting_factors: [IFN_AGP_F06, IFN_AGP_F07, IFN_AGP_F09]
+  - id: IFN_AGP_H04
+    label: Adaptive immune evasion via IFN-induced checkpoint counter-regulation
+    supporting_factors: [IFN_AGP_F02, IFN_AGP_F03, IFN_AGP_F06, IFN_AGP_F11]
+    inhibiting_factors: [IFN_AGP_F10]
+
+conflicts:
+  - id: IFN_AGP_C01
+    between: [IFN_AGP_F03, IFN_AGP_F06]
+    axes: [interferon, antigen_presentation]
+    description: Strong STAT1/IRF1 interferon drive paired with low or unmeasured MHC-I expression
+  - id: IFN_AGP_C02
+    between: [IFN_AGP_F05, IFN_AGP_F08]
+    axes: [interferon, antigen_presentation]
+    description: Negative feedback attenuation (SOCS1/USP18/PTPN2) conflicts with immunoproteasome induction
+  - id: IFN_AGP_C03
+    between: [IFN_AGP_F06, IFN_AGP_F11]
+    axes: [antigen_presentation, cross_axis]
+    description: Elevated antigen presentation co-occurs with strong PD-L1/IDO1 checkpoint restraint
+  - id: IFN_AGP_C04
+    between: [IFN_AGP_H01, IFN_AGP_H03]
+    axes: [interferon, antigen_presentation, cross_axis]
+    description: Competing canonical presentation boost vs refractory/silenced presentation state
+
+measurements:
+  - id: IFN_AGP_M01
+    targets: [IFN_AGP_F01, IFN_AGP_F02, IFN_AGP_F03, IFN_AGP_F04]
+    assay: IFN-alpha/beta/gamma signaling, pSTAT1/IRF1 activity, and ISG transcript panel
+  - id: IFN_AGP_M02
+    targets: [IFN_AGP_F06, IFN_AGP_F07, IFN_AGP_F08]
+    assay: Surface HLA-I/B2M, TAP1/2 peptide loading, and immunoproteasome subunit readout
+  - id: IFN_AGP_M03
+    targets: [IFN_AGP_F09, IFN_AGP_F10]
+    assay: MHC-II/CIITA expression and DC costimulatory/cross-presentation profiling
+  - id: IFN_AGP_M04
+    targets: [IFN_AGP_F05, IFN_AGP_F11, IFN_AGP_F12]
+    assay: Feedback regulators, PD-L1/IDO1 checkpoint markers, and presentation silencing assay
+
+cross_axis_links:
+  - id: IFN_AGP_X01
+    source_axis: interferon
+    target_axis: antigen_presentation
+    relation: modulates
+    factor_refs: [IFN_AGP_F02, IFN_AGP_F03, IFN_AGP_F06, IFN_AGP_F07, IFN_AGP_F08, IFN_AGP_F09]
+  - id: IFN_AGP_X02
+    source_axis: antigen_presentation
+    target_axis: interferon
+    relation: modulates
+    factor_refs: [IFN_AGP_F10, IFN_AGP_F01, IFN_AGP_F02]
+  - id: IFN_AGP_X03
+    source_axis: cross_axis
+    target_axis: antigen_presentation
+    relation: modulates
+    factor_refs: [IFN_AGP_F12, IFN_AGP_F06, IFN_AGP_F09]
+  - id: IFN_AGP_X04
+    source_axis: cross_axis
+    target_axis: interferon
+    relation: modulates
+    factor_refs: [IFN_AGP_F11, IFN_AGP_F05, IFN_AGP_F03]

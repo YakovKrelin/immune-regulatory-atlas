@@ -1,0 +1,137 @@
+module_id: inflammation_interferon_integration
+prefix: INF_IFN
+axes:
+  - inflammation
+  - interferon
+  - cross_axis
+missing_signal_policy: NOT_MEASURED
+inference_modes:
+  - strict
+  - conservative
+
+factors:
+  # Inflammation axis factors (INF_IFN_F01 - INF_IFN_F06)
+  - id: INF_IFN_F01
+    axis: inflammation
+    label: NF-kB signaling and pro-inflammatory transcriptional baseline
+    on_not_measured: NOT_MEASURED
+  - id: INF_IFN_F02
+    axis: inflammation
+    label: IL-6 expression and acute-phase inflammatory response
+    on_not_measured: NOT_MEASURED
+  - id: INF_IFN_F03
+    axis: inflammation
+    label: NLRP3 inflammasome activity and IL-1beta maturation
+    on_not_measured: NOT_MEASURED
+  - id: INF_IFN_F04
+    axis: inflammation
+    label: Pro-inflammatory myeloid cell infiltration and activation
+    on_not_measured: NOT_MEASURED
+  - id: INF_IFN_F05
+    axis: inflammation
+    label: Chemokine recruitment gradient (CCL2 and CXCL8)
+    on_not_measured: NOT_MEASURED
+  - id: INF_IFN_F06
+    axis: inflammation
+    label: Local tissue stress and DAMP release
+    on_not_measured: NOT_MEASURED
+
+  # Interferon axis factors (INF_IFN_F07 - INF_IFN_F10)
+  - id: INF_IFN_F07
+    axis: interferon
+    label: Type I interferon signaling (IFN-alpha/beta via IFNAR1/2)
+    on_not_measured: NOT_MEASURED
+  - id: INF_IFN_F08
+    axis: interferon
+    label: Type II interferon signaling (IFN-gamma via IFNGR1/2)
+    on_not_measured: NOT_MEASURED
+  - id: INF_IFN_F09
+    axis: interferon
+    label: STAT1, IRF1, and IRF7 phosphorylation and nuclear translocation
+    on_not_measured: NOT_MEASURED
+  - id: INF_IFN_F10
+    axis: interferon
+    label: Canonical ISG induction (ISG15, MX1, IFIT1, CXCL10)
+    on_not_measured: NOT_MEASURED
+
+  # Cross-axis regulatory factors (INF_IFN_F11 - INF_IFN_F12)
+  - id: INF_IFN_F11
+    axis: cross_axis
+    label: Negative feedback via SOCS1 and USP18 on JAK-STAT and inflammation
+    on_not_measured: NOT_MEASURED
+  - id: INF_IFN_F12
+    axis: cross_axis
+    label: Cross-axis STAT1 vs STAT3 / NF-kB balance in tissue context
+    on_not_measured: NOT_MEASURED
+
+hypotheses:
+  - id: INF_IFN_H01
+    label: Synergistic inflammation-interferon amplification
+    supporting_factors: [INF_IFN_F01, INF_IFN_F05, INF_IFN_F07, INF_IFN_F08, INF_IFN_F09, INF_IFN_F10]
+    inhibiting_factors: [INF_IFN_F11]
+  - id: INF_IFN_H02
+    label: Interferon-driven containment of inflammasome and acute inflammation
+    supporting_factors: [INF_IFN_F07, INF_IFN_F08, INF_IFN_F09, INF_IFN_F11]
+    inhibiting_factors: [INF_IFN_F02, INF_IFN_F03]
+  - id: INF_IFN_H03
+    label: Uncoupled inflammation without sustained ISG response
+    supporting_factors: [INF_IFN_F01, INF_IFN_F03, INF_IFN_F06, INF_IFN_F12]
+    inhibiting_factors: [INF_IFN_F09, INF_IFN_F10]
+  - id: INF_IFN_H04
+    label: Chronic STAT1/STAT3 cross-axis imbalance under partial feedback
+    supporting_factors: [INF_IFN_F02, INF_IFN_F04, INF_IFN_F08, INF_IFN_F11, INF_IFN_F12]
+    inhibiting_factors: []
+
+conflicts:
+  - id: INF_IFN_C01
+    between: [INF_IFN_F09, INF_IFN_F11]
+    axes: [interferon, cross_axis]
+    description: Active STAT1/IRF1 drive conflicts with SOCS1/USP18 negative feedback
+  - id: INF_IFN_C02
+    between: [INF_IFN_F03, INF_IFN_F07]
+    axes: [inflammation, interferon]
+    description: NLRP3/IL-1beta activation conflicts with Type I/II interferon suppression
+  - id: INF_IFN_C03
+    between: [INF_IFN_F05, INF_IFN_F09]
+    axes: [inflammation, interferon]
+    description: Chemokine recruitment elevated while STAT1/IRF1 core is unconfirmed or NOT_MEASURED
+  - id: INF_IFN_C04
+    between: [INF_IFN_H01, INF_IFN_H02]
+    axes: [inflammation, interferon, cross_axis]
+    description: Threshold ambiguity between synergistic amplification and feedback containment
+
+measurements:
+  - id: INF_IFN_M01
+    targets: [INF_IFN_F01, INF_IFN_F05, INF_IFN_F10]
+    assay: Transcript panel for ISG15, MX1, CXCL10, and NF-kB/chemokine targets
+  - id: INF_IFN_M02
+    targets: [INF_IFN_F09, INF_IFN_F11]
+    assay: Phospho-STAT1 / IRF1 assay paired with SOCS1 and USP18 expression
+  - id: INF_IFN_M03
+    targets: [INF_IFN_F02, INF_IFN_F03, INF_IFN_F07, INF_IFN_F08]
+    assay: Inflammasome/IL-1beta and IL-6 readout across IFN I/II signaling states
+  - id: INF_IFN_M04
+    targets: [INF_IFN_F04, INF_IFN_F06, INF_IFN_F12]
+    assay: Myeloid/DAMP profiling and STAT1/STAT3 cross-axis balance assay
+
+cross_axis_links:
+  - id: INF_IFN_X01
+    source_axis: interferon
+    target_axis: inflammation
+    relation: modulates
+    factor_refs: [INF_IFN_F09, INF_IFN_F03]
+  - id: INF_IFN_X02
+    source_axis: inflammation
+    target_axis: interferon
+    relation: modulates
+    factor_refs: [INF_IFN_F01, INF_IFN_F10]
+  - id: INF_IFN_X03
+    source_axis: cross_axis
+    target_axis: interferon
+    relation: inhibits
+    factor_refs: [INF_IFN_F11, INF_IFN_F09]
+  - id: INF_IFN_X04
+    source_axis: cross_axis
+    target_axis: inflammation
+    relation: modulates
+    factor_refs: [INF_IFN_F12, INF_IFN_F02]
