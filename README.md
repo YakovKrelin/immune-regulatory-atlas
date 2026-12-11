@@ -58,3 +58,11 @@ Recommended development setup on Windows (PowerShell / VS Code) using the local 
 Set-Location "C:\Users\Yakov Krelin\Documents\Immune Regulatory Atlas"
 
 ```
+
+---
+
+## Core Documentation (Days 25-29)
+
+- **Architecture Overview:** [`docs/core/architecture.md`](docs/core/architecture.md) — dual-path layout (`hypothesis_engine_v0_1/` and `src/bioos/`) and 7-layer contract evaluation (`multi_layer_integration.py`).
+- **Evidence Layer:** [`docs/core/evidence_layer.md`](docs/core/evidence_layer.md) — evidence records, scoring/calibration, negative evidence tracking, and citation enforcement.
+- **Perturbation Layer:** [`docs/core/perturbation_layer.md`](docs/core/perturbation_layer.md) — perturbation validation, `CausalClaimStatus` gating, and causal-claim restrictions in LLM contracts.
