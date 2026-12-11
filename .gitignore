@@ -24,3 +24,4 @@ reports/
 
 # Local backup artifacts
 backups/
+logs/
