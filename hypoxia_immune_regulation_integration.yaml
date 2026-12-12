@@ -1,0 +1,138 @@
+module_id: hypoxia_immune_regulation_integration
+prefix: HYP_IMMREG
+axes:
+  - hypoxia
+  - cell_composition
+  - immune_regulation
+  - cross_axis
+missing_signal_policy: NOT_MEASURED
+inference_modes:
+  - strict
+  - conservative
+
+factors:
+  # Hypoxia and cell composition factors (HYP_IMMREG_F01 - HYP_IMMREG_F06)
+  - id: HYP_IMMREG_F01
+    axis: hypoxia
+    label: HIF-1alpha and HIF-2alpha hypoxic transcriptional drive
+    on_not_measured: NOT_MEASURED
+  - id: HYP_IMMREG_F02
+    axis: hypoxia
+    label: Glycolytic lactate accumulation and extracellular acidification
+    on_not_measured: NOT_MEASURED
+  - id: HYP_IMMREG_F03
+    axis: hypoxia
+    label: Extracellular adenosine generation and A2AR signaling (CD39/CD73/ADORA2A)
+    on_not_measured: NOT_MEASURED
+  - id: HYP_IMMREG_F04
+    axis: cell_composition
+    label: Suppressive myeloid (TAM/MDSC) and Treg infiltration fraction
+    on_not_measured: NOT_MEASURED
+  - id: HYP_IMMREG_F05
+    axis: cell_composition
+    label: Cytotoxic CD8+ T cell and NK cell spatial exclusion or depletion
+    on_not_measured: NOT_MEASURED
+  - id: HYP_IMMREG_F06
+    axis: cell_composition
+    label: Dendritic cell subset balance and stromal/vascular barrier density
+    on_not_measured: NOT_MEASURED
+
+  # Immune regulation factors (HYP_IMMREG_F07 - HYP_IMMREG_F10)
+  - id: HYP_IMMREG_F07
+    axis: immune_regulation
+    label: Inhibitory immune checkpoint engagement (PD-1/PD-L1, CTLA-4, LAG-3, TIGIT)
+    on_not_measured: NOT_MEASURED
+  - id: HYP_IMMREG_F08
+    axis: immune_regulation
+    label: Anti-inflammatory cytokine and metabolic restraint (IL-10, TGF-beta, IDO1)
+    on_not_measured: NOT_MEASURED
+  - id: HYP_IMMREG_F09
+    axis: immune_regulation
+    label: Specialized pro-resolving mediators (SPMs) and efferocytic tissue clearance
+    on_not_measured: NOT_MEASURED
+  - id: HYP_IMMREG_F10
+    axis: immune_regulation
+    label: Regulatory T cell (Foxp3+ Treg) and tolerogenic APC suppressive capacity
+    on_not_measured: NOT_MEASURED
+
+  # Cross-axis regulatory factors (HYP_IMMREG_F11 - HYP_IMMREG_F12)
+  - id: HYP_IMMREG_F11
+    axis: cross_axis
+    label: Hypoxic-metabolic reinforcement of checkpoint and Treg suppression
+    on_not_measured: NOT_MEASURED
+  - id: HYP_IMMREG_F12
+    axis: cross_axis
+    label: Tissue oxygenation recovery vs resolution-checkpoint setpoint shift
+    on_not_measured: NOT_MEASURED
+
+hypotheses:
+  - id: HYP_IMMREG_H01
+    label: Hypoxia-driven myeloid/Treg and checkpoint immunosuppression excluding effectors
+    supporting_factors: [HYP_IMMREG_F01, HYP_IMMREG_F02, HYP_IMMREG_F03, HYP_IMMREG_F04, HYP_IMMREG_F07, HYP_IMMREG_F10, HYP_IMMREG_F11]
+    inhibiting_factors: [HYP_IMMREG_F05]
+  - id: HYP_IMMREG_H02
+    label: Metabolic-adenosinergic restraint paired with TGF-beta/IL-10 tolerance
+    supporting_factors: [HYP_IMMREG_F02, HYP_IMMREG_F03, HYP_IMMREG_F08, HYP_IMMREG_F11]
+    inhibiting_factors: [HYP_IMMREG_F09]
+  - id: HYP_IMMREG_H03
+    label: Pro-resolving efferocytic homeostasis without chronic checkpoint exhaustion
+    supporting_factors: [HYP_IMMREG_F06, HYP_IMMREG_F09, HYP_IMMREG_F12]
+    inhibiting_factors: [HYP_IMMREG_F01, HYP_IMMREG_F04, HYP_IMMREG_F07]
+  - id: HYP_IMMREG_H04
+    label: Stromal-hypoxic exclusion with partial regulatory buffering
+    supporting_factors: [HYP_IMMREG_F01, HYP_IMMREG_F05, HYP_IMMREG_F06, HYP_IMMREG_F10, HYP_IMMREG_F12]
+    inhibiting_factors: [HYP_IMMREG_F08]
+
+conflicts:
+  - id: HYP_IMMREG_C01
+    between: [HYP_IMMREG_F03, HYP_IMMREG_F09]
+    axes: [hypoxia, immune_regulation]
+    description: Adenosinergic hypoxic stress conflicts with pro-resolving homeostatic clearance
+  - id: HYP_IMMREG_C02
+    between: [HYP_IMMREG_F05, HYP_IMMREG_F10]
+    axes: [cell_composition, immune_regulation]
+    description: Effector T/NK exclusion conflicts with active Treg/tolerogenic APC restraint
+  - id: HYP_IMMREG_C03
+    between: [HYP_IMMREG_F02, HYP_IMMREG_F12]
+    axes: [hypoxia, cross_axis]
+    description: Persistent lactate/acidosis conflicts with oxygenation and setpoint recovery
+  - id: HYP_IMMREG_C04
+    between: [HYP_IMMREG_H01, HYP_IMMREG_H03]
+    axes: [hypoxia, cell_composition, immune_regulation, cross_axis]
+    description: Opposing states between hypoxic immune suppression and pro-resolving homeostasis
+
+measurements:
+  - id: HYP_IMMREG_M01
+    targets: [HYP_IMMREG_F01, HYP_IMMREG_F02, HYP_IMMREG_F03, HYP_IMMREG_F11]
+    assay: Hypoxia/HIF target panel, lactate/pH readout, and CD39/CD73/ADORA2A profiling
+  - id: HYP_IMMREG_M02
+    targets: [HYP_IMMREG_F04, HYP_IMMREG_F05, HYP_IMMREG_F06]
+    assay: Spatial/multiplex immune composition and myeloid/lymphoid/stromal quantification
+  - id: HYP_IMMREG_M03
+    targets: [HYP_IMMREG_F07, HYP_IMMREG_F08, HYP_IMMREG_F10]
+    assay: Checkpoint ligand/receptor and Treg/IL-10/TGF-beta/IDO1 regulatory assay
+  - id: HYP_IMMREG_M04
+    targets: [HYP_IMMREG_F09, HYP_IMMREG_F12]
+    assay: Pro-resolving lipid mediator/efferocytosis assay and cross-axis recovery panel
+
+cross_axis_links:
+  - id: HYP_IMMREG_X01
+    source_axis: hypoxia
+    target_axis: immune_regulation
+    relation: modulates
+    factor_refs: [HYP_IMMREG_F01, HYP_IMMREG_F02, HYP_IMMREG_F03, HYP_IMMREG_F07, HYP_IMMREG_F08]
+  - id: HYP_IMMREG_X02
+    source_axis: cell_composition
+    target_axis: immune_regulation
+    relation: modulates
+    factor_refs: [HYP_IMMREG_F04, HYP_IMMREG_F05, HYP_IMMREG_F06, HYP_IMMREG_F10]
+  - id: HYP_IMMREG_X03
+    source_axis: immune_regulation
+    target_axis: cell_composition
+    relation: inhibits
+    factor_refs: [HYP_IMMREG_F07, HYP_IMMREG_F10, HYP_IMMREG_F05]
+  - id: HYP_IMMREG_X04
+    source_axis: cross_axis
+    target_axis: hypoxia
+    relation: modulates
+    factor_refs: [HYP_IMMREG_F11, HYP_IMMREG_F12, HYP_IMMREG_F01]
