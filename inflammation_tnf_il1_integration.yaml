@@ -1,0 +1,140 @@
+module_id: inflammation_tnf_il1_integration
+prefix: INF_TNF
+axes:
+  - inflammation
+  - tnf_signaling
+  - il1_signaling
+  - cross_axis
+missing_signal_policy: NOT_MEASURED
+inference_modes:
+  - strict
+  - conservative
+
+factors:
+  # Inflammation axis factors (INF_TNF_F01 - INF_TNF_F04)
+  - id: INF_TNF_F01
+    axis: inflammation
+    label: Canonical NF-kB activation and pro-inflammatory gene program
+    on_not_measured: NOT_MEASURED
+  - id: INF_TNF_F02
+    axis: inflammation
+    label: Pro-inflammatory chemokine induction (CCL2, CXCL1, CXCL8)
+    on_not_measured: NOT_MEASURED
+  - id: INF_TNF_F03
+    axis: inflammation
+    label: Myeloid recruitment and endothelial adhesion molecule expression
+    on_not_measured: NOT_MEASURED
+  - id: INF_TNF_F04
+    axis: inflammation
+    label: Acute-phase fever and systemic inflammatory response (IL-6 / CRP)
+    on_not_measured: NOT_MEASURED
+
+  # TNF signaling axis factors (INF_TNF_F05 - INF_TNF_F08)
+  - id: INF_TNF_F05
+    axis: tnf_signaling
+    label: Soluble TNF vs transmembrane TNF signaling via TNFR1 and TNFR2
+    on_not_measured: NOT_MEASURED
+  - id: INF_TNF_F06
+    axis: tnf_signaling
+    label: TRADD/RIPK1 complex I survival vs complex II apoptotic/necroptotic switch
+    on_not_measured: NOT_MEASURED
+  - id: INF_TNF_F07
+    axis: tnf_signaling
+    label: MAPK (JNK/p38) and AP-1 activation downstream of TNF
+    on_not_measured: NOT_MEASURED
+  - id: INF_TNF_F08
+    axis: tnf_signaling
+    label: Shedding and decoy regulation of TNF (TACE/ADAM17 and soluble TNFRs)
+    on_not_measured: NOT_MEASURED
+
+  # IL-1 signaling axis factors (INF_TNF_F09 - INF_TNF_F11)
+  - id: INF_TNF_F09
+    axis: il1_signaling
+    label: Inflammasome priming and active IL-1beta / IL-18 processing
+    on_not_measured: NOT_MEASURED
+  - id: INF_TNF_F10
+    axis: il1_signaling
+    label: IL-1R1 / MyD88 / IRAK1-4 / TRAF6 signaling cascade
+    on_not_measured: NOT_MEASURED
+  - id: INF_TNF_F11
+    axis: il1_signaling
+    label: IL-1Ra and IL-1R2 decoy-mediated restraint of IL-1 signaling
+    on_not_measured: NOT_MEASURED
+
+  # Cross-axis regulatory factor (INF_TNF_F12)
+  - id: INF_TNF_F12
+    axis: cross_axis
+    label: Cross-axis feedback and resolution balance between TNF and IL-1 modules
+    on_not_measured: NOT_MEASURED
+
+hypotheses:
+  - id: INF_TNF_H01
+    label: Cooperative TNF-IL1 amplification driving sustained tissue inflammation
+    supporting_factors: [INF_TNF_F01, INF_TNF_F02, INF_TNF_F05, INF_TNF_F07, INF_TNF_F09, INF_TNF_F10]
+    inhibiting_factors: [INF_TNF_F08, INF_TNF_F11]
+  - id: INF_TNF_H02
+    label: TNF-dominant stress and cell-death switch with limited IL-1 drive
+    supporting_factors: [INF_TNF_F05, INF_TNF_F06, INF_TNF_F07]
+    inhibiting_factors: [INF_TNF_F09, INF_TNF_F10]
+  - id: INF_TNF_H03
+    label: Inflammasome/IL-1-driven inflammation under attenuated TNF signaling
+    supporting_factors: [INF_TNF_F03, INF_TNF_F04, INF_TNF_F09, INF_TNF_F10]
+    inhibiting_factors: [INF_TNF_F05, INF_TNF_F08]
+  - id: INF_TNF_H04
+    label: Decoy-buffered resolution and cross-axis dampening of inflammation
+    supporting_factors: [INF_TNF_F08, INF_TNF_F11, INF_TNF_F12]
+    inhibiting_factors: [INF_TNF_F01, INF_TNF_F02, INF_TNF_F09]
+
+conflicts:
+  - id: INF_TNF_C01
+    between: [INF_TNF_F06, INF_TNF_F01]
+    axes: [tnf_signaling, inflammation]
+    description: Pro-death complex II / stress trajectory conflicts with sustained NF-kB survival program
+  - id: INF_TNF_C02
+    between: [INF_TNF_F05, INF_TNF_F09]
+    axes: [tnf_signaling, il1_signaling]
+    description: High TNF signaling paired with low or unmeasured IL-1beta processing
+  - id: INF_TNF_C03
+    between: [INF_TNF_F09, INF_TNF_F11]
+    axes: [il1_signaling, cross_axis]
+    description: Active IL-1beta processing conflicts with elevated IL-1Ra/IL-1R2 decoy restraint
+  - id: INF_TNF_C04
+    between: [INF_TNF_H01, INF_TNF_H04]
+    axes: [inflammation, tnf_signaling, il1_signaling, cross_axis]
+    description: Competing amplification and decoy-mediated resolution signals across axes
+
+measurements:
+  - id: INF_TNF_M01
+    targets: [INF_TNF_F01, INF_TNF_F02, INF_TNF_F05, INF_TNF_F07]
+    assay: Transcriptomic and cytokine panel for NF-kB, chemokines, and TNF/MAPK axis
+  - id: INF_TNF_M02
+    targets: [INF_TNF_F09, INF_TNF_F10, INF_TNF_F11]
+    assay: Mature IL-1beta / IL-18, MyD88/IRAK activity, and IL-1Ra/IL-1R2 decoy levels
+  - id: INF_TNF_M03
+    targets: [INF_TNF_F03, INF_TNF_F04, INF_TNF_F06]
+    assay: Myeloid/endothelial adhesion markers paired with RIPK1/cell-death pathway readout
+  - id: INF_TNF_M04
+    targets: [INF_TNF_F08, INF_TNF_F12]
+    assay: Soluble TNFR / ADAM17 shedding and cross-axis resolution balance assay
+
+cross_axis_links:
+  - id: INF_TNF_X01
+    source_axis: tnf_signaling
+    target_axis: inflammation
+    relation: modulates
+    factor_refs: [INF_TNF_F05, INF_TNF_F01, INF_TNF_F02]
+  - id: INF_TNF_X02
+    source_axis: il1_signaling
+    target_axis: inflammation
+    relation: modulates
+    factor_refs: [INF_TNF_F09, INF_TNF_F10, INF_TNF_F04]
+  - id: INF_TNF_X03
+    source_axis: tnf_signaling
+    target_axis: il1_signaling
+    relation: modulates
+    factor_refs: [INF_TNF_F05, INF_TNF_F07, INF_TNF_F09]
+  - id: INF_TNF_X04
+    source_axis: cross_axis
+    target_axis: inflammation
+    relation: modulates
+    factor_refs: [INF_TNF_F12, INF_TNF_F08, INF_TNF_F11]

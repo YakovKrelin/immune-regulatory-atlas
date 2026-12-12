@@ -1,0 +1,137 @@
+module_id: immune_regulation_inflammation_integration
+prefix: IMM_INF
+axes:
+  - immune_regulation
+  - inflammation
+  - cross_axis
+missing_signal_policy: NOT_MEASURED
+inference_modes:
+  - strict
+  - conservative
+
+factors:
+  # Immune regulation axis factors (IMM_INF_F01 - IMM_INF_F05)
+  - id: IMM_INF_F01
+    axis: immune_regulation
+    label: Foxp3+ regulatory T cell (Treg) suppressive activity and CTLA-4/IL-10 drive
+    on_not_measured: NOT_MEASURED
+  - id: IMM_INF_F02
+    axis: immune_regulation
+    label: Inhibitory checkpoint signaling (PD-1/PD-L1, TIM-3, LAG-3, TIGIT)
+    on_not_measured: NOT_MEASURED
+  - id: IMM_INF_F03
+    axis: immune_regulation
+    label: TGF-beta and IL-10 anti-inflammatory cytokine circuit
+    on_not_measured: NOT_MEASURED
+  - id: IMM_INF_F04
+    axis: immune_regulation
+    label: Specialized pro-resolving mediators (SPMs) and efferocytic clearance
+    on_not_measured: NOT_MEASURED
+  - id: IMM_INF_F05
+    axis: immune_regulation
+    label: Myeloid-derived suppressor cell (MDSC) and tolerogenic DC restraint
+    on_not_measured: NOT_MEASURED
+
+  # Inflammation axis factors (IMM_INF_F06 - IMM_INF_F10)
+  - id: IMM_INF_F06
+    axis: inflammation
+    label: NF-kB and AP-1 pro-inflammatory transcriptional activation
+    on_not_measured: NOT_MEASURED
+  - id: IMM_INF_F07
+    axis: inflammation
+    label: Inflammasome activation and mature IL-1beta / IL-18 release
+    on_not_measured: NOT_MEASURED
+  - id: IMM_INF_F08
+    axis: inflammation
+    label: Acute inflammatory cytokine and chemokine surge (TNF, IL-6, CCL2, CXCL8)
+    on_not_measured: NOT_MEASURED
+  - id: IMM_INF_F09
+    axis: inflammation
+    label: Effector leukocyte recruitment and tissue-damaging ROS/protease load
+    on_not_measured: NOT_MEASURED
+  - id: IMM_INF_F10
+    axis: inflammation
+    label: Persistent tissue injury and DAMP-driven inflammatory amplification
+    on_not_measured: NOT_MEASURED
+
+  # Cross-axis regulatory factors (IMM_INF_F11 - IMM_INF_F12)
+  - id: IMM_INF_F11
+    axis: cross_axis
+    label: Set-point shift between immune tolerance/resolution and active inflammation
+    on_not_measured: NOT_MEASURED
+  - id: IMM_INF_F12
+    axis: cross_axis
+    label: Checkpoint-restraint vs tissue-damage feedback balance across axes
+    on_not_measured: NOT_MEASURED
+
+hypotheses:
+  - id: IMM_INF_H01
+    label: Active inflammation outpacing regulatory checkpoints and resolution
+    supporting_factors: [IMM_INF_F06, IMM_INF_F07, IMM_INF_F08, IMM_INF_F09, IMM_INF_F10]
+    inhibiting_factors: [IMM_INF_F01, IMM_INF_F03, IMM_INF_F04]
+  - id: IMM_INF_H02
+    label: Resolution and immune-regulatory containment restoring homeostasis
+    supporting_factors: [IMM_INF_F01, IMM_INF_F03, IMM_INF_F04, IMM_INF_F11]
+    inhibiting_factors: [IMM_INF_F06, IMM_INF_F07, IMM_INF_F08]
+  - id: IMM_INF_H03
+    label: Checkpoint- or MDSC-enforced immune suppression under residual inflammatory cues
+    supporting_factors: [IMM_INF_F02, IMM_INF_F03, IMM_INF_F05, IMM_INF_F12]
+    inhibiting_factors: [IMM_INF_F09]
+  - id: IMM_INF_H04
+    label: Dysregulated regulatory-inflammatory oscillation with impaired clearance
+    supporting_factors: [IMM_INF_F01, IMM_INF_F02, IMM_INF_F07, IMM_INF_F10, IMM_INF_F11, IMM_INF_F12]
+    inhibiting_factors: [IMM_INF_F04]
+
+conflicts:
+  - id: IMM_INF_C01
+    between: [IMM_INF_F01, IMM_INF_F08]
+    axes: [immune_regulation, inflammation]
+    description: High Treg/IL-10 regulatory activity conflicts with acute inflammatory cytokine surge
+  - id: IMM_INF_C02
+    between: [IMM_INF_F04, IMM_INF_F10]
+    axes: [immune_regulation, inflammation]
+    description: Efferocytic/SPM resolution program conflicts with persistent DAMP/tissue injury
+  - id: IMM_INF_C03
+    between: [IMM_INF_F02, IMM_INF_F09]
+    axes: [immune_regulation, inflammation, cross_axis]
+    description: Strong inhibitory checkpoint restraint co-occurs with active effector recruitment
+  - id: IMM_INF_C04
+    between: [IMM_INF_H01, IMM_INF_H02]
+    axes: [immune_regulation, inflammation, cross_axis]
+    description: Competing unrestrained inflammation vs active resolution state across axes
+
+measurements:
+  - id: IMM_INF_M01
+    targets: [IMM_INF_F01, IMM_INF_F02, IMM_INF_F03, IMM_INF_F05]
+    assay: Regulatory T cell/MDSC profiling, checkpoint panel, and IL-10/TGF-beta readout
+  - id: IMM_INF_M02
+    targets: [IMM_INF_F06, IMM_INF_F07, IMM_INF_F08]
+    assay: NF-kB/AP-1 activity, inflammasome/IL-1beta, and TNF/IL-6/chemokine panel
+  - id: IMM_INF_M03
+    targets: [IMM_INF_F04, IMM_INF_F09, IMM_INF_F10]
+    assay: Efferocytosis/SPM resolution markers paired with leukocyte/ROS and DAMP readouts
+  - id: IMM_INF_M04
+    targets: [IMM_INF_F11, IMM_INF_F12]
+    assay: Cross-axis regulatory set-point and checkpoint-vs-damage balance assessment
+
+cross_axis_links:
+  - id: IMM_INF_X01
+    source_axis: immune_regulation
+    target_axis: inflammation
+    relation: inhibits
+    factor_refs: [IMM_INF_F01, IMM_INF_F03, IMM_INF_F04, IMM_INF_F06, IMM_INF_F08]
+  - id: IMM_INF_X02
+    source_axis: inflammation
+    target_axis: immune_regulation
+    relation: modulates
+    factor_refs: [IMM_INF_F08, IMM_INF_F10, IMM_INF_F02, IMM_INF_F05]
+  - id: IMM_INF_X03
+    source_axis: cross_axis
+    target_axis: immune_regulation
+    relation: modulates
+    factor_refs: [IMM_INF_F11, IMM_INF_F12, IMM_INF_F01, IMM_INF_F02]
+  - id: IMM_INF_X04
+    source_axis: cross_axis
+    target_axis: inflammation
+    relation: modulates
+    factor_refs: [IMM_INF_F11, IMM_INF_F12, IMM_INF_F07, IMM_INF_F09]

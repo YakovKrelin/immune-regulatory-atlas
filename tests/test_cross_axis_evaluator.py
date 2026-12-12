@@ -131,3 +131,193 @@ def test_dataset_payload_includes_cross_axis_guard_summary() -> None:
     assert payload["cross_axis"]["enabled"] is True
     assert payload["cross_axis"]["definitive"] is False
     assert payload["cross_axis"]["outcome"] == "abstention"
+
+
+def test_cross_axis_evaluator_additional_branches(tmp_path) -> None:
+    mod, _ = _load_evaluator_module()
+
+    assert mod.is_missing_or_tbd("   ") is True
+    assert mod.is_missing_or_tbd("1%") is False
+
+    edges_with_rules = [
+        {
+            "id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+            "default_sign": "unknown",
+            "default_on_sign": "hard_abstention",
+            "sign_by_context": [
+                {
+                    "organism": "human",
+                    "cell_type": "t_cell",
+                    "order": "hypoxia_then_LPS",
+                    "oxygen_level": "1%",
+                    "sign": "suppress",
+                    "on_sign": "downgrade_to_weak",
+                },
+                {
+                    "organism": ["human", "mouse"],
+                    "cell_type": "macrophage",
+                    "order": "hypoxia_then_LPS",
+                    "oxygen_level": "1%",
+                    "sign": "suppress",
+                    "on_sign": "downgrade_to_weak",
+                },
+            ],
+        },
+        {
+            "id": "EDGE_TNF_NFKB__HYPOXIA__CROSS_MODULATION",
+            "default_sign": "positive",
+            "default_on_sign": "conditional_inference",
+        },
+    ]
+
+    missing_edge = mod.resolve_edge_policy(edges_with_rules, "EDGE_DOES_NOT_EXIST", {})
+    assert missing_edge["found"] is False
+
+    # Mismatched organism / cell_type / oxygen_level in sign_by_context
+    fallback_ctx = mod.resolve_edge_policy(
+        edges_with_rules,
+        "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+        {"organism": "rat", "cell_type": "macrophage", "order": "hypoxia_then_LPS", "oxygen_level": "5%"},
+    )
+    assert fallback_ctx["sign"] == "unknown"
+
+    # HARD_ABSTENTION mode
+    res_hard = mod.evaluate_case_with_yaml(
+        {
+            "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+            "context": {"organism": "human", "cell_type": "macrophage", "order": "hypoxia_then_LPS", "oxygen_level": "1%", "timepoint": "6h"},
+            "axis_modes": {"a": "HARD_ABSTENTION", "b": "CONDITIONAL_INFERENCE"},
+        },
+        edges_with_rules,
+    )
+    assert res_hard["reason"] == "axis_hard_abstention"
+
+    # Context matching branches: order mismatch, cell_type mismatch, oxygen_level mismatch, organism None
+    assert mod.resolve_edge_policy(
+        edges_with_rules,
+        "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+        {"organism": "human", "cell_type": "macrophage", "order": "LPS_then_hypoxia", "oxygen_level": "1%"},
+    )["sign"] == "unknown"
+    assert mod.resolve_edge_policy(
+        edges_with_rules,
+        "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+        {"organism": "human", "cell_type": "other_cell", "order": "hypoxia_then_LPS", "oxygen_level": "1%"},
+    )["sign"] == "unknown"
+    assert mod.resolve_edge_policy(
+        edges_with_rules,
+        "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+        {"organism": "human", "cell_type": "macrophage", "order": "hypoxia_then_LPS", "oxygen_level": "10%"},
+    )["sign"] == "unknown"
+    assert mod.resolve_edge_policy(
+        edges_with_rules,
+        "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+        {"organism": None, "cell_type": "macrophage", "order": "hypoxia_then_LPS", "oxygen_level": "1%"},
+    )["sign"] == "suppress"
+
+    # Non-numeric oxygen_level + unrecognized order on IL6_ORDER edge when sign is known
+    known_order_edges = [
+        {
+            "id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+            "default_sign": "suppress",
+            "default_on_sign": "downgrade_to_weak",
+        }
+    ]
+    res_order = mod.evaluate_case_with_yaml(
+        {
+            "edge_id": "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER",
+            "context": {"organism": "human", "cell_type": "macrophage", "order": "other_order", "oxygen_level": "hypoxic_chamber", "timepoint": "6h"},
+            "axis_modes": {"a": "CONDITIONAL_INFERENCE", "b": "CONDITIONAL_INFERENCE"},
+        },
+        known_order_edges,
+    )
+    assert res_order["reason"] == "unrecognized_order"
+
+    # RNA-only transcript co-elevation on TNF_NFKB hypoxia edge
+    res_tnf_hyp = mod.evaluate_case_with_yaml(
+        {
+            "edge_id": "EDGE_TNF_NFKB__HYPOXIA__CROSS_MODULATION",
+            "context": {"organism": "human", "cell_type": "macrophage", "order": "hypoxia_then_LPS", "oxygen_level": "1%", "timepoint": "6h"},
+            "axis_modes": {"a": "CONDITIONAL_INFERENCE", "b": "CONDITIONAL_INFERENCE"},
+            "observations": [{"entity": "TNF", "assay": "rna_seq"}],
+        },
+        edges_with_rules,
+    )
+    assert res_tnf_hyp["outcome"] == "non_separable"
+    assert res_tnf_hyp["reason"] == "transcript_co_elevation_without_perturbation"
+
+    # run_benchmark with a false definitive mismatch
+    yaml_file = tmp_path / "edges.yaml"
+    cases_file = tmp_path / "cases.json"
+    yaml_file.write_text('cross_axis_edges:\n  - id: "EDGE_TNF_NFKB__HYPOXIA__CROSS_MODULATION"\n    default_sign: "positive"\n', encoding="utf-8")
+    cases_file.write_text(
+        '{"cases": [{"edge_id": "EDGE_TNF_NFKB__HYPOXIA__CROSS_MODULATION", "expected_outcome": "edge_triggered", '
+        '"context": {"organism": "human", "cell_type": "macrophage", "order": "hypoxia_then_LPS", "oxygen_level": "1%", "timepoint": "6h"}, '
+        '"axis_modes": {"a": "CONDITIONAL_INFERENCE", "b": "CONDITIONAL_INFERENCE"}, '
+        '"observations": [{"entity": "TNF", "assay": "rna_seq"}]}]}',
+        encoding="utf-8",
+    )
+    bench = mod.run_benchmark(yaml_file, cases_file)
+    assert bench["total_cases"] == 1
+    assert bench["exact_matches"] == 0
+    assert bench["false_definitive_claims"] == 0
+
+    # run_benchmark with a false definitive claim (definitive=True when expected != "edge_triggered")
+    false_def_cases = tmp_path / "false_def_cases.json"
+    false_def_cases.write_text(
+        '{"cases": [{"edge_id": "EDGE_TNF_NFKB__HYPOXIA__CROSS_MODULATION", "expected_outcome": "abstention", '
+        '"context": {"organism": "human", "cell_type": "macrophage", "order": "hypoxia_then_LPS", "oxygen_level": "1%", "timepoint": "6h"}, '
+        '"axis_modes": {"a": "CONDITIONAL_INFERENCE", "b": "CONDITIONAL_INFERENCE"}, '
+        '"observations": [{"entity": "TNF", "assay": "protein"}]}]}',
+        encoding="utf-8",
+    )
+    bench_fd = mod.run_benchmark(yaml_file, false_def_cases)
+    assert bench_fd["false_definitive_claims"] == 1
+
+    # JSON fallback branch when yaml module is None
+    json_edges_file = tmp_path / "edges.json"
+    json_edges_file.write_text('{"cross_axis_edges": [{"id": "E1"}]}', encoding="utf-8")
+    orig_yaml = mod.yaml
+    try:
+        mod.yaml = None
+        loaded_from_json = mod.load_cross_axis_edges(json_edges_file)
+        assert len(loaded_from_json) == 1
+    finally:
+        mod.yaml = orig_yaml
+
+
+def test_cross_axis_evaluator_cli_entrypoint(tmp_path, monkeypatch, capsys) -> None:
+    import runpy
+    import sys
+
+    mod, _ = _load_evaluator_module()
+
+    yaml_file = tmp_path / "cli_edges.yaml"
+    cases_file = tmp_path / "cli_cases.json"
+    yaml_file.write_text('cross_axis_edges: []\n', encoding="utf-8")
+    cases_file.write_text('{"cases": []}\n', encoding="utf-8")
+
+    monkeypatch.setattr(sys, "argv", ["cross_axis_evaluator.py", str(yaml_file), str(cases_file)])
+    runpy.run_path(str(mod.__file__), run_name="__main__")
+    captured = capsys.readouterr()
+    assert "\"total_cases\": 0" in captured.out
+
+
+def test_cross_axis_evaluator_yaml_import_fallback(monkeypatch) -> None:
+    import builtins
+    import importlib.util
+    from pathlib import Path
+
+    mod_path = Path("src/immune_regulatory_atlas/cross_axis_evaluator.py")
+    real_import = builtins.__import__
+
+    def _mock_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "yaml":
+            raise ModuleNotFoundError("No module named 'yaml'")
+        return real_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.setattr(builtins, "__import__", _mock_import)
+    spec = importlib.util.spec_from_file_location("cross_axis_evaluator_no_yaml", mod_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.yaml is None
