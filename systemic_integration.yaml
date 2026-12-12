@@ -1,0 +1,137 @@
+module_id: systemic_integration
+prefix: SYS_INT
+axes:
+  - immune_regulation
+  - systemic_homeostasis
+  - cross_axis
+missing_signal_policy: NOT_MEASURED
+inference_modes:
+  - strict
+  - conservative
+
+factors:
+  # Immune regulation axis factors (SYS_INT_F01 - SYS_INT_F05)
+  - id: SYS_INT_F01
+    axis: immune_regulation
+    label: Circulating Foxp3+ regulatory T cell (Treg) pool and peripheral tolerance tone
+    on_not_measured: NOT_MEASURED
+  - id: SYS_INT_F02
+    axis: immune_regulation
+    label: Systemic inhibitory checkpoint receptor and soluble ligand balance (sPD-L1, CTLA-4, TIGIT)
+    on_not_measured: NOT_MEASURED
+  - id: SYS_INT_F03
+    axis: immune_regulation
+    label: Endocrine-immune IL-10 and TGF-beta systemic anti-inflammatory buffering
+    on_not_measured: NOT_MEASURED
+  - id: SYS_INT_F04
+    axis: immune_regulation
+    label: Myeloid-derived suppressor cell (MDSC) mobilization and trained-tolerance restraint
+    on_not_measured: NOT_MEASURED
+  - id: SYS_INT_F05
+    axis: immune_regulation
+    label: Resolution mediator tone (SPMs) and systemic efferocytic clearance capacity
+    on_not_measured: NOT_MEASURED
+
+  # Systemic homeostasis axis factors (SYS_INT_F06 - SYS_INT_F10)
+  - id: SYS_INT_F06
+    axis: systemic_homeostasis
+    label: Hypothalamic-pituitary-adrenal (HPA) cortisol and sympathetic catecholamine signaling
+    on_not_measured: NOT_MEASURED
+  - id: SYS_INT_F07
+    axis: systemic_homeostasis
+    label: Circadian clock synchronization of leukocyte trafficking and cytokine periodicity
+    on_not_measured: NOT_MEASURED
+  - id: SYS_INT_F08
+    axis: systemic_homeostasis
+    label: Systemic metabolic-energetic state (insulin sensitivity, adipokine/ketone balance)
+    on_not_measured: NOT_MEASURED
+  - id: SYS_INT_F09
+    axis: systemic_homeostasis
+    label: Gut-barrier integrity and microbiota-derived SCFA/endotoxin systemic signaling
+    on_not_measured: NOT_MEASURED
+  - id: SYS_INT_F10
+    axis: systemic_homeostasis
+    label: Hepatic acute-phase response and systemic inflammaging cytokine burden (IL-6, CRP, TNF)
+    on_not_measured: NOT_MEASURED
+
+  # Cross-axis regulatory factors (SYS_INT_F11 - SYS_INT_F12)
+  - id: SYS_INT_F11
+    axis: cross_axis
+    label: Neuroendocrine-immune setpoint coupling vs chronic stress desensitization
+    on_not_measured: NOT_MEASURED
+  - id: SYS_INT_F12
+    axis: cross_axis
+    label: Multi-organ metabolic-barrier reserve vs systemic inflammatory spillover
+    on_not_measured: NOT_MEASURED
+
+hypotheses:
+  - id: SYS_INT_H01
+    label: Coordinated neuroendocrine and circadian gating maintaining systemic immune tolerance
+    supporting_factors: [SYS_INT_F01, SYS_INT_F03, SYS_INT_F05, SYS_INT_F06, SYS_INT_F07, SYS_INT_F11]
+    inhibiting_factors: [SYS_INT_F10]
+  - id: SYS_INT_H02
+    label: Metabolic-barrier breakdown and hepatic acute-phase spillover driving systemic inflammation
+    supporting_factors: [SYS_INT_F08, SYS_INT_F09, SYS_INT_F10, SYS_INT_F12]
+    inhibiting_factors: [SYS_INT_F01, SYS_INT_F05]
+  - id: SYS_INT_H03
+    label: Chronic HPA/catecholamine stress and MDSC expansion enforcing systemic immune suppression
+    supporting_factors: [SYS_INT_F02, SYS_INT_F04, SYS_INT_F06, SYS_INT_F11]
+    inhibiting_factors: [SYS_INT_F07]
+  - id: SYS_INT_H04
+    label: Circadian-metabolic desynchronization destabilizing peripheral regulatory checkpoints
+    supporting_factors: [SYS_INT_F02, SYS_INT_F07, SYS_INT_F08, SYS_INT_F09, SYS_INT_F11, SYS_INT_F12]
+    inhibiting_factors: [SYS_INT_F03]
+
+conflicts:
+  - id: SYS_INT_C01
+    between: [SYS_INT_F01, SYS_INT_F10]
+    axes: [immune_regulation, systemic_homeostasis]
+    description: Robust peripheral Treg tolerance tone conflicts with elevated systemic IL-6/CRP acute-phase load
+  - id: SYS_INT_C02
+    between: [SYS_INT_F05, SYS_INT_F09]
+    axes: [immune_regulation, systemic_homeostasis]
+    description: Active SPM resolution and clearance conflicts with persistent gut-barrier endotoxemia
+  - id: SYS_INT_C03
+    between: [SYS_INT_F06, SYS_INT_F11]
+    axes: [systemic_homeostasis, cross_axis]
+    description: Acute HPA glucocorticoid signaling conflicts with glucocorticoid-resistant cross-axis desensitization
+  - id: SYS_INT_C04
+    between: [SYS_INT_H01, SYS_INT_H02]
+    axes: [immune_regulation, systemic_homeostasis, cross_axis]
+    description: Competing homeostatic neuroendocrine-immune gating vs multi-organ inflammatory spillover
+
+measurements:
+  - id: SYS_INT_M01
+    targets: [SYS_INT_F01, SYS_INT_F02, SYS_INT_F04]
+    assay: Peripheral blood Treg/MDSC immunophenotyping and soluble checkpoint receptor panel
+  - id: SYS_INT_M02
+    targets: [SYS_INT_F03, SYS_INT_F05, SYS_INT_F10]
+    assay: Serum IL-10, TGF-beta, specialized pro-resolving mediators, hs-CRP, and IL-6/TNF multiplex assay
+  - id: SYS_INT_M03
+    targets: [SYS_INT_F06, SYS_INT_F07, SYS_INT_F08, SYS_INT_F09]
+    assay: Diurnal cortisol/catecholamine curve, HOMA-IR/adipokine panel, and plasma zonulin/LPS/SCFA profile
+  - id: SYS_INT_M04
+    targets: [SYS_INT_F11, SYS_INT_F12]
+    assay: Cross-axis glucocorticoid sensitivity assay paired with composite systemic barrier-reserve index
+
+cross_axis_links:
+  - id: SYS_INT_X01
+    source_axis: immune_regulation
+    target_axis: systemic_homeostasis
+    relation: modulates
+    factor_refs: [SYS_INT_F01, SYS_INT_F03, SYS_INT_F05, SYS_INT_F08, SYS_INT_F10]
+  - id: SYS_INT_X02
+    source_axis: systemic_homeostasis
+    target_axis: immune_regulation
+    relation: modulates
+    factor_refs: [SYS_INT_F06, SYS_INT_F07, SYS_INT_F09, SYS_INT_F01, SYS_INT_F04]
+  - id: SYS_INT_X03
+    source_axis: cross_axis
+    target_axis: immune_regulation
+    relation: modulates
+    factor_refs: [SYS_INT_F11, SYS_INT_F12, SYS_INT_F02, SYS_INT_F04]
+  - id: SYS_INT_X04
+    source_axis: cross_axis
+    target_axis: systemic_homeostasis
+    relation: modulates
+    factor_refs: [SYS_INT_F11, SYS_INT_F12, SYS_INT_F06, SYS_INT_F10]

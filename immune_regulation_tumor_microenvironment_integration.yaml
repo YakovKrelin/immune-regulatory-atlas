@@ -1,0 +1,137 @@
+module_id: immune_regulation_tumor_microenvironment_integration
+prefix: IMM_TME
+axes:
+  - immune_regulation
+  - tumor_microenvironment
+  - cross_axis
+missing_signal_policy: NOT_MEASURED
+inference_modes:
+  - strict
+  - conservative
+
+factors:
+  # Immune regulation axis factors (IMM_TME_F01 - IMM_TME_F05)
+  - id: IMM_TME_F01
+    axis: immune_regulation
+    label: Foxp3+ regulatory T cell (Treg) accumulation and CTLA-4 suppression
+    on_not_measured: NOT_MEASURED
+  - id: IMM_TME_F02
+    axis: immune_regulation
+    label: Inhibitory immune checkpoint expression and T-cell exhaustion (PD-1, LAG-3, TIM-3)
+    on_not_measured: NOT_MEASURED
+  - id: IMM_TME_F03
+    axis: immune_regulation
+    label: Immunosuppressive cytokine circuit (TGF-beta, IL-10, adenosine/CD39-CD73)
+    on_not_measured: NOT_MEASURED
+  - id: IMM_TME_F04
+    axis: immune_regulation
+    label: Tolerogenic dendritic cell and MDSC-mediated effector T-cell inhibition
+    on_not_measured: NOT_MEASURED
+  - id: IMM_TME_F05
+    axis: immune_regulation
+    label: Metabolic immune restraint (IDO1 tryptophan depletion and L-arginine deprivation)
+    on_not_measured: NOT_MEASURED
+
+  # Tumor microenvironment axis factors (IMM_TME_F06 - IMM_TME_F10)
+  - id: IMM_TME_F06
+    axis: tumor_microenvironment
+    label: Cancer-associated fibroblast (CAF) extracellular matrix remodeling and barrier
+    on_not_measured: NOT_MEASURED
+  - id: IMM_TME_F07
+    axis: tumor_microenvironment
+    label: Tumor-associated macrophage (TAM) polarization and protumorigenic trophic signaling
+    on_not_measured: NOT_MEASURED
+  - id: IMM_TME_F08
+    axis: tumor_microenvironment
+    label: Abnormal tumor vasculature, VEGF drive, and impaired T-cell extravasation
+    on_not_measured: NOT_MEASURED
+  - id: IMM_TME_F09
+    axis: tumor_microenvironment
+    label: Tumor cell MHC-I downregulation, antigen loss, and PD-L1 immune evasion
+    on_not_measured: NOT_MEASURED
+  - id: IMM_TME_F10
+    axis: tumor_microenvironment
+    label: Acidic, nutrient-depleted, and hypoxic niche stress within the tumor bed
+    on_not_measured: NOT_MEASURED
+
+  # Cross-axis regulatory factors (IMM_TME_F11 - IMM_TME_F12)
+  - id: IMM_TME_F11
+    axis: cross_axis
+    label: Physical exclusion vs intratumoral immune infiltration balance
+    on_not_measured: NOT_MEASURED
+  - id: IMM_TME_F12
+    axis: cross_axis
+    label: Immunosuppressive niche reinforcement vs cytotoxic immune pressure
+    on_not_measured: NOT_MEASURED
+
+hypotheses:
+  - id: IMM_TME_H01
+    label: Stromal and vascular exclusion restricting effector immune entry into the tumor
+    supporting_factors: [IMM_TME_F06, IMM_TME_F08, IMM_TME_F11]
+    inhibiting_factors: [IMM_TME_F09]
+  - id: IMM_TME_H02
+    label: Checkpoint- and metabolic-enforced T-cell dysfunction within an inflamed or stressed niche
+    supporting_factors: [IMM_TME_F02, IMM_TME_F05, IMM_TME_F09, IMM_TME_F10, IMM_TME_F12]
+    inhibiting_factors: [IMM_TME_F01]
+  - id: IMM_TME_H03
+    label: Treg/MDSC and TAM-driven immunosuppressive remodeling sustaining tumor persistence
+    supporting_factors: [IMM_TME_F01, IMM_TME_F03, IMM_TME_F04, IMM_TME_F07, IMM_TME_F12]
+    inhibiting_factors: [IMM_TME_F08]
+  - id: IMM_TME_H04
+    label: Niche metabolic and matrix stress reinforcing immune tolerance across axes
+    supporting_factors: [IMM_TME_F03, IMM_TME_F06, IMM_TME_F10, IMM_TME_F11, IMM_TME_F12]
+    inhibiting_factors: [IMM_TME_F02, IMM_TME_F05]
+
+conflicts:
+  - id: IMM_TME_C01
+    between: [IMM_TME_F02, IMM_TME_F09]
+    axes: [immune_regulation, tumor_microenvironment]
+    description: Active checkpoint-engaged T-cell recognition conflicts with tumor MHC-I/antigen loss
+  - id: IMM_TME_C02
+    between: [IMM_TME_F03, IMM_TME_F08]
+    axes: [immune_regulation, tumor_microenvironment]
+    description: Immunosuppressive cytokine/adenosine restraint conflicts with VEGF-driven vascular remodeling
+  - id: IMM_TME_C03
+    between: [IMM_TME_F06, IMM_TME_F11]
+    axes: [tumor_microenvironment, cross_axis]
+    description: Dense CAF matrix barrier conflicts with uninhibited intratumoral immune infiltration
+  - id: IMM_TME_C04
+    between: [IMM_TME_H01, IMM_TME_H02]
+    axes: [immune_regulation, tumor_microenvironment, cross_axis]
+    description: Competing immune-excluded stromal barrier vs intratumoral checkpoint/metabolic dysfunction
+
+measurements:
+  - id: IMM_TME_M01
+    targets: [IMM_TME_F01, IMM_TME_F02, IMM_TME_F04]
+    assay: Multiplex immunophenotyping or spatial transcriptomics of Tregs, MDSCs, and checkpoint receptors
+  - id: IMM_TME_M02
+    targets: [IMM_TME_F03, IMM_TME_F05, IMM_TME_F10]
+    assay: Targeted metabolomics/LC-MS for kynurenine/arginine/adenosine paired with TGF-beta/IL-10 and niche pH/oxygenation
+  - id: IMM_TME_M03
+    targets: [IMM_TME_F06, IMM_TME_F07, IMM_TME_F08]
+    assay: Spatial profiling of alpha-SMA/FAP CAFs, CD31/VEGF vasculature, and TAM polarization markers
+  - id: IMM_TME_M04
+    targets: [IMM_TME_F09, IMM_TME_F11, IMM_TME_F12]
+    assay: Tumor HLA/MHC-I and PD-L1 expression paired with spatial infiltration and immune-restraint indices
+
+cross_axis_links:
+  - id: IMM_TME_X01
+    source_axis: immune_regulation
+    target_axis: tumor_microenvironment
+    relation: modulates
+    factor_refs: [IMM_TME_F01, IMM_TME_F03, IMM_TME_F07, IMM_TME_F09]
+  - id: IMM_TME_X02
+    source_axis: tumor_microenvironment
+    target_axis: immune_regulation
+    relation: inhibits
+    factor_refs: [IMM_TME_F06, IMM_TME_F08, IMM_TME_F10, IMM_TME_F02, IMM_TME_F05]
+  - id: IMM_TME_X03
+    source_axis: cross_axis
+    target_axis: immune_regulation
+    relation: modulates
+    factor_refs: [IMM_TME_F11, IMM_TME_F12, IMM_TME_F02, IMM_TME_F04]
+  - id: IMM_TME_X04
+    source_axis: cross_axis
+    target_axis: tumor_microenvironment
+    relation: modulates
+    factor_refs: [IMM_TME_F11, IMM_TME_F12, IMM_TME_F06, IMM_TME_F08]
