@@ -10,75 +10,75 @@ inference_modes:
   - conservative
 
 factors:
-  # Axis A factors (D49_IMM_F01 - D49_IMM_F06)
+  # Inflammation axis factors (D49_IMM_F01 - D49_IMM_F06)
   - id: D49_IMM_F01
     axis: inflammation
-    label: TODO factor 01 label on inflammation
+    label: NF-kappaB and AP-1 pro-inflammatory transcriptional activation
     on_not_measured: NOT_MEASURED
   - id: D49_IMM_F02
     axis: inflammation
-    label: TODO factor 02 label on inflammation
+    label: NLRP3 inflammasome assembly and IL-1beta/IL-18 maturation
     on_not_measured: NOT_MEASURED
   - id: D49_IMM_F03
     axis: inflammation
-    label: TODO factor 03 label on inflammation
+    label: Pro-inflammatory cytokine surge (TNF, IL-6, IL-12/IL-23)
     on_not_measured: NOT_MEASURED
   - id: D49_IMM_F04
     axis: inflammation
-    label: TODO factor 04 label on inflammation
+    label: Chemokine gradient and leukocyte recruitment (CCL2, CXCL8, CXCL10)
     on_not_measured: NOT_MEASURED
   - id: D49_IMM_F05
     axis: inflammation
-    label: TODO factor 05 label on inflammation
+    label: Reactive oxygen and nitrogen species (ROS/RNS) oxidative burst
     on_not_measured: NOT_MEASURED
   - id: D49_IMM_F06
     axis: inflammation
-    label: TODO factor 06 label on inflammation
+    label: Endothelial activation and vascular adhesion molecule upregulation
     on_not_measured: NOT_MEASURED
 
-  # Axis B factors (D49_IMM_F07 - D49_IMM_F10)
+  # Immune regulation axis factors (D49_IMM_F07 - D49_IMM_F10)
   - id: D49_IMM_F07
     axis: immune_regulation
-    label: TODO factor 07 label on immune_regulation
+    label: Inhibitory checkpoint signaling and T-cell exhaustion brake (PD-1/CTLA-4/LAG-3)
     on_not_measured: NOT_MEASURED
   - id: D49_IMM_F08
     axis: immune_regulation
-    label: TODO factor 08 label on immune_regulation
+    label: Immunoregulatory cytokine and metabolic restraint (IL-10, TGF-beta, IDO1)
     on_not_measured: NOT_MEASURED
   - id: D49_IMM_F09
     axis: immune_regulation
-    label: TODO factor 09 label on immune_regulation
+    label: Specialized pro-resolving lipid mediators (resolvins, protectins, maresins)
     on_not_measured: NOT_MEASURED
   - id: D49_IMM_F10
     axis: immune_regulation
-    label: TODO factor 10 label on immune_regulation
+    label: Foxp3+ regulatory T cell and tolerogenic myeloid suppression
     on_not_measured: NOT_MEASURED
 
   # Cross-axis regulatory factors (D49_IMM_F11 - D49_IMM_F12)
   - id: D49_IMM_F11
     axis: cross_axis
-    label: TODO cross-axis regulatory factor 11
+    label: Negative-feedback transcriptional and cytokine dampening (SOCS/IL-1Ra/A20)
     on_not_measured: NOT_MEASURED
   - id: D49_IMM_F12
     axis: cross_axis
-    label: TODO cross-axis regulatory factor 12
+    label: Resolution-to-homeostasis setpoint transition and tissue repair
     on_not_measured: NOT_MEASURED
 
 hypotheses:
   - id: D49_IMM_H01
-    label: TODO hypothesis 01 label
+    label: Transcriptional and checkpoint-gated inflammatory restraint
     supporting_factors: [D49_IMM_F01, D49_IMM_F07, D49_IMM_F11]
     inhibiting_factors: [D49_IMM_F08]
   - id: D49_IMM_H02
-    label: TODO hypothesis 02 label
+    label: Pro-resolving lipid and cross-axis dampening counter-regulating inflammasome/cytokine drive
     supporting_factors: [D49_IMM_F07, D49_IMM_F09, D49_IMM_F12]
     inhibiting_factors: [D49_IMM_F02, D49_IMM_F03]
   - id: D49_IMM_H03
-    label: TODO hypothesis 03 label
+    label: Acute chemokine-driven leukocyte recruitment and vascular activation unopposed by resolution
     supporting_factors: [D49_IMM_F01, D49_IMM_F04, D49_IMM_F06]
     inhibiting_factors: [D49_IMM_F09, D49_IMM_F10]
   - id: D49_IMM_H04
-    label: TODO hypothesis 04 label
+    label: Oxidative stress coupled with regulatory and homeostatic setpoint adaptation
     supporting_factors: [D49_IMM_F05, D49_IMM_F08, D49_IMM_F11, D49_IMM_F12]
     inhibiting_factors: []
 
@@ -86,33 +86,33 @@ conflicts:
   - id: D49_IMM_C01
     between: [D49_IMM_F01, D49_IMM_F08]
     axes: [inflammation, immune_regulation]
-    description: TODO conflict 01 description
+    description: Sustained NF-kappaB/AP-1 inflammatory drive conflicts with IL-10/TGF-beta/IDO1 immunoregulatory restraint
   - id: D49_IMM_C02
     between: [D49_IMM_F03, D49_IMM_F09]
     axes: [inflammation, immune_regulation]
-    description: TODO conflict 02 description
+    description: Active pro-inflammatory cytokine signaling conflicts with specialized pro-resolving mediator resolution program
   - id: D49_IMM_C03
     between: [D49_IMM_F05, D49_IMM_F11]
     axes: [inflammation, cross_axis]
-    description: TODO conflict 03 description
+    description: Persistent ROS/RNS oxidative stress conflicts with cross-axis negative-feedback dampening
   - id: D49_IMM_C04
     between: [D49_IMM_H01, D49_IMM_H02]
     axes: [inflammation, immune_regulation, cross_axis]
-    description: TODO conflict 04 description
+    description: Competing regulatory regimes between checkpoint/NF-kappaB restraint and SPM/setpoint resolution
 
 measurements:
   - id: D49_IMM_M01
     targets: [D49_IMM_F01, D49_IMM_F02, D49_IMM_F07]
-    assay: TODO assay 01 description
+    assay: Phospho-NF-kappaB/AP-1 and inflammasome/IL-1beta readout paired with inhibitory checkpoint receptor profiling
   - id: D49_IMM_M02
     targets: [D49_IMM_F08, D49_IMM_F09, D49_IMM_F11]
-    assay: TODO assay 02 description
+    assay: Multiplex cytokine/IDO1 and targeted LC-MS/MS lipid mediator panel with SOCS/negative-feedback expression
   - id: D49_IMM_M03
     targets: [D49_IMM_F03, D49_IMM_F04, D49_IMM_F10]
-    assay: TODO assay 03 description
+    assay: Inflammatory cytokine/chemokine panel paired with flow or spatial profiling of Foxp3+ Treg and tolerogenic myeloid subsets
   - id: D49_IMM_M04
     targets: [D49_IMM_F05, D49_IMM_F06, D49_IMM_F12]
-    assay: TODO assay 04 description
+    assay: ROS/RNS redox and endothelial activation markers combined with tissue-repair and homeostasis setpoint readouts
 
 cross_axis_links:
   - id: D49_IMM_X01
