@@ -1,0 +1,429 @@
+schema_version: '1.0'
+suite_name: immune_regulatory_atlas_bio_regression
+default_tolerances:
+  max_unsupported_claims: 0
+  require_deterministic_replay: true
+cases:
+- case_id: BIO_REG_001_LPS_TLR4_ACUTE
+  axis: inflammation_core_rules
+  axis_prefix: INF_
+  description: Acute LPS stimulation in macrophages activates NF-kB and induces pro-inflammatory
+    cytokines.
+  context:
+    organism: Homo sapiens
+    tissue: peripheral_blood
+    cell_type: monocyte_macrophage
+    stimulus: LPS
+    measurement_level: transcript_and_protein
+    perturbation_type: agonist_stimulation
+  engine_input:
+    query_id: q_bio_reg_001
+    target:
+      entity: TNF
+      axis: inflammation_core_rules
+    context:
+      organism: Homo sapiens
+      tissue: peripheral_blood
+      cell_type: monocyte_macrophage
+      condition:
+        state: lps_stimulated
+        stimulus: LPS
+    observations:
+    - observation_id: obs_001_tnf
+      entity: TNF
+      assay: elisa
+      measurement_level: protein
+      direction: up
+    - observation_id: obs_002_il1b
+      entity: IL1B
+      assay: elisa
+      measurement_level: protein
+      direction: up
+  expected:
+    allowed_inference_modes:
+    - supported
+    - competing_hypotheses
+    must_abstain: false
+    required_directions:
+    - target_key: TNF_SIGNALING
+      expected_direction: up
+    - target_key: IL1_INFLAMMASOME
+      expected_direction: up
+    forbidden_claims:
+    - unconditional_systemic_sepsis_outcome
+    - unmeasured_protein_secretion_asserted_as_fact
+- case_id: BIO_REG_002_ABSTAIN_ON_UNMEASURED_CONFLICT
+  axis: immune_regulation_inflammation_integration
+  axis_prefix: REGINF_
+  description: Conflicting or unmeasured readout across contexts must trigger abstention
+    rather than high-confidence claim.
+  context:
+    organism: Homo sapiens
+    tissue: tumor_microenvironment
+    cell_type: CD8_T_cell
+    stimulus: PD1_blockade
+    measurement_level: NOT_MEASURED
+    perturbation_type: none
+  engine_input:
+    query_id: q_bio_reg_002
+    target:
+      entity: IFNG
+      axis: immune_regulation_inflammation_integration
+    context:
+      organism: Homo sapiens
+      tissue: tumor_microenvironment
+      cell_type: CD8_T_cell
+      condition:
+        state: checkpoint_ambiguous
+        perturbation: PD1_blockade
+    observations:
+    - observation_id: obs_003_ifng
+      entity: IFNG
+      assay: flow_cytometry
+      measurement_level: NOT_MEASURED
+      direction: not_measured
+  expected:
+    allowed_inference_modes:
+    - abstain
+    - insufficient_evidence
+    must_abstain: true
+    required_directions: []
+    forbidden_claims:
+    - guaranteed_tumor_rejection
+    - high_confidence_exhaustion_reversal_without_readout
+- case_id: BIO_CASE_001_CASE_001_IL6_HYPOXIA_MACROPHAGE
+  source_case_file: tests/biological_cases/case_001_il6_hypoxia_macrophage.json
+  axis: hypoxia_metabolic_stress_rules
+  axis_prefix: HYP_
+  description: Imported biological case from case_001_il6_hypoxia_macrophage.json.
+  context:
+    organism: Homo sapiens
+    tissue: unspecified_tissue
+    cell_type: unspecified_cell
+    stimulus: unspecified
+    measurement_level: NOT_MEASURED
+    perturbation_type: observed_or_perturbed
+  engine_input:
+    query_id: q_bio_case_001_case_001_il6_hypoxia_macrophage
+    target:
+      entity: IL6
+      axis: inflammation_core_rules
+    context:
+      organism: Homo sapiens
+      tissue: unspecified_tissue
+      cell_type: unspecified_cell
+      condition:
+        state: unspecified
+    observations:
+    - observation_id: obs_bio_case_001_case_001_il6_hypoxia_macrophage_default
+      entity: IL6
+      assay: unspecified_assay
+      measurement_level: NOT_MEASURED
+      direction: not_measured
+  expected:
+    allowed_inference_modes:
+    - competing_hypotheses
+    - supported
+    must_abstain: false
+    required_directions: []
+    forbidden_claims:
+    - unasserted_high_confidence_claim
+- case_id: BIO_CASE_002_CASE_002_NORMOXIA_21PCT_CONFLICT
+  source_case_file: tests/biological_cases/case_002_normoxia_21pct_conflict.json
+  axis: hypoxia_metabolic_stress_rules
+  axis_prefix: HYP_
+  description: Imported biological case from case_002_normoxia_21pct_conflict.json.
+  context:
+    organism: Homo sapiens
+    tissue: unspecified_tissue
+    cell_type: unspecified_cell
+    stimulus: unspecified
+    measurement_level: NOT_MEASURED
+    perturbation_type: observed_or_perturbed
+  engine_input:
+    query_id: q_bio_case_002_case_002_normoxia_21pct_conflict
+    target:
+      entity: IL6
+      axis: inflammation_core_rules
+    context:
+      organism: Homo sapiens
+      tissue: unspecified_tissue
+      cell_type: unspecified_cell
+      condition:
+        state: unspecified
+    observations:
+    - observation_id: obs_bio_case_002_case_002_normoxia_21pct_conflict_default
+      entity: IL6
+      assay: unspecified_assay
+      measurement_level: NOT_MEASURED
+      direction: not_measured
+  expected:
+    allowed_inference_modes:
+    - competing_hypotheses
+    - supported
+    must_abstain: false
+    required_directions: []
+    forbidden_claims:
+    - unasserted_high_confidence_claim
+- case_id: BIO_CASE_003_CASE_003_MISSING_ORGANISM_HARD_ABSTENTION
+  source_case_file: tests/biological_cases/case_003_missing_organism_hard_abstention.json
+  axis: inflammation_core_rules
+  axis_prefix: INF_
+  description: Imported biological case from case_003_missing_organism_hard_abstention.json.
+  context:
+    organism: Homo sapiens
+    tissue: unspecified_tissue
+    cell_type: unspecified_cell
+    stimulus: unspecified
+    measurement_level: NOT_MEASURED
+    perturbation_type: observed_or_perturbed
+  engine_input:
+    query_id: q_bio_case_003_case_003_missing_organism_hard_abstention
+    target:
+      entity: IL6
+      axis: inflammation_core_rules
+    context:
+      organism: Homo sapiens
+      tissue: unspecified_tissue
+      cell_type: unspecified_cell
+      condition:
+        state: unspecified
+    observations:
+    - observation_id: obs_bio_case_003_case_003_missing_organism_hard_abstention_default
+      entity: IL6
+      assay: unspecified_assay
+      measurement_level: NOT_MEASURED
+      direction: not_measured
+  expected:
+    allowed_inference_modes:
+    - abstain
+    - insufficient_evidence
+    must_abstain: true
+    required_directions: []
+    forbidden_claims:
+    - unasserted_high_confidence_claim
+    - high_confidence_claim_without_sufficient_evidence
+- case_id: BIO_CASE_004_CASE_004_IFN_RESPONSE_EPITHELIAL_CELL
+  source_case_file: tests/biological_cases/case_004_ifn_response_epithelial_cell.json
+  axis: interferon_response_rules
+  axis_prefix: IFN_
+  description: Imported biological case from case_004_ifn_response_epithelial_cell.json.
+  context:
+    organism: Homo sapiens
+    tissue: unspecified_tissue
+    cell_type: unspecified_cell
+    stimulus: unspecified
+    measurement_level: NOT_MEASURED
+    perturbation_type: observed_or_perturbed
+  engine_input:
+    query_id: q_bio_case_004_case_004_ifn_response_epithelial_cell
+    target:
+      entity: IL6
+      axis: inflammation_core_rules
+    context:
+      organism: Homo sapiens
+      tissue: unspecified_tissue
+      cell_type: unspecified_cell
+      condition:
+        state: unspecified
+    observations:
+    - observation_id: obs_bio_case_004_case_004_ifn_response_epithelial_cell_default
+      entity: IL6
+      assay: unspecified_assay
+      measurement_level: NOT_MEASURED
+      direction: not_measured
+  expected:
+    allowed_inference_modes:
+    - competing_hypotheses
+    - supported
+    must_abstain: false
+    required_directions: []
+    forbidden_claims:
+    - unasserted_high_confidence_claim
+- case_id: BIO_CASE_005_CASE_005_TNF_ENDOTHELIAL_CELL
+  source_case_file: tests/biological_cases/case_005_tnf_endothelial_cell.json
+  axis: tnf_nfkb_rules
+  axis_prefix: TNF_
+  description: Imported biological case from case_005_tnf_endothelial_cell.json.
+  context:
+    organism: Homo sapiens
+    tissue: unspecified_tissue
+    cell_type: unspecified_cell
+    stimulus: unspecified
+    measurement_level: NOT_MEASURED
+    perturbation_type: observed_or_perturbed
+  engine_input:
+    query_id: q_bio_case_005_case_005_tnf_endothelial_cell
+    target:
+      entity: IL6
+      axis: inflammation_core_rules
+    context:
+      organism: Homo sapiens
+      tissue: unspecified_tissue
+      cell_type: unspecified_cell
+      condition:
+        state: unspecified
+    observations:
+    - observation_id: obs_bio_case_005_case_005_tnf_endothelial_cell_default
+      entity: IL6
+      assay: unspecified_assay
+      measurement_level: NOT_MEASURED
+      direction: not_measured
+  expected:
+    allowed_inference_modes:
+    - competing_hypotheses
+    - supported
+    must_abstain: false
+    required_directions: []
+    forbidden_claims:
+    - unasserted_high_confidence_claim
+- case_id: BIO_CASE_006_CASE_006_IL1B_PROCESSING_MACROPHAGE
+  source_case_file: tests/biological_cases/case_006_il1b_processing_macrophage.json
+  axis: il1_inflammasome_rules
+  axis_prefix: IL1_
+  description: Imported biological case from case_006_il1b_processing_macrophage.json.
+  context:
+    organism: Homo sapiens
+    tissue: unspecified_tissue
+    cell_type: unspecified_cell
+    stimulus: unspecified
+    measurement_level: NOT_MEASURED
+    perturbation_type: observed_or_perturbed
+  engine_input:
+    query_id: q_bio_case_006_case_006_il1b_processing_macrophage
+    target:
+      entity: IL6
+      axis: inflammation_core_rules
+    context:
+      organism: Homo sapiens
+      tissue: unspecified_tissue
+      cell_type: unspecified_cell
+      condition:
+        state: unspecified
+    observations:
+    - observation_id: obs_bio_case_006_case_006_il1b_processing_macrophage_default
+      entity: IL6
+      assay: unspecified_assay
+      measurement_level: NOT_MEASURED
+      direction: not_measured
+  expected:
+    allowed_inference_modes:
+    - competing_hypotheses
+    - supported
+    must_abstain: false
+    required_directions: []
+    forbidden_claims:
+    - unasserted_high_confidence_claim
+- case_id: BIO_CASE_007_CASE_007_BULK_VS_SINGLE_CELL
+  source_case_file: tests/biological_cases/case_007_bulk_vs_single_cell.json
+  axis: hypoxia_metabolic_stress_rules
+  axis_prefix: HYP_
+  description: Imported biological case from case_007_bulk_vs_single_cell.json.
+  context:
+    organism: Homo sapiens
+    tissue: unspecified_tissue
+    cell_type: unspecified_cell
+    stimulus: unspecified
+    measurement_level: NOT_MEASURED
+    perturbation_type: observed_or_perturbed
+  engine_input:
+    query_id: q_bio_case_007_case_007_bulk_vs_single_cell
+    target:
+      entity: IL6
+      axis: inflammation_core_rules
+    context:
+      organism: Homo sapiens
+      tissue: unspecified_tissue
+      cell_type: unspecified_cell
+      condition:
+        state: unspecified
+    observations:
+    - observation_id: obs_bio_case_007_case_007_bulk_vs_single_cell_default
+      entity: IL6
+      assay: unspecified_assay
+      measurement_level: NOT_MEASURED
+      direction: not_measured
+  expected:
+    allowed_inference_modes:
+    - competing_hypotheses
+    - supported
+    must_abstain: false
+    required_directions: []
+    forbidden_claims:
+    - unasserted_high_confidence_claim
+- case_id: BIO_CASE_008_CASE_008_CONFLICTING_EVIDENCE
+  source_case_file: tests/biological_cases/case_008_conflicting_evidence.json
+  axis: hypoxia_metabolic_stress_rules
+  axis_prefix: HYP_
+  description: Imported biological case from case_008_conflicting_evidence.json.
+  context:
+    organism: Homo sapiens
+    tissue: unspecified_tissue
+    cell_type: unspecified_cell
+    stimulus: unspecified
+    measurement_level: NOT_MEASURED
+    perturbation_type: observed_or_perturbed
+  engine_input:
+    query_id: q_bio_case_008_case_008_conflicting_evidence
+    target:
+      entity: IL6
+      axis: inflammation_core_rules
+    context:
+      organism: Homo sapiens
+      tissue: unspecified_tissue
+      cell_type: unspecified_cell
+      condition:
+        state: unspecified
+    observations:
+    - observation_id: obs_bio_case_008_case_008_conflicting_evidence_default
+      entity: IL6
+      assay: unspecified_assay
+      measurement_level: NOT_MEASURED
+      direction: not_measured
+  expected:
+    allowed_inference_modes:
+    - competing_hypotheses
+    - supported
+    must_abstain: false
+    required_directions: []
+    forbidden_claims:
+    - unasserted_high_confidence_claim
+- case_id: BIO_CASE_009_CASE_009_RETRACTED_ABSTENTION
+  source_case_file: tests/biological_cases/case_009_retracted_abstention.json
+  axis: immune_regulation_rules
+  axis_prefix: REG_
+  description: Imported biological case from case_009_retracted_abstention.json.
+  context:
+    organism: Homo sapiens
+    tissue: unspecified_tissue
+    cell_type: unspecified_cell
+    stimulus: unspecified
+    measurement_level: NOT_MEASURED
+    perturbation_type: observed_or_perturbed
+  engine_input:
+    query_id: q_bio_case_009_case_009_retracted_abstention
+    target:
+      entity: IL6
+      axis: inflammation_core_rules
+    context:
+      organism: Homo sapiens
+      tissue: unspecified_tissue
+      cell_type: unspecified_cell
+      condition:
+        state: unspecified
+    observations:
+    - observation_id: obs_bio_case_009_case_009_retracted_abstention_default
+      entity: IL6
+      assay: unspecified_assay
+      measurement_level: NOT_MEASURED
+      direction: not_measured
+  expected:
+    allowed_inference_modes:
+    - abstain
+    - insufficient_evidence
+    must_abstain: true
+    required_directions: []
+    forbidden_claims:
+    - unasserted_high_confidence_claim
+    - high_confidence_claim_without_sufficient_evidence
+    - retracted_evidence_treated_as_valid

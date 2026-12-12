@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from __future__ import annotations
+
 import json
 
 from pathlib import Path as _Path
@@ -15,6 +17,7 @@ from hypothesis_engine_v0_1.renderer import (
     render_hypothesis_report,
 )
 from hypothesis_engine_v0_1.schemas import HypothesisEngineInput, HypothesisEngineOutput
+from bioos.workspace_router import router as workspace_router
 
 router = APIRouter(prefix="/v0.1/hypothesis-engine", tags=["hypothesis-engine"])
 
@@ -143,4 +146,5 @@ def create_app(llm_client: ExplanationLLMClient | None = None) -> FastAPI:
         return f.read_text(encoding="utf-8")
 
     app.include_router(router)
+    app.include_router(workspace_router)
     return app

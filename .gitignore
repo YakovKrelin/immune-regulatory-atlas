@@ -25,3 +25,9 @@ reports/
 # Local backup artifacts
 backups/
 logs/
+web/node_modules/.vite/
+web/tsconfig.tsbuildinfo
+data/workspace/*.sqlite3
+data/workspace/*.sqlite3-journal
+data/workspace/*.sqlite3-wal
+data/workspace/*.sqlite3-shm

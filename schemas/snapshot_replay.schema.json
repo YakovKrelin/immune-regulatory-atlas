@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://immune-regulatory-atlas.local/schemas/snapshot-replay.schema.json",
+  "title": "DeterministicSnapshotReplay",
+  "type": "object",
+  "required": [
+    "snapshot_id",
+    "created_at_utc",
+    "corpus_freeze_hash",
+    "rules_bundle_hash",
+    "engine_version",
+    "input_hash",
+    "expected_output_hash",
+    "expected_inference_mode",
+    "expected_abstained",
+    "expected_conflict_ids"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "corpus_freeze_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rules_bundle_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "expected_output_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "expected_inference_mode": {
+      "type": "string",
+      "enum": ["supported", "competing_hypotheses", "abstain", "insufficient_evidence"]
+    },
+    "expected_abstained": {
+      "type": "boolean"
+    },
+    "expected_conflict_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    }
+  }
+}
