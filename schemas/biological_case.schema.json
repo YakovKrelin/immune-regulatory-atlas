@@ -1,0 +1,35 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://immune-regulatory-atlas.local/schemas/biological_case.schema.json",
+  "title": "BiologicalCaseEnvelope",
+  "type": "object",
+  "required": ["case_id", "category", "input", "expected", "forbidden_claims"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": { "type": "string", "minLength": 1 },
+    "category": { "type": "string", "minLength": 1 },
+    "input": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "context": { "type": "object" },
+        "observations": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["observation_id", "source_type", "direction", "confidence"],
+            "additionalProperties": true,
+            "properties": {
+              "observation_id": { "type": "string", "minLength": 1 },
+              "source_type": { "type": "string", "minLength": 1 },
+              "direction": { "type": "string", "minLength": 1 },
+              "confidence": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "expected": { "type": "object" },
+    "forbidden_claims": { "type": "array" }
+  }
+}
