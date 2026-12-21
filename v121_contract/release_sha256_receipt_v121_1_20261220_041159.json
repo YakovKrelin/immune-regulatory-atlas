@@ -1,0 +1,42 @@
+{
+    "schema_version":  "V121.1",
+    "generated_at_utc":  "2026-12-20T02:11:59.6980726Z",
+    "workspace":  "C:\\Users\\Yakov Krelin\\Documents\\Immune Regulatory Atlas",
+    "shadow_archived":  true,
+    "artifacts":  [
+                      {
+                          "path":  "v121_contract/ScoringContract.V121.Canonical.ps1",
+                          "bytes":  5851,
+                          "last_write_utc":  "2026-12-19T22:57:27.2154855Z",
+                          "sha256":  "5BDD62CB608CFD94410D0619E8D46A1E2B1D41BBB92B7A5B05F83E1E10D6BDED"
+                      },
+                      {
+                          "path":  "v121_contract/provenance_attribution_v121.csv",
+                          "bytes":  6101,
+                          "last_write_utc":  "2026-12-20T01:32:56.6970200Z",
+                          "sha256":  "A84760AD0B48D5464C0F021FE533C396DE867A428A754841A366D24F6288F933"
+                      },
+                      {
+                          "path":  "v121_contract/domain_review_queue_v121.csv",
+                          "bytes":  351,
+                          "last_write_utc":  "2026-12-20T01:32:56.6970200Z",
+                          "sha256":  "012CAEBE35CF3CDAA129AD9513E886F42F241E30E7087E67F8CFC5AFE04C498D"
+                      }
+                  ],
+    "hypotheses":  [
+                       {
+                           "file":  "HYP_IFNG_DEFENSE_01_V121.json",
+                           "scoring_parity_verified":  true,
+                           "technical_release_gate":  "PASS_V121_1_ARCHIVE_RECEIPT",
+                           "scientific_publication_gate":  "PASS_DEDUP_ONLY",
+                           "adjudication_status":  "echo_audited"
+                       },
+                       {
+                           "file":  "HYP_IFNG_PATHOLOGY_01_V121.json",
+                           "scoring_parity_verified":  true,
+                           "technical_release_gate":  "PASS_V121_1_ARCHIVE_RECEIPT",
+                           "scientific_publication_gate":  "BLOCKED_FLIP_CRITICAL",
+                           "adjudication_status":  "adjudicated_conditional"
+                       }
+                   ]
+}

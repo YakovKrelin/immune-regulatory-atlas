@@ -1,0 +1,3 @@
+study_id,evidence_unit_id,review_reason,consensus_c,raters,adjudication_status,readiness_status,run_count
+STUDY_IFNG_DEFENSE_01,EU_IFNG_PATHOGEN_CONTROL,CROSS_PROFILE_COUPLING,3,"3,3,None",agreed,provisional,5
+STUDY_IFNG_PATHOLOGY_01,EU_IFNG_IMMUNOPATHOLOGY,FLIP_CRITICAL|CONDITIONAL_ADJUDICATION,2,"3,2,None",adjudicated_conditional,provisional,5

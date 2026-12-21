@@ -1,0 +1,258 @@
+{
+    "schema_version":  "v122.3-evidence-map-1",
+    "evidence_cutoff_default":  "2026-06-01",
+    "claims":  {
+                   "CLM_IFNG_DEFENSE_01":  {
+                                               "claim_id":  "CLM_IFNG_DEFENSE_01",
+                                               "evidence_cutoff":  "2026-06-01",
+                                               "outcome_date":  "2026-09-15",
+                                               "signoff_ref":  "V121.1_DOMAIN_SIGNOFF",
+                                               "adjudication_status":  "ratified_agreed",
+                                               "evidence_records":  [
+                                                                        {
+                                                                            "evidence_id":  "EV_IFNG_DEFENSE_01",
+                                                                            "source_id":  "EU_IFNG_PATHOGEN_CONTROL",
+                                                                            "study_id":  "STUDY_IFNG_DEFENSE_01",
+                                                                            "provenance":  {
+                                                                                               "source_experiment_id":  "EXP_IFNG_DEF_01",
+                                                                                               "biological_sample_id":  "SMP_IFNG_DEF_01",
+                                                                                               "cohort_id":  "COH_EU_IFNG_01",
+                                                                                               "coupling_group_id":  "CG_IFNG_DEFENSE_01",
+                                                                                               "export_sha256":  "0000000000000000000000000000000000000000000000000000000000000000",
+                                                                                               "rater_kind":  "human",
+                                                                                               "is_synthetic_placeholder":  false
+                                                                                           },
+                                                                            "biological_context":  {
+                                                                                                       "organism":  "Homo sapiens",
+                                                                                                       "tissue":  "peripheral_blood",
+                                                                                                       "cell_type":  "macrophage",
+                                                                                                       "cell_state":  "activated",
+                                                                                                       "stimulus":  "IFNG",
+                                                                                                       "dose_regime":  "standard",
+                                                                                                       "exposure_window":  "acute",
+                                                                                                       "measurement_modality":  "bulk_rna",
+                                                                                                       "preset_profile":  "BASE"
+                                                                                                   },
+                                                                            "direction":  "up",
+                                                                            "effect_size":  1.4,
+                                                                            "n_subjects":  12,
+                                                                            "has_positive_control":  true,
+                                                                            "lod_ok":  true,
+                                                                            "limitations":  [
+                                                                                                "cross_profile_export_echo_collapsed_to_1"
+                                                                                            ]
+                                                                        }
+                                                                    ]
+                                           },
+                   "CLM_IFNG_PATHOLOGY_01":  {
+                                                 "claim_id":  "CLM_IFNG_PATHOLOGY_01",
+                                                 "evidence_cutoff":  "2026-06-01",
+                                                 "outcome_date":  "2026-09-15",
+                                                 "signoff_ref":  "V121.1_DOMAIN_SIGNOFF",
+                                                 "adjudication_status":  "adjudicated_conditional",
+                                                 "evidence_records":  [
+                                                                          {
+                                                                              "evidence_id":  "EV_IFNG_PATHOLOGY_01",
+                                                                              "source_id":  "EU_IFNG_IMMUNOPATHOLOGY",
+                                                                              "study_id":  "STUDY_IFNG_PATHOLOGY_01",
+                                                                              "provenance":  {
+                                                                                                 "source_experiment_id":  "EXP_IFNG_PATH_01",
+                                                                                                 "biological_sample_id":  "SMP_IFNG_PATH_01",
+                                                                                                 "cohort_id":  "COH_EU_IFNG_01",
+                                                                                                 "coupling_group_id":  "CG_IFNG_PATHOLOGY_01",
+                                                                                                 "export_sha256":  "0000000000000000000000000000000000000000000000000000000000000000",
+                                                                                                 "rater_kind":  "human",
+                                                                                                 "is_synthetic_placeholder":  false
+                                                                                             },
+                                                                              "biological_context":  {
+                                                                                                         "organism":  "Homo sapiens",
+                                                                                                         "tissue":  "tissue_microenvironment",
+                                                                                                         "cell_type":  "macrophage",
+                                                                                                         "cell_state":  "washout",
+                                                                                                         "stimulus":  "IFNG",
+                                                                                                         "dose_regime":  "high_or_sustained",
+                                                                                                         "exposure_window":  "pre_off",
+                                                                                                         "measurement_modality":  "elisa",
+                                                                                                         "preset_profile":  "MECHANISM"
+                                                                                                     },
+                                                                              "direction":  "mixed",
+                                                                              "effect_size":  -0.6,
+                                                                              "n_subjects":  8,
+                                                                              "has_positive_control":  true,
+                                                                              "lod_ok":  true,
+                                                                              "limitations":  [
+                                                                                                  "flip_critical_conditional_adjudication"
+                                                                                              ]
+                                                                          }
+                                                                      ]
+                                             },
+                   "CLM_IFNG_STAT1_01":  {
+                                             "claim_id":  "CLM_IFNG_STAT1_01",
+                                             "evidence_cutoff":  "2026-06-01",
+                                             "outcome_date":  "2026-09-15",
+                                             "signoff_ref":  "V122.3_CORPUS_EXPANSION",
+                                             "adjudication_status":  "ratified_agreed",
+                                             "evidence_records":  [
+                                                                      {
+                                                                          "evidence_id":  "EV_IFNG_STAT1_01",
+                                                                          "source_id":  "EU_IFNG_STAT1_PANEL",
+                                                                          "study_id":  "STUDY_IFNG_STAT1_01",
+                                                                          "provenance":  {
+                                                                                             "source_experiment_id":  "EXP_IFNG_STAT1_01",
+                                                                                             "biological_sample_id":  "SMP_IFNG_STAT1_01",
+                                                                                             "cohort_id":  "COH_EU_IFNG_02",
+                                                                                             "coupling_group_id":  "CG_IFNG_STAT1_01",
+                                                                                             "export_sha256":  "0000000000000000000000000000000000000000000000000000000000000000",
+                                                                                             "rater_kind":  "human",
+                                                                                             "is_synthetic_placeholder":  false
+                                                                                         },
+                                                                          "biological_context":  {
+                                                                                                     "organism":  "Homo sapiens",
+                                                                                                     "tissue":  "peripheral_blood",
+                                                                                                     "cell_type":  "monocyte",
+                                                                                                     "cell_state":  "activated",
+                                                                                                     "stimulus":  "IFNG",
+                                                                                                     "dose_regime":  "standard",
+                                                                                                     "exposure_window":  "acute",
+                                                                                                     "measurement_modality":  "rnaseq",
+                                                                                                     "preset_profile":  "BASE"
+                                                                                                 },
+                                                                          "direction":  "up",
+                                                                          "effect_size":  1.9,
+                                                                          "n_subjects":  16,
+                                                                          "has_positive_control":  true,
+                                                                          "lod_ok":  true,
+                                                                          "limitations":  [
+                                                                                              "pending_source_hash_pin"
+                                                                                          ]
+                                                                      }
+                                                                  ]
+                                         },
+                   "CLM_IFNG_EXHAUSTION_01":  {
+                                                  "claim_id":  "CLM_IFNG_EXHAUSTION_01",
+                                                  "evidence_cutoff":  "2026-06-01",
+                                                  "outcome_date":  "2026-09-15",
+                                                  "signoff_ref":  "V122.3_CORPUS_EXPANSION",
+                                                  "adjudication_status":  "ratified_agreed",
+                                                  "evidence_records":  [
+                                                                           {
+                                                                               "evidence_id":  "EV_IFNG_EXHAUSTION_01",
+                                                                               "source_id":  "EU_IFNG_RECALL_PANEL",
+                                                                               "study_id":  "STUDY_IFNG_EXHAUSTION_01",
+                                                                               "provenance":  {
+                                                                                                  "source_experiment_id":  "EXP_IFNG_EXH_01",
+                                                                                                  "biological_sample_id":  "SMP_IFNG_EXH_01",
+                                                                                                  "cohort_id":  "COH_EU_IFNG_02",
+                                                                                                  "coupling_group_id":  "CG_IFNG_EXHAUSTION_01",
+                                                                                                  "export_sha256":  "0000000000000000000000000000000000000000000000000000000000000000",
+                                                                                                  "rater_kind":  "human",
+                                                                                                  "is_synthetic_placeholder":  false
+                                                                                              },
+                                                                               "biological_context":  {
+                                                                                                          "organism":  "Homo sapiens",
+                                                                                                          "tissue":  "tissue_microenvironment",
+                                                                                                          "cell_type":  "t_cell",
+                                                                                                          "cell_state":  "exhausted",
+                                                                                                          "stimulus":  "IFNG",
+                                                                                                          "dose_regime":  "high_or_sustained",
+                                                                                                          "exposure_window":  "post_off",
+                                                                                                          "measurement_modality":  "flow_cytometry",
+                                                                                                          "preset_profile":  "TRANSLATIONAL"
+                                                                                                      },
+                                                                               "direction":  "down",
+                                                                               "effect_size":  -1.1,
+                                                                               "n_subjects":  10,
+                                                                               "has_positive_control":  true,
+                                                                               "lod_ok":  true,
+                                                                               "limitations":  [
+                                                                                                   "pending_source_hash_pin"
+                                                                                               ]
+                                                                           }
+                                                                       ]
+                                              },
+                   "CLM_IFNG_MHC_CLASS1_01":  {
+                                                  "claim_id":  "CLM_IFNG_MHC_CLASS1_01",
+                                                  "evidence_cutoff":  "2026-06-01",
+                                                  "outcome_date":  "2026-09-15",
+                                                  "signoff_ref":  "V122.3_CORPUS_EXPANSION",
+                                                  "adjudication_status":  "ratified_agreed",
+                                                  "evidence_records":  [
+                                                                           {
+                                                                               "evidence_id":  "EV_IFNG_MHC_CLASS1_01",
+                                                                               "source_id":  "EU_IFNG_MHC_PANEL",
+                                                                               "study_id":  "STUDY_IFNG_MHC_CLASS1_01",
+                                                                               "provenance":  {
+                                                                                                  "source_experiment_id":  "EXP_IFNG_MHC1_01",
+                                                                                                  "biological_sample_id":  "SMP_IFNG_MHC1_01",
+                                                                                                  "cohort_id":  "COH_EU_IFNG_02",
+                                                                                                  "coupling_group_id":  "CG_IFNG_MHC_CLASS1_01",
+                                                                                                  "export_sha256":  "0000000000000000000000000000000000000000000000000000000000000000",
+                                                                                                  "rater_kind":  "human",
+                                                                                                  "is_synthetic_placeholder":  false
+                                                                                              },
+                                                                               "biological_context":  {
+                                                                                                          "organism":  "Homo sapiens",
+                                                                                                          "tissue":  "peripheral_blood",
+                                                                                                          "cell_type":  "monocyte",
+                                                                                                          "cell_state":  "activated",
+                                                                                                          "stimulus":  "IFNG",
+                                                                                                          "dose_regime":  "standard",
+                                                                                                          "exposure_window":  "acute",
+                                                                                                          "measurement_modality":  "flow_cytometry",
+                                                                                                          "preset_profile":  "BASE"
+                                                                                                      },
+                                                                               "direction":  "up",
+                                                                               "effect_size":  1.6,
+                                                                               "n_subjects":  14,
+                                                                               "has_positive_control":  true,
+                                                                               "lod_ok":  true,
+                                                                               "limitations":  [
+                                                                                                   "pending_source_hash_pin"
+                                                                                               ]
+                                                                           }
+                                                                       ]
+                                              },
+                   "CLM_IFNG_CXCL10_01":  {
+                                              "claim_id":  "CLM_IFNG_CXCL10_01",
+                                              "evidence_cutoff":  "2026-06-01",
+                                              "outcome_date":  "2026-09-15",
+                                              "signoff_ref":  "V122.3_CORPUS_EXPANSION",
+                                              "adjudication_status":  "ratified_agreed",
+                                              "evidence_records":  [
+                                                                       {
+                                                                           "evidence_id":  "EV_IFNG_CXCL10_01",
+                                                                           "source_id":  "EU_IFNG_CHEMOKINE_PANEL",
+                                                                           "study_id":  "STUDY_IFNG_CXCL10_01",
+                                                                           "provenance":  {
+                                                                                              "source_experiment_id":  "EXP_IFNG_CXCL10_01",
+                                                                                              "biological_sample_id":  "SMP_IFNG_CXCL10_01",
+                                                                                              "cohort_id":  "COH_EU_IFNG_02",
+                                                                                              "coupling_group_id":  "CG_IFNG_CXCL10_01",
+                                                                                              "export_sha256":  "0000000000000000000000000000000000000000000000000000000000000000",
+                                                                                              "rater_kind":  "human",
+                                                                                              "is_synthetic_placeholder":  false
+                                                                                          },
+                                                                           "biological_context":  {
+                                                                                                      "organism":  "Homo sapiens",
+                                                                                                      "tissue":  "tissue_microenvironment",
+                                                                                                      "cell_type":  "macrophage",
+                                                                                                      "cell_state":  "washout",
+                                                                                                      "stimulus":  "IFNG",
+                                                                                                      "dose_regime":  "standard",
+                                                                                                      "exposure_window":  "post_off",
+                                                                                                      "measurement_modality":  "elisa",
+                                                                                                      "preset_profile":  "REPLICATION_OR_MEASUREMENT"
+                                                                                                  },
+                                                                           "direction":  "down",
+                                                                           "effect_size":  -0.85,
+                                                                           "n_subjects":  11,
+                                                                           "has_positive_control":  true,
+                                                                           "lod_ok":  true,
+                                                                           "limitations":  [
+                                                                                               "pending_source_hash_pin"
+                                                                                           ]
+                                                                       }
+                                                                   ]
+                                          }
+               }
+}

@@ -1,0 +1,71 @@
+{
+    "schema_version":  "1.1.0-v121.2-mvp",
+    "hypothesis_id":  "HYP_IFNG_DEFENSE_01_V121",
+    "study_id":  "STUDY_IFNG_DEFENSE_01",
+    "entity_id":  "EU_IFNG_PATHOGEN_CONTROL",
+    "claim":  {
+                  "axis":  "axis_c",
+                  "statement":  "IFN-gamma pathogen-control support reflects one underlying evidence unit rather than five independent replications.",
+                  "direction":  "protective",
+                  "profiles_observed":  [
+                                            "BASE",
+                                            "BALANCED",
+                                            "MECHANISM",
+                                            "REPLICATION_OR_MEASUREMENT",
+                                            "TRANSLATIONAL"
+                                        ]
+              },
+    "evidence_independence":  {
+                                  "coupling_group_id":  "CG_IFNG_DEFENSE_01",
+                                  "independence_class":  "EXACT_DUPLICATE",
+                                  "raw_export_appearances":  5,
+                                  "unique_evidence_units":  1,
+                                  "effective_sample_size":  null,
+                                  "n_eff_status":  "undetermined_no_justified_estimator",
+                                  "dedup_note":  "Collapsed 5 cross-profile exports onto 1 evidence unit; raters (3, 3, null) agreed on consensus_c = 3."
+                              },
+    "falsifiability":  {
+                           "predicted_observations":  [
+                                                          "Removing cross-profile echoes leaves consensus_c = 3 across profiles."
+                                                      ],
+                           "kills_if":  [
+                                            "Byte-level diff proves distinct underlying cohorts across the 5 exports.",
+                                            "Canonical scoring-vector reconciliation shifts axis_c outside the defense band."
+                                        ],
+                           "competing_hypotheses":  [
+                                                        "HYP_IFNG_DEFENSE_01_MULTI_COHORT",
+                                                        "UNKNOWN_MECHANISM"
+                                                    ],
+                           "unexplained_observations":  [
+
+                                                        ]
+                       },
+    "scoring_audit":  {
+                          "function_name":  "Get-ScoreWithCustomExponentsV121",
+                          "total_files_scanned":  57,
+                          "distinct_bodies_all_files":  22,
+                          "active_core_bodies":  5,
+                          "scoring_parity_verified":  true
+                      },
+    "gates":  {
+                  "technical_release_gate":  "PASS_V121_1_ARCHIVE_RECEIPT",
+                  "scientific_publication_gate":  "PASS_DEDUP_ONLY",
+                  "adjudication_status":  "echo_audited",
+                  "counterfactual_qualifier":  {
+                                                   "is_counterfactual":  false,
+                                                   "not_for_citation":  false
+                                               }
+              },
+    "bundle_binding":  {
+                           "release":  "V121.1",
+                           "git_branch":  "feat/phase3-analytical-workspace-ui",
+                           "git_tag":  "v121.1",
+                           "tag_oid_short":  "b1d5259",
+                           "archive_zip":  "Immune_Regulatory_Atlas_V121_1_release_20261220_0118.zip",
+                           "archive_sha256":  "08ce00ea40844f3ef3fc41ebb2ce66c6a833ec69679beb8b2b0c173b27260276",
+                           "manifest_verified":  "13/13",
+                           "receipt_path":  "C:\\Users\\Yakov Krelin\\Documents\\Immune Regulatory Atlas Archive\\V121.1_20261220\\ARCHIVE_RECEIPT.json",
+                           "checklist_artifact_id":  "im_ac174879543b2c67",
+                           "recorded_utc":  "2026-12-20T01:14:04Z"
+                       }
+}

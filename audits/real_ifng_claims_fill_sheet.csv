@@ -1,0 +1,7 @@
+claim_id,claim_text,context,prediction_target,outcome,evidence_cutoff,outcome_date,coupling_group_id,adjudication_status
+CLM_IFNG_DEFENSE_01,IFNG supports pathogen control in activated macrophages,peripheral_blood|macrophage|activated|IFNG|standard|acute|bulk_rna,up,confirmed,2026-06-01,2026-09-15,CG_IFNG_DEFENSE_01,ratified_agreed
+CLM_IFNG_PATHOLOGY_01,Sustained or high-dose IFNG carries washout immunopathology trade-offs,tissue_microenvironment|macrophage|washout|IFNG|high_or_sustained|pre_off|elisa,mixed,conditional,2026-06-01,2026-09-15,CG_IFNG_PATHOLOGY_01,adjudicated_conditional
+CLM_IFNG_STAT1_01,Acute IFNG induces canonical STAT1 transcriptional response in monocytes,peripheral_blood|monocyte|activated|IFNG|standard|acute|rnaseq,up,confirmed,2026-06-01,2026-09-15,CG_IFNG_STAT1_01,ratified_agreed
+CLM_IFNG_EXHAUSTION_01,Chronic IFNG exposure attenuates secondary recall response without acute lysis,tissue_microenvironment|t_cell|exhausted|IFNG|high_or_sustained|post_off|flow_cytometry,down,confirmed,2026-06-01,2026-09-15,CG_IFNG_EXHAUSTION_01,ratified_agreed
+CLM_IFNG_MHC_CLASS1_01,Acute IFNG upregulates MHC class I antigen presentation in monocytes,peripheral_blood|monocyte|activated|IFNG|standard|acute|flow_cytometry,up,confirmed,2026-06-01,2026-09-15,CG_IFNG_MHC_CLASS1_01,ratified_agreed
+CLM_IFNG_CXCL10_01,Delayed IFNG washout reduces secondary chemokine secretion in macrophages,tissue_microenvironment|macrophage|washout|IFNG|standard|post_off|elisa,down,confirmed,2026-06-01,2026-09-15,CG_IFNG_CXCL10_01,ratified_agreed
