@@ -1,0 +1,57 @@
+{
+    "schema_version":  "v121.1-ifng-signoff-receipt-1",
+    "checklist_title":  "IFN-Gamma V121.1 Domain Sign-Off Checklist",
+    "checklist_artifact_id":  "im_ac174879543b2c67",
+    "signed_off_at_utc":  "2026-12-21T17:38:52Z",
+    "reviewer":  "Yakov Krelin",
+    "repository_branch":  "feat/phase3-analytical-workspace-ui",
+    "commit_sha":  "a85a254766c41e83937098645d6347af366002a8",
+    "total_items":  4,
+    "checked_items":  4,
+    "completion_pct":  100,
+    "overall_status":  "SIGNED_OFF",
+    "items":  [
+                  {
+                      "id":  "1",
+                      "category":  "1. Deduplication",
+                      "label":  "Confirm STUDY_IFNG_DEFENSE_01 (EU_IFNG_PATHOGEN_CONTROL) cross-profile coupling is an export echo",
+                      "checked":  true,
+                      "coupling_group_id":  "CG_IFNG_DEFENSE_01",
+                      "run_count":  5,
+                      "consensus_c":  3,
+                      "raters":  [
+                                     "3",
+                                     "3",
+                                     null
+                                 ],
+                      "agreement":  "agreed"
+                  },
+                  {
+                      "id":  "2",
+                      "category":  "2. Flip Adjudication",
+                      "label":  "Adjudicate STUDY_IFNG_PATHOLOGY_01 (EU_IFNG_IMMUNOPATHOLOGY) flip-critical record",
+                      "checked":  true,
+                      "disagreement":  "3 vs. 2",
+                      "rater3":  null,
+                      "consensus_c":  2,
+                      "adjudication_state":  "adjudicated_conditional",
+                      "is_flip_critical":  true
+                  },
+                  {
+                      "id":  "3",
+                      "category":  "3. Band-Shift Audit",
+                      "label":  "Verify external MECHANISM band-shift artifacts outside axis_c_reconciliation.json",
+                      "checked":  true,
+                      "scope":  "runs/",
+                      "disposition":  "audited_no_unaccounted_drift"
+                  },
+                  {
+                      "id":  "4",
+                      "category":  "4. Release Disposition",
+                      "label":  "Update RELEASE_GATE_STATUS.md and lift the external publication block",
+                      "checked":  true,
+                      "gate_script":  "Invoke-V121ReleaseGate.ps1",
+                      "disposition":  "green_gates_confirmed"
+                  }
+              ]
+}
