@@ -1,10 +1,10 @@
 {
     "schema_version":  "v122.3-audits-csv-drift-1",
-    "generated_at_utc":  "2026-12-21T16:18:13Z",
-    "commit_sha":  "ee058a1f385efa9e03d61947b2b2275085a7900a",
+    "generated_at_utc":  "2026-12-21T17:30:42Z",
+    "commit_sha":  "7ca0aac98f39e7a2b0f89059ab29ba9ca2892369",
     "manifest_path":  "audits/audits_csv_sha256.csv",
-    "manifest_entries":  39,
-    "disk_csv_count":  39,
+    "manifest_entries":  40,
+    "disk_csv_count":  40,
     "drift_count":  0,
     "gate_status":  "PASS",
     "drift_items":  [
@@ -250,6 +250,14 @@
                             "actual_bytes":  28544,
                             "expected_sha256":  "4ef97b7e2d0ea878174dae67a50bc8cf65d4b1cfdf57478bf50db84917f40584",
                             "actual_sha256":  "4ef97b7e2d0ea878174dae67a50bc8cf65d4b1cfdf57478bf50db84917f40584"
+                        },
+                        {
+                            "relative_path":  "root_scratch_archive_20261221.csv",
+                            "status":  "MATCH",
+                            "expected_bytes":  2695,
+                            "actual_bytes":  2695,
+                            "expected_sha256":  "f93670768569be860828d3cbbc86a557bd43ee2744c2d48f282cabb8a580770b",
+                            "actual_sha256":  "f93670768569be860828d3cbbc86a557bd43ee2744c2d48f282cabb8a580770b"
                         },
                         {
                             "relative_path":  "run_auditonly_20261219_181041/sha256_manifest.csv",
