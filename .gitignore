@@ -31,3 +31,5 @@ data/workspace/*.sqlite3
 data/workspace/*.sqlite3-journal
 data/workspace/*.sqlite3-wal
 data/workspace/*.sqlite3-shm
+AUDIT_RUN_*
+*.bak_*

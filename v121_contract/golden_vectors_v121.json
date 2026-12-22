@@ -1,0 +1,1896 @@
+{
+ "contract": {
+  "id": "ScoringContract.V121.Canonical",
+  "protocol_version": "1.2.1",
+  "formula": "w = 10 * (C/4)^a * (R/4)^b * (M/4)^c",
+  "axis_domain": "integer 0..4",
+  "zero_axis_rule": "any axis == 0 -> 0.0",
+  "rounding": "4 decimals, half away from zero, applied once to the final value",
+  "unit_aggregation": "max",
+  "side_weight": "sum of unit weights, rounded to 4 decimals",
+  "classification": {
+   "unresolved": "delta < 1.5",
+   "leaning": "1.5 <= delta < 4.0",
+   "dominated": "delta >= 4.0",
+   "delta": "round4(abs(S_A - S_B))"
+  },
+  "profiles": {
+   "MECHANISM": {
+    "a": 0.5,
+    "b": 0.25,
+    "c": 0.25
+   },
+   "TRANSLATIONAL": {
+    "a": 0.25,
+    "b": 0.5,
+    "c": 0.25
+   },
+   "REPLICATION_OR_MEASUREMENT": {
+    "a": 0.25,
+    "b": 0.25,
+    "c": 0.5
+   },
+   "BALANCED": {
+    "a": 0.34,
+    "b": 0.33,
+    "c": 0.33
+   }
+  },
+  "exponent_sum_tolerance": 1e-09,
+  "special_inputs": "{\"special\":\"NaN\"} means [double]::NaN; JSON null means $null",
+  "status": "provisional: profile exponents and delta cut points are Appendix A defaults"
+ },
+ "groups": {
+  "weight": [
+   {
+    "id": "W-MECH-444",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 4,
+     "M": 4,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 10.0
+    }
+   },
+   {
+    "id": "W-MECH-333",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 7.5
+    }
+   },
+   {
+    "id": "W-MECH-222",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 2,
+     "M": 2,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 5.0
+    }
+   },
+   {
+    "id": "W-MECH-111",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 1,
+     "R": 1,
+     "M": 1,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 2.5
+    }
+   },
+   {
+    "id": "W-MECH-422",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 2,
+     "M": 2,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 7.0711
+    }
+   },
+   {
+    "id": "W-MECH-242",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 4,
+     "M": 2,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 5.946
+    }
+   },
+   {
+    "id": "W-MECH-224",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 2,
+     "M": 4,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 5.946
+    }
+   },
+   {
+    "id": "W-MECH-412",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 1,
+     "M": 2,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 5.946
+    }
+   },
+   {
+    "id": "W-MECH-143",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 1,
+     "R": 4,
+     "M": 3,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 4.653
+    }
+   },
+   {
+    "id": "W-MECH-341",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 4,
+     "M": 1,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 6.1237
+    }
+   },
+   {
+    "id": "W-TRAN-444",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 4,
+     "M": 4,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 10.0
+    }
+   },
+   {
+    "id": "W-TRAN-333",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 7.5
+    }
+   },
+   {
+    "id": "W-TRAN-222",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 2,
+     "M": 2,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 5.0
+    }
+   },
+   {
+    "id": "W-TRAN-111",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 1,
+     "R": 1,
+     "M": 1,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 2.5
+    }
+   },
+   {
+    "id": "W-TRAN-422",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 2,
+     "M": 2,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 5.946
+    }
+   },
+   {
+    "id": "W-TRAN-242",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 4,
+     "M": 2,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 7.0711
+    }
+   },
+   {
+    "id": "W-TRAN-224",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 2,
+     "M": 4,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 5.946
+    }
+   },
+   {
+    "id": "W-TRAN-412",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 1,
+     "M": 2,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 4.2045
+    }
+   },
+   {
+    "id": "W-TRAN-143",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 1,
+     "R": 4,
+     "M": 3,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 6.5804
+    }
+   },
+   {
+    "id": "W-TRAN-341",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 4,
+     "M": 1,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 6.5804
+    }
+   },
+   {
+    "id": "W-REPL-444",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 4,
+     "M": 4,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 10.0
+    }
+   },
+   {
+    "id": "W-REPL-333",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 7.5
+    }
+   },
+   {
+    "id": "W-REPL-222",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 2,
+     "M": 2,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 5.0
+    }
+   },
+   {
+    "id": "W-REPL-111",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 1,
+     "R": 1,
+     "M": 1,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 2.5
+    }
+   },
+   {
+    "id": "W-REPL-422",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 2,
+     "M": 2,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 5.946
+    }
+   },
+   {
+    "id": "W-REPL-242",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 4,
+     "M": 2,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 5.946
+    }
+   },
+   {
+    "id": "W-REPL-224",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 2,
+     "M": 4,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 7.0711
+    }
+   },
+   {
+    "id": "W-REPL-412",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 1,
+     "M": 2,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 5.0
+    }
+   },
+   {
+    "id": "W-REPL-143",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 1,
+     "R": 4,
+     "M": 3,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 6.1237
+    }
+   },
+   {
+    "id": "W-REPL-341",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 4,
+     "M": 1,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 4.653
+    }
+   },
+   {
+    "id": "W-BAL-444",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 4,
+     "M": 4,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 10.0
+    }
+   },
+   {
+    "id": "W-BAL-333",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 7.5
+    }
+   },
+   {
+    "id": "W-BAL-222",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 2,
+     "M": 2,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 5.0
+    }
+   },
+   {
+    "id": "W-BAL-111",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 1,
+     "R": 1,
+     "M": 1,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 2.5
+    }
+   },
+   {
+    "id": "W-BAL-422",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 2,
+     "M": 2,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 6.3288
+    }
+   },
+   {
+    "id": "W-BAL-242",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 4,
+     "M": 2,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 6.2851
+    }
+   },
+   {
+    "id": "W-BAL-224",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 2,
+     "R": 2,
+     "M": 4,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 6.2851
+    }
+   },
+   {
+    "id": "W-BAL-412",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 1,
+     "M": 2,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 5.0348
+    }
+   },
+   {
+    "id": "W-BAL-143",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 1,
+     "R": 4,
+     "M": 3,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 5.6764
+    }
+   },
+   {
+    "id": "W-BAL-341",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 4,
+     "M": 1,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 5.7391
+    }
+   },
+   {
+    "id": "Z-MECH-044",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 0,
+     "R": 4,
+     "M": 4,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-MECH-404",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 0,
+     "M": 4,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-MECH-440",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 4,
+     "M": 0,
+     "profile": "MECHANISM"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-TRAN-044",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 0,
+     "R": 4,
+     "M": 4,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-TRAN-404",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 0,
+     "M": 4,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-TRAN-440",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 4,
+     "M": 0,
+     "profile": "TRANSLATIONAL"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-REPL-044",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 0,
+     "R": 4,
+     "M": 4,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-REPL-404",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 0,
+     "M": 4,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-REPL-440",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 4,
+     "M": 0,
+     "profile": "REPLICATION_OR_MEASUREMENT"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-BAL-044",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 0,
+     "R": 4,
+     "M": 4,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-BAL-404",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 0,
+     "M": 4,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-BAL-440",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 4,
+     "R": 4,
+     "M": 0,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "Z-BAL-000",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 0,
+     "R": 0,
+     "M": 0,
+     "profile": "BALANCED"
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "CE-01",
+    "fn": "score",
+    "input": {
+     "C": 4,
+     "R": 1,
+     "M": 1,
+     "a": 0.8,
+     "b": 0.1,
+     "c": 0.1
+    },
+    "expected": {
+     "value": 7.5786
+    }
+   },
+   {
+    "id": "CE-02",
+    "fn": "score",
+    "input": {
+     "C": 2,
+     "R": 3,
+     "M": 4,
+     "a": 0.6,
+     "b": 0.2,
+     "c": 0.2
+    },
+    "expected": {
+     "value": 6.2287
+    }
+   },
+   {
+    "id": "CE-03",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "a": 0.2,
+     "b": 0.3,
+     "c": 0.5
+    },
+    "expected": {
+     "value": 7.5
+    }
+   },
+   {
+    "id": "CE-04",
+    "fn": "score",
+    "input": {
+     "C": 4,
+     "R": 2,
+     "M": 1,
+     "a": 0.3333333333333333,
+     "b": 0.3333333333333333,
+     "c": 0.3333333333333333
+    },
+    "expected": {
+     "value": 5.0
+    }
+   },
+   {
+    "id": "CE-05",
+    "fn": "score",
+    "input": {
+     "C": 4,
+     "R": 4,
+     "M": 4,
+     "a": 0.5,
+     "b": 0.25,
+     "c": 0.2500000005
+    },
+    "expected": {
+     "value": 10.0
+    }
+   },
+   {
+    "id": "CE-06",
+    "fn": "score",
+    "input": {
+     "C": 1,
+     "R": 1,
+     "M": 1,
+     "a": 0.9,
+     "b": 0.05,
+     "c": 0.05
+    },
+    "expected": {
+     "value": 2.5
+    }
+   }
+  ],
+  "weight_errors": [
+   {
+    "id": "E-AX-01",
+    "fn": "score",
+    "input": {
+     "C": 5,
+     "R": 3,
+     "M": 3,
+     "a": 0.34,
+     "b": 0.33,
+     "c": 0.33
+    },
+    "expected": {
+     "error": "V121.AXIS_RANGE"
+    }
+   },
+   {
+    "id": "E-AX-02",
+    "fn": "score",
+    "input": {
+     "C": -1,
+     "R": 3,
+     "M": 3,
+     "a": 0.34,
+     "b": 0.33,
+     "c": 0.33
+    },
+    "expected": {
+     "error": "V121.AXIS_RANGE"
+    }
+   },
+   {
+    "id": "E-AX-03",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 2.5,
+     "M": 3,
+     "a": 0.34,
+     "b": 0.33,
+     "c": 0.33
+    },
+    "expected": {
+     "error": "V121.AXIS_TYPE"
+    }
+   },
+   {
+    "id": "E-AX-04",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": {
+      "special": "NaN"
+     },
+     "a": 0.34,
+     "b": 0.33,
+     "c": 0.33
+    },
+    "expected": {
+     "error": "V121.AXIS_TYPE"
+    }
+   },
+   {
+    "id": "E-AX-05",
+    "fn": "score",
+    "input": {
+     "C": null,
+     "R": 3,
+     "M": 3,
+     "a": 0.34,
+     "b": 0.33,
+     "c": 0.33
+    },
+    "expected": {
+     "error": "V121.AXIS_TYPE"
+    }
+   },
+   {
+    "id": "E-AX-06",
+    "fn": "score",
+    "input": {
+     "C": "3",
+     "R": 3,
+     "M": 3,
+     "a": 0.34,
+     "b": 0.33,
+     "c": 0.33
+    },
+    "expected": {
+     "error": "V121.AXIS_TYPE"
+    }
+   },
+   {
+    "id": "E-AX-07",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": "high",
+     "M": 3,
+     "a": 0.34,
+     "b": 0.33,
+     "c": 0.33
+    },
+    "expected": {
+     "error": "V121.AXIS_TYPE"
+    }
+   },
+   {
+    "id": "E-AX-08",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": true,
+     "a": 0.34,
+     "b": 0.33,
+     "c": 0.33
+    },
+    "expected": {
+     "error": "V121.AXIS_TYPE"
+    }
+   },
+   {
+    "id": "E-EX-01",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "a": 0.5,
+     "b": 0.3,
+     "c": 0.3
+    },
+    "expected": {
+     "error": "V121.EXPONENT_SUM"
+    }
+   },
+   {
+    "id": "E-EX-02",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "a": 0.4,
+     "b": 0.25,
+     "c": 0.25
+    },
+    "expected": {
+     "error": "V121.EXPONENT_SUM"
+    }
+   },
+   {
+    "id": "E-EX-03",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "a": 0.0,
+     "b": 0.5,
+     "c": 0.5
+    },
+    "expected": {
+     "error": "V121.EXPONENT_RANGE"
+    }
+   },
+   {
+    "id": "E-EX-04",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "a": -0.1,
+     "b": 0.6,
+     "c": 0.5
+    },
+    "expected": {
+     "error": "V121.EXPONENT_RANGE"
+    }
+   },
+   {
+    "id": "E-EX-05",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "a": {
+      "special": "NaN"
+     },
+     "b": 0.33,
+     "c": 0.33
+    },
+    "expected": {
+     "error": "V121.EXPONENT_TYPE"
+    }
+   },
+   {
+    "id": "E-EX-06",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "a": 0.5,
+     "b": 0.25,
+     "c": 0.250000002
+    },
+    "expected": {
+     "error": "V121.EXPONENT_SUM"
+    }
+   },
+   {
+    "id": "E-EX-07",
+    "fn": "score",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "a": 0.34,
+     "b": 0.33,
+     "c": null
+    },
+    "expected": {
+     "error": "V121.EXPONENT_TYPE"
+    }
+   },
+   {
+    "id": "E-PR-01",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "profile": "mechanism"
+    },
+    "expected": {
+     "error": "V121.PROFILE_UNKNOWN"
+    }
+   },
+   {
+    "id": "E-PR-02",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "profile": "UNKNOWN"
+    },
+    "expected": {
+     "error": "V121.PROFILE_UNKNOWN"
+    }
+   },
+   {
+    "id": "E-PR-03",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "profile": ""
+    },
+    "expected": {
+     "error": "V121.PROFILE_UNKNOWN"
+    }
+   },
+   {
+    "id": "E-PR-04",
+    "fn": "score_for_profile",
+    "input": {
+     "C": 3,
+     "R": 3,
+     "M": 3,
+     "profile": null
+    },
+    "expected": {
+     "error": "V121.PROFILE_UNKNOWN"
+    }
+   }
+  ],
+  "rounding": [
+   {
+    "id": "RD-01",
+    "fn": "round4",
+    "input": {
+     "x": 0.03125
+    },
+    "expected": {
+     "value": 0.0313
+    }
+   },
+   {
+    "id": "RD-02",
+    "fn": "round4",
+    "input": {
+     "x": 0.15625
+    },
+    "expected": {
+     "value": 0.1563
+    }
+   },
+   {
+    "id": "RD-03",
+    "fn": "round4",
+    "input": {
+     "x": 0.28125
+    },
+    "expected": {
+     "value": 0.2813
+    }
+   },
+   {
+    "id": "RD-04",
+    "fn": "round4",
+    "input": {
+     "x": 9.90625
+    },
+    "expected": {
+     "value": 9.9063
+    }
+   },
+   {
+    "id": "RD-05",
+    "fn": "round4",
+    "input": {
+     "x": 0.09375
+    },
+    "expected": {
+     "value": 0.0938
+    }
+   },
+   {
+    "id": "RD-06",
+    "fn": "round4",
+    "input": {
+     "x": 0.0
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "RD-07",
+    "fn": "round4",
+    "input": {
+     "x": 10.0
+    },
+    "expected": {
+     "value": 10.0
+    }
+   },
+   {
+    "id": "RD-08",
+    "fn": "round4",
+    "input": {
+     "x": 2.5
+    },
+    "expected": {
+     "value": 2.5
+    }
+   },
+   {
+    "id": "RD-09",
+    "fn": "round4",
+    "input": {
+     "x": 4e-05
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "RD-10",
+    "fn": "round4",
+    "input": {
+     "x": 7.13974999
+    },
+    "expected": {
+     "value": 7.1397
+    }
+   },
+   {
+    "id": "RD-11",
+    "fn": "round4",
+    "input": {
+     "x": 7.13975001
+    },
+    "expected": {
+     "value": 7.1398
+    }
+   }
+  ],
+  "unit": [
+   {
+    "id": "U-01",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      8.0593,
+      7.5
+     ]
+    },
+    "expected": {
+     "value": 8.0593
+    }
+   },
+   {
+    "id": "U-02",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      7.5,
+      8.0593,
+      3.0
+     ]
+    },
+    "expected": {
+     "value": 8.0593
+    }
+   },
+   {
+    "id": "U-03",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      6.5804
+     ]
+    },
+    "expected": {
+     "value": 6.5804
+    }
+   },
+   {
+    "id": "U-04",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      0.0,
+      0.0
+     ]
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "U-05",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      0.0,
+      2.5
+     ]
+    },
+    "expected": {
+     "value": 2.5
+    }
+   },
+   {
+    "id": "U-06",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      5.0,
+      5.0,
+      5.0
+     ]
+    },
+    "expected": {
+     "value": 5.0
+    }
+   },
+   {
+    "id": "U-07",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      10.0,
+      9.9999
+     ]
+    },
+    "expected": {
+     "value": 10.0
+    }
+   },
+   {
+    "id": "UD-01",
+    "fn": "unit_sum_diagnostic",
+    "input": {
+     "ws": [
+      8.0593,
+      7.5
+     ]
+    },
+    "expected": {
+     "value": 15.5593
+    }
+   },
+   {
+    "id": "UD-02",
+    "fn": "unit_sum_diagnostic",
+    "input": {
+     "ws": [
+      5.0,
+      5.0,
+      5.0
+     ]
+    },
+    "expected": {
+     "value": 15.0
+    }
+   }
+  ],
+  "unit_errors": [
+   {
+    "id": "UE-01",
+    "fn": "unit_weight",
+    "input": {
+     "ws": []
+    },
+    "expected": {
+     "error": "V121.EMPTY_UNIT"
+    }
+   },
+   {
+    "id": "UE-02",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      -0.0001
+     ]
+    },
+    "expected": {
+     "error": "V121.WEIGHT_RANGE"
+    }
+   },
+   {
+    "id": "UE-03",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      10.0001
+     ]
+    },
+    "expected": {
+     "error": "V121.WEIGHT_RANGE"
+    }
+   },
+   {
+    "id": "UE-04",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      {
+       "special": "NaN"
+      }
+     ]
+    },
+    "expected": {
+     "error": "V121.WEIGHT_TYPE"
+    }
+   },
+   {
+    "id": "UE-05",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      null
+     ]
+    },
+    "expected": {
+     "error": "V121.WEIGHT_TYPE"
+    }
+   },
+   {
+    "id": "UE-06",
+    "fn": "unit_weight",
+    "input": {
+     "ws": [
+      "7.5"
+     ]
+    },
+    "expected": {
+     "error": "V121.WEIGHT_TYPE"
+    }
+   }
+  ],
+  "side": [
+   {
+    "id": "S-01",
+    "fn": "side_weight",
+    "input": {
+     "studies": [
+      {
+       "unit_id": "U1",
+       "w": 8.0593
+      },
+      {
+       "unit_id": "U1",
+       "w": 7.5
+      }
+     ]
+    },
+    "expected": {
+     "value": 8.0593
+    }
+   },
+   {
+    "id": "S-02",
+    "fn": "side_weight",
+    "input": {
+     "studies": [
+      {
+       "unit_id": "U1",
+       "w": 8.0593
+      },
+      {
+       "unit_id": "U2",
+       "w": 7.5
+      }
+     ]
+    },
+    "expected": {
+     "value": 15.5593
+    }
+   },
+   {
+    "id": "S-03",
+    "fn": "side_weight",
+    "input": {
+     "studies": [
+      {
+       "unit_id": "U1",
+       "w": 8.0593
+      },
+      {
+       "unit_id": "U2",
+       "w": 7.5
+      },
+      {
+       "unit_id": "U3",
+       "w": 6.5804
+      }
+     ]
+    },
+    "expected": {
+     "value": 22.1397
+    }
+   },
+   {
+    "id": "S-04",
+    "fn": "side_weight",
+    "input": {
+     "studies": [
+      {
+       "unit_id": "U1",
+       "w": 5.0
+      },
+      {
+       "unit_id": "U1",
+       "w": 5.0
+      },
+      {
+       "unit_id": "U2",
+       "w": 2.5
+      }
+     ]
+    },
+    "expected": {
+     "value": 7.5
+    }
+   },
+   {
+    "id": "S-05",
+    "fn": "side_weight",
+    "input": {
+     "studies": []
+    },
+    "expected": {
+     "value": 0.0
+    }
+   },
+   {
+    "id": "S-06",
+    "fn": "side_weight",
+    "input": {
+     "studies": [
+      {
+       "unit_id": "U2",
+       "w": 7.5
+      },
+      {
+       "unit_id": "U1",
+       "w": 8.0593
+      },
+      {
+       "unit_id": "U2",
+       "w": 6.0
+      }
+     ]
+    },
+    "expected": {
+     "value": 15.5593
+    }
+   }
+  ],
+  "side_errors": [
+   {
+    "id": "SE-01",
+    "fn": "side_weight",
+    "input": {
+     "studies": [
+      {
+       "unit_id": "",
+       "w": 5.0
+      }
+     ]
+    },
+    "expected": {
+     "error": "V121.UNIT_ID"
+    }
+   },
+   {
+    "id": "SE-02",
+    "fn": "side_weight",
+    "input": {
+     "studies": [
+      {
+       "unit_id": null,
+       "w": 5.0
+      }
+     ]
+    },
+    "expected": {
+     "error": "V121.UNIT_ID"
+    }
+   },
+   {
+    "id": "SE-03",
+    "fn": "side_weight",
+    "input": {
+     "studies": [
+      {
+       "unit_id": "U1",
+       "w": 11.0
+      }
+     ]
+    },
+    "expected": {
+     "error": "V121.WEIGHT_RANGE"
+    }
+   }
+  ],
+  "classify": [
+   {
+    "id": "C-01",
+    "fn": "classify",
+    "input": {
+     "S_A": 5.0,
+     "S_B": 5.0
+    },
+    "expected": {
+     "value": {
+      "band": "unresolved",
+      "delta": 0.0,
+      "leader": "none"
+     }
+    }
+   },
+   {
+    "id": "C-02",
+    "fn": "classify",
+    "input": {
+     "S_A": 6.5,
+     "S_B": 5.0
+    },
+    "expected": {
+     "value": {
+      "band": "leaning",
+      "delta": 1.5,
+      "leader": "A"
+     }
+    }
+   },
+   {
+    "id": "C-03",
+    "fn": "classify",
+    "input": {
+     "S_A": 6.4999,
+     "S_B": 5.0
+    },
+    "expected": {
+     "value": {
+      "band": "unresolved",
+      "delta": 1.4999,
+      "leader": "A"
+     }
+    }
+   },
+   {
+    "id": "C-04",
+    "fn": "classify",
+    "input": {
+     "S_A": 9.0,
+     "S_B": 5.0
+    },
+    "expected": {
+     "value": {
+      "band": "dominated",
+      "delta": 4.0,
+      "leader": "A"
+     }
+    }
+   },
+   {
+    "id": "C-05",
+    "fn": "classify",
+    "input": {
+     "S_A": 8.9999,
+     "S_B": 5.0
+    },
+    "expected": {
+     "value": {
+      "band": "leaning",
+      "delta": 3.9999,
+      "leader": "A"
+     }
+    }
+   },
+   {
+    "id": "C-06",
+    "fn": "classify",
+    "input": {
+     "S_A": 5.0,
+     "S_B": 9.0
+    },
+    "expected": {
+     "value": {
+      "band": "dominated",
+      "delta": 4.0,
+      "leader": "B"
+     }
+    }
+   },
+   {
+    "id": "C-07",
+    "fn": "classify",
+    "input": {
+     "S_A": 5.0,
+     "S_B": 6.5
+    },
+    "expected": {
+     "value": {
+      "band": "leaning",
+      "delta": 1.5,
+      "leader": "B"
+     }
+    }
+   },
+   {
+    "id": "C-08",
+    "fn": "classify",
+    "input": {
+     "S_A": 0.0,
+     "S_B": 0.0
+    },
+    "expected": {
+     "value": {
+      "band": "unresolved",
+      "delta": 0.0,
+      "leader": "none"
+     }
+    }
+   },
+   {
+    "id": "C-09",
+    "fn": "classify",
+    "input": {
+     "S_A": 15.5593,
+     "S_B": 14.0804
+    },
+    "expected": {
+     "value": {
+      "band": "unresolved",
+      "delta": 1.4789,
+      "leader": "A"
+     }
+    }
+   },
+   {
+    "id": "C-10",
+    "fn": "classify",
+    "input": {
+     "S_A": 22.1397,
+     "S_B": 7.5
+    },
+    "expected": {
+     "value": {
+      "band": "dominated",
+      "delta": 14.6397,
+      "leader": "A"
+     }
+    }
+   },
+   {
+    "id": "C-11",
+    "fn": "classify",
+    "input": {
+     "S_A": 3.0,
+     "S_B": 3.00004
+    },
+    "expected": {
+     "value": {
+      "band": "unresolved",
+      "delta": 0.0,
+      "leader": "none"
+     }
+    }
+   }
+  ],
+  "classify_errors": [
+   {
+    "id": "CE-E-01",
+    "fn": "classify",
+    "input": {
+     "S_A": -0.1,
+     "S_B": 1.0
+    },
+    "expected": {
+     "error": "V121.WEIGHT_RANGE"
+    }
+   },
+   {
+    "id": "CE-E-02",
+    "fn": "classify",
+    "input": {
+     "S_A": {
+      "special": "NaN"
+     },
+     "S_B": 1.0
+    },
+    "expected": {
+     "error": "V121.WEIGHT_TYPE"
+    }
+   },
+   {
+    "id": "CE-E-03",
+    "fn": "classify",
+    "input": {
+     "S_A": null,
+     "S_B": 1.0
+    },
+    "expected": {
+     "error": "V121.WEIGHT_TYPE"
+    }
+   }
+  ],
+  "chain": [
+   {
+    "id": "R-ILB-01",
+    "fn": "chain",
+    "input": {
+     "side_a": [
+      {
+       "unit_id": "EU_D1",
+       "w": 8.0593
+      },
+      {
+       "unit_id": "EU_D2",
+       "w": 7.5
+      }
+     ],
+     "side_b": [
+      {
+       "unit_id": "EU_R1",
+       "w": 7.5
+      },
+      {
+       "unit_id": "EU_R2",
+       "w": 6.5804
+      }
+     ]
+    },
+    "note": "four independent units",
+    "expected": {
+     "value": {
+      "band": "unresolved",
+      "delta": 1.4789,
+      "leader": "A",
+      "S_A": 15.5593,
+      "S_B": 14.0804
+     }
+    }
+   },
+   {
+    "id": "R-ILB-02",
+    "fn": "chain",
+    "input": {
+     "side_a": [
+      {
+       "unit_id": "EU_DAMAGE",
+       "w": 8.0593
+      },
+      {
+       "unit_id": "EU_DAMAGE",
+       "w": 7.5
+      }
+     ],
+     "side_b": [
+      {
+       "unit_id": "EU_REPAIR",
+       "w": 7.5
+      },
+      {
+       "unit_id": "EU_REPAIR",
+       "w": 6.5804
+      }
+     ]
+    },
+    "note": "one unit per side; reproduces the reported delta 0.5593",
+    "expected": {
+     "value": {
+      "band": "unresolved",
+      "delta": 0.5593,
+      "leader": "A",
+      "S_A": 8.0593,
+      "S_B": 7.5
+     }
+    }
+   },
+   {
+    "id": "R-SYN-01",
+    "fn": "chain",
+    "input": {
+     "side_a": [
+      {
+       "unit_id": "A1",
+       "w": 9.0
+      },
+      {
+       "unit_id": "A2",
+       "w": 8.0
+      }
+     ],
+     "side_b": [
+      {
+       "unit_id": "B1",
+       "w": 5.0
+      },
+      {
+       "unit_id": "B1",
+       "w": 4.0
+      }
+     ]
+    },
+    "note": "two units against one: 17.0 vs 5.0",
+    "expected": {
+     "value": {
+      "band": "dominated",
+      "delta": 12.0,
+      "leader": "A",
+      "S_A": 17.0,
+      "S_B": 5.0
+     }
+    }
+   }
+  ]
+ }
+}

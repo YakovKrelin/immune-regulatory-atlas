@@ -1,0 +1,98 @@
+﻿[
+    {
+        "File":  "ScoringContract.V121.Canonical.ps1",
+        "Role":  "CanonicalScalar",
+        "Functions":  "Test-V121FiniteNumber, Get-RoundedWeightV121, Get-QuestionProfileWeightsV121, Get-ScoreWithCustomExponentsV121, Get-UnitWeightV121, Get-SideWeightV121, Get-SideWeightClassificationV121",
+        "ScoreParams":  "AxisC,AxisR,AxisM,ExpA,ExpB,ExpC"
+    },
+    {
+        "File":  "v121_clean_engine.ps1",
+        "Role":  "NoScoreFn",
+        "Functions":  "",
+        "ScoreParams":  ""
+    },
+    {
+        "File":  "v121_conclusion_clean.ps1",
+        "Role":  "NoScoreFn",
+        "Functions":  "Get-ConclusionV121",
+        "ScoreParams":  ""
+    },
+    {
+        "File":  "v121_core_engine.ps1",
+        "Role":  "LegacyBatchScorer",
+        "Functions":  "Get-PropOrDefaultV121, Assert-ValidNumberV121, Assert-EvidenceUnitSelectionV121, Get-SideWeightClassificationV121, Get-QuestionProfileWeightsV121, Get-StrictSafeValueV121, Resolve-ExponentValueV121, Get-ScoreWithCustomExponentsV121, Get-ValidatedIdentifiabilityClassV121, Invoke-IdentifiabilityAndRankingV121, Get-WeightBandSubsetSummaryV121, Invoke-SensitivityAuditV121",
+        "ScoreParams":  "StudyAssessments,EvidenceUnits,Exponents,QuestionProfile"
+    },
+    {
+        "File":  "v121_covid_expanded_run.ps1",
+        "Role":  "NoScoreFn",
+        "Functions":  "",
+        "ScoreParams":  ""
+    },
+    {
+        "File":  "v121_ifng_all_four_raters.ps1",
+        "Role":  "NoScoreFn",
+        "Functions":  "",
+        "ScoreParams":  ""
+    },
+    {
+        "File":  "v121_ifng_all_profiles_reconciled.ps1",
+        "Role":  "NoScoreFn",
+        "Functions":  "",
+        "ScoreParams":  ""
+    },
+    {
+        "File":  "v121_ifng_experiment.ps1",
+        "Role":  "LegacyBatchScorer",
+        "Functions":  "Get-QuestionProfileWeightsV121, Get-ScoreWithCustomExponentsV121, Get-SideWeightClassificationV121, Invoke-CaseProfileAuditV121, Get-RunStabilityV121, Get-IfngProfileComparisonV121",
+        "ScoreParams":  "StudyAssessments,EvidenceUnits,Exponents"
+    },
+    {
+        "File":  "v121_ifng_reconciled_c.ps1",
+        "Role":  "NoScoreFn",
+        "Functions":  "",
+        "ScoreParams":  ""
+    },
+    {
+        "File":  "v121_il1b_export_run.ps1",
+        "Role":  "LegacyBatchScorer",
+        "Functions":  "Test-HasPropV121, Test-CaseConfigV121, Get-QuestionProfileWeightsV121, Get-ScoreWithCustomExponentsV121, Get-SideWeightClassificationV121, Get-IdentifiabilityClassV121, Invoke-IdentifiabilityAndRankingV121, Invoke-SensitivityAuditV121",
+        "ScoreParams":  "StudyAssessments,EvidenceUnits,Exponents"
+    },
+    {
+        "File":  "v121_il1b_factorial_and_matrix.ps1",
+        "Role":  "LegacyBatchScorer",
+        "Functions":  "Test-HasPropV121, Test-CaseConfigV121, Get-QuestionProfileWeightsV121, Get-ScoreWithCustomExponentsV121, Get-SideWeightClassificationV121, Get-IdentifiabilityClassV121, Invoke-IdentifiabilityAndRankingV121, Invoke-SensitivityAuditV121",
+        "ScoreParams":  "StudyAssessments,EvidenceUnits,Exponents"
+    },
+    {
+        "File":  "v121_sensitivity_audit.ps1",
+        "Role":  "LegacyBatchScorer",
+        "Functions":  "Get-RenormalizedProfileV121, Get-ScoreWithCustomExponentsV121, Invoke-SensitivityAuditV121",
+        "ScoreParams":  "StudyAssessments,EvidenceUnits,Exponents"
+    },
+    {
+        "File":  "v121_three_case_summary.ps1",
+        "Role":  "NoScoreFn",
+        "Functions":  "",
+        "ScoreParams":  ""
+    },
+    {
+        "File":  "v121_tnf_conflict_run.ps1",
+        "Role":  "LegacyBatchScorer",
+        "Functions":  "Test-HasPropV121, Test-CaseConfigV121, Get-QuestionProfileWeightsV121, Get-ScoreWithCustomExponentsV121, Get-SideWeightClassificationV121, Get-IdentifiabilityClassV121, Invoke-IdentifiabilityAndRankingV121, Invoke-SensitivityAuditV121",
+        "ScoreParams":  "StudyAssessments,EvidenceUnits,Exponents"
+    },
+    {
+        "File":  "v121_unified_profiles_comparison.ps1",
+        "Role":  "LegacyBatchScorer",
+        "Functions":  "Get-QuestionProfileWeightsV121, Get-ScoreWithCustomExponentsV121, Get-SideWeightClassificationV121, Invoke-CaseProfileAuditV121, Get-RunStabilityV121, Get-IfngProfileComparisonV121",
+        "ScoreParams":  "StudyAssessments,EvidenceUnits,Exponents"
+    },
+    {
+        "File":  "v121_write_unified_md.ps1",
+        "Role":  "LegacyBatchScorer",
+        "Functions":  "Get-QuestionProfileWeightsV121, Get-ScoreWithCustomExponentsV121, Get-SideWeightClassificationV121, Invoke-CaseProfileRowV121",
+        "ScoreParams":  "StudyAssessments,EvidenceUnits,Exponents"
+    }
+]
