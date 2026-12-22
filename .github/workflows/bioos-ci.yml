@@ -37,6 +37,10 @@ jobs:
           pip install fastapi uvicorn httpx pytest
 
       - name: Run pytest suite
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m pytest -v
 
       - name: Verify V121 golden scoring contract
         shell: pwsh
@@ -48,10 +52,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             throw "scripts/verify_v121_contract.ps1 failed with exit code $LASTEXITCODE."
           }
-        env:
-          PYTHONPATH: src
-        run: |
-          python -m pytest -v
 
       - name: Start Uvicorn and run BIOOS API checks
         env:
