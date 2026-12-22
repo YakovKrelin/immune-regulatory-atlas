@@ -1,10 +1,19 @@
 # scripts/verify_v121_contract.ps1
-# Verify V121 golden scoring contract (reference_scoring.py) and AST parse health across V121 scripts.
+# Verify V121 golden scoring contract (reference_scoring.py), AST parse health,
+# and single-source consolidation of Get-ScoreWithCustomExponentsV121.
 
 [CmdletBinding()]
 param(
     [string]$ProjectRoot = (Get-Location).Path,
-    [string[]]$ExtraScriptPaths = @()
+    [string[]]$ExtraScriptPaths = @(),
+    [string[]]$AllowedDefinitionPaths = @(
+        'v121_contract/ScoringContract.V121.Canonical.ps1'
+        'v121_core_engine.ps1'
+        'v121_unified_profiles_comparison.ps1'
+    ),
+    [string[]]$AllowedDefinitionPrefixes = @(
+        'archive/'
+    )
 )
 
 Set-StrictMode -Version Latest
@@ -70,6 +79,64 @@ foreach ($rel in $v121Scripts) {
 if ($parseFailures.Count -gt 0) {
     throw ("V121 AST parse verification failed:`n" + ($parseFailures -join "`n"))
 }
+
+Write-Host "=== Verify Get-ScoreWithCustomExponentsV121 AST consolidation ==="
+$normalizedAllowed = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+foreach ($p in $AllowedDefinitionPaths) {
+    [void]$normalizedAllowed.Add(($p -replace '\\', '/').TrimStart('./'))
+}
+$normalizedPrefixes = @(
+    foreach ($pfx in $AllowedDefinitionPrefixes) {
+        ($pfx -replace '\\', '/').TrimStart('./')
+    }
+)
+
+$psFiles = Get-ChildItem -Path $resolvedRoot -Recurse -Filter '*.ps1' -File -Force -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notmatch '\\\.git\\|\\\.venv\\|__pycache__|\\\.pytest_cache\\' }
+
+$disallowedDefs = New-Object System.Collections.Generic.List[string]
+$allowedDefsFound = 0
+
+foreach ($f in $psFiles) {
+    $tokens = $null
+    $errors = $null
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors)
+    if ($errors.Count -gt 0) { continue }
+
+    $fns = $ast.FindAll({
+        param($n)
+        $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+        $n.Name -eq 'Get-ScoreWithCustomExponentsV121'
+    }, $true)
+
+    foreach ($fn in $fns) {
+        $rel = ($f.FullName.Substring($resolvedRoot.Length).TrimStart('\', '/')) -replace '\\', '/'
+        $isAllowed = $normalizedAllowed.Contains($rel)
+        if (-not $isAllowed) {
+            foreach ($pfx in $normalizedPrefixes) {
+                if ($rel.StartsWith($pfx, [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $isAllowed = $true
+                    break
+                }
+            }
+        }
+
+        if ($isAllowed) {
+            $allowedDefsFound++
+            Write-Host ("ALLOW: {0}:{1}" -f $rel, $fn.Extent.StartLineNumber)
+        } else {
+            $entry = "{0}:{1}" -f $rel, $fn.Extent.StartLineNumber
+            Write-Host "FAIL: Disallowed Get-ScoreWithCustomExponentsV121 definition at $entry"
+            $disallowedDefs.Add($entry)
+        }
+    }
+}
+
+if ($disallowedDefs.Count -gt 0) {
+    throw ("Found disallowed Get-ScoreWithCustomExponentsV121 definition(s):`n" + ($disallowedDefs -join "`n"))
+}
+
+Write-Host "PASS: AST consolidation check succeeded ($allowedDefsFound allowed definition(s), 0 disallowed)."
 
 if ($missingScripts.Count -gt 0) {
     Write-Host ("Completed with {0} missing optional V121 script(s)." -f $missingScripts.Count)
