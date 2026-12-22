@@ -1,0 +1,12 @@
+{
+    "recorded_utc":  "2026-12-22T21:24:15.6295260Z",
+    "host":  "DESKTOP-P9LD8MT",
+    "user":  "Yakov Krelin",
+    "entry_count":  1,
+    "artifact":  {
+                     "file":  "audit_log.jsonl",
+                     "sha256":  "43ae30f1babc176614cd6d39c93410f79658b87c26adeb54076359e9a08a2c06",
+                     "bytes":  462,
+                     "last_write_utc":  "2026-12-22T21:23:53.6006302Z"
+                 }
+}
