@@ -1,0 +1,280 @@
+﻿{
+    "config_version":  "0.2.0",
+    "case_id":  "REAL_01_TNFA_TME_PUBMED",
+    "tier":  "primary",
+    "archetype":  "receptor_balance_and_stage_context",
+    "description":  "Real three-paper PubMed synthesis testing opposing/context-dependent TNF and TNFR2 roles across antitumor T-cell immunity, memory CD8 T cells, and tumor-infiltrating Tregs.",
+    "engine_input":  {
+                         "query_id":  "real_01_tnfa_pubmed_v02_001",
+                         "scenario":  "autoimmune_polarization",
+                         "data_type":  "other",
+                         "cell_composition_changed":  true,
+                         "timepoint_known":  true,
+                         "target":  {
+                                        "entity":  "TNF",
+                                        "level":  "secreted_protein"
+                                    },
+                         "context":  {
+                                         "organism":  "Mus_musculus_and_Homo_sapiens_synthesis",
+                                         "cell_type":  "immune_and_tumor_microenvironment",
+                                         "cell_subtype":  "cd8_t_cell_memory_cd8_and_foxp3_treg",
+                                         "tissue":  "tumor_microenvironment",
+                                         "compartment":  "intratumoral_and_systemic",
+                                         "timepoint":  "multi_stage_and_memory_response",
+                                         "condition":  {
+                                                           "oxygen":  "normoxia",
+                                                           "oxygen_level":  "21.0%",
+                                                           "duration":  "acute_priming_vs_sustained_tme",
+                                                           "stimulus":  "tnf_and_tnfr2_signaling_across_t_cell_subsets",
+                                                           "tumor_stage":  "early_priming_vs_established_progression"
+                                                       },
+                                         "study_design":  {
+                                                              "control":  "perturbation_and_subset_matched_controls",
+                                                              "replicates":  3,
+                                                              "batch":  "pubmed_tnfa_real_01"
+                                                          }
+                                     },
+                         "observations":  [
+                                              {
+                                                  "observation_id":  "obs_pmid_18057644",
+                                                  "entity":  "ANTI_TUMOR_IMMUNITY_NET_EFFECT",
+                                                  "assay":  "murine_antitumor_t_cell_immunity_jci_2007",
+                                                  "level":  "activity",
+                                                  "direction":  "up",
+                                                  "value":  1,
+                                                  "unit":  "qualitative_direction",
+                                                  "source":  "PMID:18057644 (Calzascia et al., 2007)"
+                                              },
+                                              {
+                                                  "observation_id":  "obs_pmid_19841176",
+                                                  "entity":  "ANTI_TUMOR_IMMUNITY_NET_EFFECT",
+                                                  "assay":  "tnfr2_ko_memory_cd8_tumor_protection_ji_2009",
+                                                  "level":  "activity",
+                                                  "direction":  "down",
+                                                  "value":  -1,
+                                                  "unit":  "qualitative_direction",
+                                                  "source":  "PMID:19841176 (Kim et al., 2009)"
+                                              },
+                                              {
+                                                  "observation_id":  "obs_pmid_34766338",
+                                                  "entity":  "TNF_EFFECT_STAGE_DEPENDENCE",
+                                                  "assay":  "tnfa_tnfr2_treg_scrna_and_functional_ijc_2022",
+                                                  "level":  "activity",
+                                                  "direction":  "ambiguous",
+                                                  "value":  0,
+                                                  "unit":  "subset_and_stage_context",
+                                                  "source":  "PMID:34766338 (Qu et al., 2022)"
+                                              }
+                                          ]
+                     },
+    "pre_run_expectations":  {
+                                 "locked_at_utc":  "2026-12-13T00:00:00Z",
+                                 "expected_readiness_status":  "partially_grounded",
+                                 "expected_conflict_types":  [
+                                                                 "direct_directional_opposition",
+                                                                 "candidate_conditional_reconciler"
+                                                             ],
+                                 "expected_top_experiment_id":  "EXP_01_MATCHED_STAGE_FLOW_SCRNA",
+                                 "notes":  "Locked prior to running real-paper metadata through the v0.2.0 runner; tests whether opposing antitumor vs. TNFR2-loss protection findings reconcile via subset/stage context."
+                             },
+    "study_rubrics":  [
+                          {
+                              "study_id":  "Study_PMID_18057644",
+                              "citation_or_pmid":  "PMID:18057644 | Calzascia et al., J Clin Invest 2007;117(12):3833-3845",
+                              "direction":  "up",
+                              "model_system":  "murine_antitumor_t_cell_model",
+                              "sample_size_n":  "reported_in_paper_verify_exact_n",
+                              "stage_window":  "antitumor_priming_and_effector_phase",
+                              "dose_and_kinetics":  "endogenous_and_model_kinetics_verify_details",
+                              "primary_readout":  "antitumor_t_cell_immunity",
+                              "risk_of_bias":  "low_to_moderate_verify_model_details",
+                              "scores":  {
+                                             "model_and_perturbation":  2,
+                                             "stage_and_kinetics_precision":  1,
+                                             "cellular_resolution":  1,
+                                             "endpoint_directness":  2
+                                         }
+                          },
+                          {
+                              "study_id":  "Study_PMID_19841176",
+                              "citation_or_pmid":  "PMID:19841176 | Kim et al., J Immunol 2009;183(10):6051-6057",
+                              "direction":  "down",
+                              "model_system":  "tnfr2_deficient_memory_cd8_tumor_model",
+                              "sample_size_n":  "reported_in_paper_verify_exact_n",
+                              "stage_window":  "memory_cd8_response_and_tumor_challenge",
+                              "dose_and_kinetics":  "aicd_and_memory_survival_kinetics_verify_details",
+                              "primary_readout":  "tumor_growth_protection_and_cd8_survival",
+                              "risk_of_bias":  "low_to_moderate_verify_model_details",
+                              "scores":  {
+                                             "model_and_perturbation":  2,
+                                             "stage_and_kinetics_precision":  1,
+                                             "cellular_resolution":  2,
+                                             "endpoint_directness":  2
+                                         }
+                          },
+                          {
+                              "study_id":  "Study_PMID_34766338",
+                              "citation_or_pmid":  "PMID:34766338 | Qu et al., Int J Cancer 2022;150(8):1373-1391",
+                              "direction":  "ambiguous_subset_context",
+                              "model_system":  "gastric_cancer_treg_and_scrna_model",
+                              "sample_size_n":  "reported_in_paper_verify_exact_n",
+                              "stage_window":  "gastric_cancer_progression_and_tme",
+                              "dose_and_kinetics":  "tnfa_tnfr2_treg_suppression_kinetics_verify_details",
+                              "primary_readout":  "treg_immunosuppressive_phenotype_and_progression",
+                              "risk_of_bias":  "low_to_moderate_verify_cohort_details",
+                              "scores":  {
+                                             "model_and_perturbation":  1,
+                                             "stage_and_kinetics_precision":  1,
+                                             "cellular_resolution":  2,
+                                             "endpoint_directness":  1
+                                         }
+                          }
+                      ],
+    "exclusivity_mode":  "non_exclusive_combinatorial",
+    "hypotheses":  [
+                       {
+                           "hypothesis_id":  "H1a",
+                           "axis":  "receptor_balance",
+                           "name":  "TNFRSF1A (pro-effector/DC) vs. TNFRSF1B (Treg/MDSC-stabilizing) dominance",
+                           "mechanism":  "Differential engagement of TNFR1 vs. TNFR2 across CD8 Teff, memory CD8, and Tregs shifts net tumor control vs. immune suppression.",
+                           "ordinal_support_initial":  "moderate",
+                           "falsifiable_by":  "Subset-specific TNFR1/TNFR2 perturbation leaves antitumor immunity and Treg suppression unchanged at matched cell composition and dose."
+                       },
+                       {
+                           "hypothesis_id":  "H1b",
+                           "axis":  "signaling_chronicity",
+                           "name":  "Acute vs. chronic NF-kB / MAPK signaling kinetics switch",
+                           "mechanism":  "Transient/acute signaling supports early activation while sustained signaling promotes AICD, exhaustion, or Treg stabilization.",
+                           "ordinal_support_initial":  "untested",
+                           "falsifiable_by":  "Matched acute vs. chronic exposure at fixed receptor and stage yields identical T-cell functional output."
+                       },
+                       {
+                           "hypothesis_id":  "H2",
+                           "axis":  "microenvironment_remodeling",
+                           "name":  "Stromal, myeloid, and vascular remodeling barrier across progression",
+                           "mechanism":  "Tumor microenvironment remodeling alters immune infiltration and suppression independently of intrinsic T-cell receptor signaling.",
+                           "ordinal_support_initial":  "untested",
+                           "falsifiable_by":  "Net antitumor outcome shifts with zero change in stromal, myeloid, or vascular barrier parameters."
+                       },
+                       {
+                           "hypothesis_id":  "H3",
+                           "axis":  "dose_and_exposure_threshold",
+                           "name":  "Biphasic TNF-alpha concentration and exposure-duration threshold",
+                           "mechanism":  "Low/pulsatile TNF-alpha acts as an adjuvant whereas high/sustained exposure drives exhaustion or AICD.",
+                           "ordinal_support_initial":  "untested",
+                           "falsifiable_by":  "Fixed-stage dose and duration sweeps fail to reproduce both enhancement and suppression."
+                       },
+                       {
+                           "hypothesis_id":  "H4",
+                           "axis":  "confounding_and_composition",
+                           "name":  "Confounded model, stage definition, or cell-composition shift",
+                           "mechanism":  "Apparent directional differences reflect shifts in CD8 Teff vs. Treg/MDSC composition, tumor model, or assay stage.",
+                           "ordinal_support_initial":  "moderate",
+                           "falsifiable_by":  "Per-cell effector and suppressive readouts still reverse after normalizing cell composition and matching models."
+                       }
+                   ],
+    "conflict_rules":  [
+                           {
+                               "rule_id":  "RULE_18057644_VS_19841176",
+                               "source_a":  "Study_PMID_18057644",
+                               "source_b":  "Study_PMID_19841176",
+                               "relation_type":  "direct_directional_opposition",
+                               "condition_to_reconcile":  "Antitumor T-cell requirement for TNF in priming/immunity vs. superior tumor protection with TNFR2-deficient memory CD8 T cells.",
+                               "testable_resolution":  "Compare acute priming vs. memory recall/AICD kinetics and receptor expression across matched tumor models."
+                           },
+                           {
+                               "rule_id":  "RULE_34766338_RECONCILER",
+                               "source_a":  "Study_PMID_34766338",
+                               "source_b":  "Study_PMID_18057644_and_Study_PMID_19841176",
+                               "relation_type":  "candidate_conditional_reconciler",
+                               "condition_to_reconcile":  "TNF-alpha/TNFR2 stabilizes suppressive Tregs in established/progressing TME while CD8 effector vs. memory/AICD responses differ by subset and stage.",
+                               "testable_resolution":  "Test subset-resolved TNFR2 perturbation across early priming vs. established tumor progression with simultaneous CD8 and Treg readouts."
+                           }
+                       ],
+    "missing_panels":  [
+                           {
+                               "panel_id":  "MP_01_STAGE_SERIES",
+                               "description":  "Matched longitudinal early-to-late tumor progression time-series within the same tumor model.",
+                               "blocks_discrimination_of":  [
+                                                                "H1a",
+                                                                "H1b",
+                                                                "H2",
+                                                                "H4"
+                                                            ]
+                           },
+                           {
+                               "panel_id":  "MP_02_RECEPTOR_EXHAUSTION",
+                               "description":  "Paired TNFR1, TNFR2, and exhaustion/AICD markers across CD8 Teff, memory CD8, and Tregs.",
+                               "blocks_discrimination_of":  [
+                                                                "H1a",
+                                                                "H1b",
+                                                                "H3"
+                                                            ]
+                           },
+                           {
+                               "panel_id":  "MP_03_COMPOSITION_STROMA",
+                               "description":  "Quantitative CD8+, Foxp3+ Treg, MDSC frequencies, and spatial/stromal context.",
+                               "blocks_discrimination_of":  [
+                                                                "H2",
+                                                                "H4"
+                                                            ]
+                           },
+                           {
+                               "panel_id":  "MP_04_DOSE_KINETICS",
+                               "description":  "Local TNF-alpha levels and acute vs. sustained exposure timing across assays.",
+                               "blocks_discrimination_of":  [
+                                                                "H1b",
+                                                                "H3"
+                                                            ]
+                           }
+                       ],
+    "falsification_matrix":  [
+                                 {
+                                     "experiment_id":  "EXP_01_MATCHED_STAGE_FLOW_SCRNA",
+                                     "priority_rank":  1,
+                                     "heuristic_eig_per_cost":  0.9,
+                                     "cost_tier":  "low_to_moderate",
+                                     "turnaround_tier":  "medium",
+                                     "rank_stable_under_weight_perturbation":  null,
+                                     "experiment":  "Matched early-vs-late tumor model profiling CD8 Teff, memory CD8, and Treg subsets by flow cytometry and scRNA-seq.",
+                                     "targets":  [
+                                                     "H4",
+                                                     "H1a",
+                                                     "H1b",
+                                                     "H2"
+                                                 ],
+                                     "supports_if":  "Per-cell CD8 effector/memory vs. Treg TNFR2/functional states shift across stages after normalizing subset frequencies.",
+                                     "kills_if":  "Observed differences vanish once subset composition and tumor stage/model are matched (confirms H4)."
+                                 },
+                                 {
+                                     "experiment_id":  "EXP_02_FIXED_STAGE_DOSE_KINETICS",
+                                     "priority_rank":  2,
+                                     "heuristic_eig_per_cost":  0.76,
+                                     "cost_tier":  "moderate",
+                                     "turnaround_tier":  "medium",
+                                     "rank_stable_under_weight_perturbation":  null,
+                                     "experiment":  "Controlled acute vs. sustained TNF-alpha exposure sweep at fixed tumor stage.",
+                                     "targets":  [
+                                                     "H3",
+                                                     "H1b"
+                                                 ],
+                                     "supports_if":  "Exposure duration or concentration alone switches response between effector enhancement and AICD/suppression.",
+                                     "kills_if":  "Outcome stays locked to cellular subset/stage across exposure durations and doses (falsifies H3)."
+                                 },
+                                 {
+                                     "experiment_id":  "EXP_03_CELL_SPECIFIC_TNFR1_TNFR2",
+                                     "priority_rank":  3,
+                                     "heuristic_eig_per_cost":  0.65,
+                                     "cost_tier":  "high",
+                                     "turnaround_tier":  "slow",
+                                     "rank_stable_under_weight_perturbation":  null,
+                                     "experiment":  "Conditional/subset-specific Tnfrsf1a vs. Tnfrsf1b deletion or blockade across CD8 vs. Treg compartments.",
+                                     "targets":  [
+                                                     "H1a",
+                                                     "H2"
+                                                 ],
+                                     "supports_if":  "Subset-specific Tnfrsf1b loss alters Treg suppression or CD8 survival without changing stromal architecture.",
+                                     "kills_if":  "Antitumor phenotype persists unchanged despite subset-matched Tnfrsf1b perturbation (falsifies H1a as sole driver)."
+                                 }
+                             ]
+}

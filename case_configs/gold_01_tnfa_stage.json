@@ -1,0 +1,280 @@
+﻿{
+    "config_version":  "0.2.0",
+    "case_id":  "GOLD_01_TNFA_STAGE",
+    "tier":  "primary",
+    "archetype":  "stage_and_microenvironment_flip",
+    "description":  "Reconciles opposing net anti-tumor immunity reports for TNF-alpha across tumor progression stages.",
+    "engine_input":  {
+                         "query_id":  "tnfa_tumor_stage_v02_001",
+                         "scenario":  "autoimmune_polarization",
+                         "data_type":  "other",
+                         "cell_composition_changed":  true,
+                         "timepoint_known":  true,
+                         "target":  {
+                                        "entity":  "TNF",
+                                        "level":  "secreted_protein"
+                                    },
+                         "context":  {
+                                         "organism":  "Mus_musculus_and_Homo_sapiens_synthesis",
+                                         "cell_type":  "immune_and_tumor_microenvironment",
+                                         "cell_subtype":  "cd8_t_cell_treg_mdsc_tam_caf_panel",
+                                         "tissue":  "tumor_microenvironment",
+                                         "compartment":  "intratumoral_and_systemic",
+                                         "timepoint":  "multi_stage_progression",
+                                         "condition":  {
+                                                           "oxygen":  "normoxia",
+                                                           "oxygen_level":  "21.0%",
+                                                           "duration":  "multi_stage",
+                                                           "stimulus":  "tnfa_signaling_early_vs_late_tumor_stage",
+                                                           "tumor_stage":  "early_vs_late_stage_interaction"
+                                                       },
+                                         "study_design":  {
+                                                              "control":  "stage_matched_control",
+                                                              "replicates":  3,
+                                                              "batch":  "tnfa_abc_v02"
+                                                          }
+                                     },
+                         "observations":  [
+                                              {
+                                                  "observation_id":  "obs_study_a",
+                                                  "entity":  "ANTI_TUMOR_IMMUNITY_NET_EFFECT",
+                                                  "assay":  "study_a_readout",
+                                                  "level":  "activity",
+                                                  "direction":  "up",
+                                                  "value":  1,
+                                                  "unit":  "normalized_effect",
+                                                  "source":  "Study A"
+                                              },
+                                              {
+                                                  "observation_id":  "obs_study_b",
+                                                  "entity":  "ANTI_TUMOR_IMMUNITY_NET_EFFECT",
+                                                  "assay":  "study_b_readout",
+                                                  "level":  "activity",
+                                                  "direction":  "down",
+                                                  "value":  -1,
+                                                  "unit":  "normalized_effect",
+                                                  "source":  "Study B"
+                                              },
+                                              {
+                                                  "observation_id":  "obs_study_c",
+                                                  "entity":  "TNF_EFFECT_STAGE_DEPENDENCE",
+                                                  "assay":  "study_c_readout",
+                                                  "level":  "activity",
+                                                  "direction":  "ambiguous",
+                                                  "value":  0,
+                                                  "unit":  "stage_interaction",
+                                                  "source":  "Study C"
+                                              }
+                                          ]
+                     },
+    "pre_run_expectations":  {
+                                 "locked_at_utc":  null,
+                                 "expected_readiness_status":  "partially_grounded",
+                                 "expected_conflict_types":  [
+                                                                 "direct_directional_opposition",
+                                                                 "candidate_conditional_reconciler"
+                                                             ],
+                                 "expected_top_experiment_id":  "EXP_01_MATCHED_STAGE_FLOW_SCRNA",
+                                 "notes":  "Set locked_at_utc before running real PubMed extractions so expectations are recorded prior to inspecting outputs."
+                             },
+    "study_rubrics":  [
+                          {
+                              "study_id":  "Study_A",
+                              "citation_or_pmid":  "placeholder_study_a",
+                              "direction":  "up",
+                              "model_system":  "transplantable_tumor_model_unspecified_subtype",
+                              "sample_size_n":  "not_specified",
+                              "stage_window":  "early_or_unspecified",
+                              "dose_and_kinetics":  "unspecified",
+                              "primary_readout":  "immune_enhancement_summary",
+                              "risk_of_bias":  "moderate_to_high_missing_metadata",
+                              "scores":  {
+                                             "model_and_perturbation":  1,
+                                             "stage_and_kinetics_precision":  1,
+                                             "cellular_resolution":  0,
+                                             "endpoint_directness":  1
+                                         }
+                          },
+                          {
+                              "study_id":  "Study_B",
+                              "citation_or_pmid":  "placeholder_study_b",
+                              "direction":  "down",
+                              "model_system":  "tumor_model_unspecified_subtype",
+                              "sample_size_n":  "not_specified",
+                              "stage_window":  "late_or_unspecified",
+                              "dose_and_kinetics":  "unspecified",
+                              "primary_readout":  "immune_suppression_summary",
+                              "risk_of_bias":  "moderate_to_high_missing_metadata",
+                              "scores":  {
+                                             "model_and_perturbation":  1,
+                                             "stage_and_kinetics_precision":  1,
+                                             "cellular_resolution":  0,
+                                             "endpoint_directness":  1
+                                         }
+                          },
+                          {
+                              "study_id":  "Study_C",
+                              "citation_or_pmid":  "placeholder_study_c",
+                              "direction":  "ambiguous_stage_interaction",
+                              "model_system":  "stage_comparison_model",
+                              "sample_size_n":  "not_specified",
+                              "stage_window":  "early_vs_late_stage",
+                              "dose_and_kinetics":  "unspecified",
+                              "primary_readout":  "stage_dependent_effect",
+                              "risk_of_bias":  "moderate_missing_quantification",
+                              "scores":  {
+                                             "model_and_perturbation":  1,
+                                             "stage_and_kinetics_precision":  2,
+                                             "cellular_resolution":  0,
+                                             "endpoint_directness":  1
+                                         }
+                          }
+                      ],
+    "exclusivity_mode":  "non_exclusive_combinatorial",
+    "hypotheses":  [
+                       {
+                           "hypothesis_id":  "H1a",
+                           "axis":  "receptor_balance",
+                           "name":  "TNFRSF1A (pro-effector/DC) vs. TNFRSF1B (Treg/MDSC-stabilizing) dominance",
+                           "mechanism":  "Shift in TNFR1 vs. TNFR2 engagement across progression alters net effector vs. suppressive balance.",
+                           "ordinal_support_initial":  "untested",
+                           "falsifiable_by":  "Stage-specific TNFR1/TNFR2 perturbation fails to alter net immune polarity at fixed composition and dose."
+                       },
+                       {
+                           "hypothesis_id":  "H1b",
+                           "axis":  "signaling_chronicity",
+                           "name":  "Acute vs. chronic NF-kB / MAPK signaling kinetics switch",
+                           "mechanism":  "Transient/acute signaling supports effector clearance whereas chronic signaling induces tolerance or exhaustion.",
+                           "ordinal_support_initial":  "untested",
+                           "falsifiable_by":  "Matched acute vs. chronic exposure at fixed receptor and stage yields identical T-cell functional output."
+                       },
+                       {
+                           "hypothesis_id":  "H2",
+                           "axis":  "microenvironment_remodeling",
+                           "name":  "Stromal, myeloid, and vascular remodeling barrier across progression",
+                           "mechanism":  "Sustained TNF-alpha reshapes CAFs, TAMs, and tumor vessels, driving immune exclusion or checkpoint suppression.",
+                           "ordinal_support_initial":  "untested",
+                           "falsifiable_by":  "Stage shift occurs with no change in stromal/vascular exclusion or spatial CD8+ infiltration."
+                       },
+                       {
+                           "hypothesis_id":  "H3",
+                           "axis":  "dose_and_exposure_threshold",
+                           "name":  "Biphasic TNF-alpha concentration and exposure-duration threshold",
+                           "mechanism":  "Low/pulsatile TNF-alpha acts as an adjuvant whereas high/sustained exposure induces exhaustion or cell death.",
+                           "ordinal_support_initial":  "untested",
+                           "falsifiable_by":  "Fixed-stage dose and duration sweeps fail to reproduce both enhancement and suppression."
+                       },
+                       {
+                           "hypothesis_id":  "H4",
+                           "axis":  "confounding_and_composition",
+                           "name":  "Confounded model, stage definition, or cell-composition shift",
+                           "mechanism":  "Apparent stage or net reversal reflects unadjusted shifts in T-cell/MDSC/Treg fractions, model, or site.",
+                           "ordinal_support_initial":  "moderate",
+                           "falsifiable_by":  "Per-cell effector function and net anti-tumor effect still reverse after normalizing cell composition and model."
+                       }
+                   ],
+    "conflict_rules":  [
+                           {
+                               "rule_id":  "RULE_AB_OPPOSITION",
+                               "source_a":  "Study_A",
+                               "source_b":  "Study_B",
+                               "relation_type":  "direct_directional_opposition",
+                               "condition_to_reconcile":  "Study_A and Study_B sample distinct tumor stages, doses, or models with opposite net direction.",
+                               "testable_resolution":  "Map Study_A and Study_B stage/dose windows onto Study_C\u0027s stage-response curve."
+                           },
+                           {
+                               "rule_id":  "RULE_C_RECONCILER",
+                               "source_a":  "Study_C",
+                               "source_b":  "Study_A_and_Study_B",
+                               "relation_type":  "candidate_conditional_reconciler",
+                               "condition_to_reconcile":  "Study_A falls in Study_C\u0027s enhancing regime and Study_B falls in Study_C\u0027s suppressive regime.",
+                               "testable_resolution":  "Confirmed if matched-stage/dose reproduction replicates Study_C\u0027s curve; falsified if stage/dose matching fails."
+                           }
+                       ],
+    "missing_panels":  [
+                           {
+                               "panel_id":  "MP_01_STAGE_SERIES",
+                               "description":  "Matched longitudinal stage time-series within the same model.",
+                               "blocks_discrimination_of":  [
+                                                                "H1a",
+                                                                "H1b",
+                                                                "H2",
+                                                                "H4"
+                                                            ]
+                           },
+                           {
+                               "panel_id":  "MP_02_RECEPTOR_EXHAUSTION",
+                               "description":  "TNFRSF1A, TNFRSF1B, PDCD1, CD274, HAVCR2, LAG3, and TOX expression.",
+                               "blocks_discrimination_of":  [
+                                                                "H1a",
+                                                                "H1b",
+                                                                "H3"
+                                                            ]
+                           },
+                           {
+                               "panel_id":  "MP_03_COMPOSITION_STROMA",
+                               "description":  "CD8+, Treg, MDSC, TAM, CAF frequencies and spatial/vascular localization.",
+                               "blocks_discrimination_of":  [
+                                                                "H2",
+                                                                "H4"
+                                                            ]
+                           },
+                           {
+                               "panel_id":  "MP_04_DOSE_KINETICS",
+                               "description":  "Local/systemic TNF-alpha concentration and acute vs. chronic exposure duration.",
+                               "blocks_discrimination_of":  [
+                                                                "H1b",
+                                                                "H3"
+                                                            ]
+                           }
+                       ],
+    "falsification_matrix":  [
+                                 {
+                                     "experiment_id":  "EXP_01_MATCHED_STAGE_FLOW_SCRNA",
+                                     "priority_rank":  1,
+                                     "heuristic_eig_per_cost":  0.92,
+                                     "cost_tier":  "low_to_moderate",
+                                     "turnaround_tier":  "medium",
+                                     "rank_stable_under_weight_perturbation":  null,
+                                     "experiment":  "Longitudinal matched-stage perturbation with flow cytometry and scRNA-seq in a single model.",
+                                     "targets":  [
+                                                     "H4",
+                                                     "H1a",
+                                                     "H1b",
+                                                     "H2"
+                                                 ],
+                                     "supports_if":  "Per-cell CD8+ effector/cytotoxic state shifts across stages after controlling for cell proportions.",
+                                     "kills_if":  "Stage difference disappears once cell composition and model baseline are matched (confirms H4)."
+                                 },
+                                 {
+                                     "experiment_id":  "EXP_02_FIXED_STAGE_DOSE_KINETICS",
+                                     "priority_rank":  2,
+                                     "heuristic_eig_per_cost":  0.78,
+                                     "cost_tier":  "moderate",
+                                     "turnaround_tier":  "medium",
+                                     "rank_stable_under_weight_perturbation":  null,
+                                     "experiment":  "Fixed-stage low/acute vs. high/chronic TNF-alpha exposure sweep.",
+                                     "targets":  [
+                                                     "H3",
+                                                     "H1b"
+                                                 ],
+                                     "supports_if":  "Varying dose or duration at one stage reproduces both enhancement and suppression.",
+                                     "kills_if":  "Net effect stays locked to tumor stage across doses and exposure durations (falsifies H3)."
+                                 },
+                                 {
+                                     "experiment_id":  "EXP_03_CELL_SPECIFIC_TNFR1_TNFR2",
+                                     "priority_rank":  3,
+                                     "heuristic_eig_per_cost":  0.64,
+                                     "cost_tier":  "high",
+                                     "turnaround_tier":  "slow",
+                                     "rank_stable_under_weight_perturbation":  null,
+                                     "experiment":  "Stage-gated cell-specific Tnfrsf1a vs. Tnfrsf1b blockade/KO paired with CAF/vascular readout.",
+                                     "targets":  [
+                                                     "H1a",
+                                                     "H2"
+                                                 ],
+                                     "supports_if":  "Tnfrsf1b perturbation rescues late-stage CD8+ function without changing CAF/vascular exclusion.",
+                                     "kills_if":  "Late-stage suppression persists despite Tnfrsf1b loss while CAF/vascular barrier stays intact (falsifies H1a)."
+                                 }
+                             ]
+}

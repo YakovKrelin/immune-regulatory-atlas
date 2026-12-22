@@ -1,0 +1,21 @@
+{
+    "generated_utc":  "2026-12-22T21:19:56.7952083Z",
+    "pilot_claims_count":  40,
+    "used_key_mapping":  true,
+    "conflicts_count":  0,
+    "conflict_claim_ids":  [
+
+                           ],
+    "kappa_summary":  {
+                          "rated_pairs_count":  0,
+                          "categories_count":  0,
+                          "observed_agree":  null,
+                          "expected_agree":  null,
+                          "kappa":  null,
+                          "std_error":  null,
+                          "ci_lower":  null,
+                          "ci_upper":  null,
+                          "confidence_level":  0.95,
+                          "meets_threshold":  false
+                      }
+}
