@@ -22,6 +22,8 @@ jobs:
           pip install -e . pytest coverage httpx2
 
       - name: Run pytest with 100% statement and branch coverage
+        env:
+          PYTHONPATH: src
         run: |
           python -m coverage run --branch --source=hypothesis_engine_v0_1 -m pytest -q
           python -m coverage report -m --fail-under=100
