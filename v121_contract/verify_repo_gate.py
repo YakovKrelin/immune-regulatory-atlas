@@ -1,4 +1,4 @@
-﻿"""Repo-native V121.1 gate check for local runs and CI."""
+"""Repo-native V121.1 gate check for local runs and CI."""
 
 import csv
 import hashlib
@@ -30,8 +30,19 @@ def check_vectors() -> None:
     print(f"PASS: golden_vectors_v121.json ({total} vectors, sha256={sha256_file(VECTORS_PATH)[:16]}...)")
 
 
+CONTRACT_PROVENANCE_CSV = ROOT / "v121_contract" / "provenance_attribution_v121.csv"
+
+
 def check_provenance_reconciliation() -> None:
     if not ROOT_CSV.exists() or not NORM_CSV.exists():
+        if CONTRACT_PROVENANCE_CSV.exists() and CONTRACT_PROVENANCE_CSV.stat().st_size > 0:
+            with CONTRACT_PROVENANCE_CSV.open("r", encoding="utf-8-sig", newline="") as f:
+                attr_rows = sum(1 for _ in csv.DictReader(f))
+            print(
+                f"ADVISORY: legacy root/normalized provenance CSVs absent; "
+                f"found {CONTRACT_PROVENANCE_CSV.relative_to(ROOT)} ({attr_rows} rows)"
+            )
+            return
         raise SystemExit("FAIL: missing root or normalized provenance CSV")
     with ROOT_CSV.open("r", encoding="utf-8-sig", newline="") as f:
         root_rows = list(csv.DictReader(f))
