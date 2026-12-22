@@ -32,11 +32,22 @@ jobs:
             pip install -e ".[test]" 2>$null
             if ($LASTEXITCODE -ne 0) {
               pip install -e .
-            }
+            
           }
           pip install fastapi uvicorn httpx pytest
 
       - name: Run pytest suite
+
+      - name: Verify V121 golden scoring contract
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
+          $psExe = if ($pwshCmd) { $pwshCmd.Source } else { Join-Path $PSHOME "powershell.exe" }
+          & $psExe -NoProfile -ExecutionPolicy Bypass -File "scripts\verify_v121_contract.ps1"
+          if ($LASTEXITCODE -ne 0) {
+            throw "scripts/verify_v121_contract.ps1 failed with exit code $LASTEXITCODE."
+          }
         env:
           PYTHONPATH: src
         run: |
