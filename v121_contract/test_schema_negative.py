@@ -1,13 +1,20 @@
-﻿import json
+import json
 import sys
 from pathlib import Path
+
+try:
+    import pytest
+except ImportError:  # pragma: no cover
+    pytest = None
 
 try:
     import jsonschema
     from jsonschema import Draft202012Validator
 except ImportError:
-    print("SKIP: jsonschema not installed in current Python environment")
-    sys.exit(0)
+    jsonschema = None
+    Draft202012Validator = None
+    if pytest is not None:
+        pytest.skip("jsonschema not installed in current Python environment", allow_module_level=True)
 
 repo = Path(".")
 schema_path = repo / "biological_case.schema.json"
@@ -42,3 +49,6 @@ if failures:
 
 print(f"PASS: Draft 2020-12 meta-check + {len(negative_cases)} negative cases rejected")
 
+def test_negative_schema_cases_defined():
+    assert Draft202012Validator is not None
+    assert len(negative_cases) >= 3

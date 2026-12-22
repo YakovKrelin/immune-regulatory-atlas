@@ -32,7 +32,7 @@ jobs:
             pip install -e ".[test]" 2>$null
             if ($LASTEXITCODE -ne 0) {
               pip install -e .
-            
+            }
           }
           pip install fastapi uvicorn httpx pytest
 
