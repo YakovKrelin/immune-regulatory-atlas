@@ -33,3 +33,13 @@ data/workspace/*.sqlite3-wal
 data/workspace/*.sqlite3-shm
 AUDIT_RUN_*
 *.bak_*
+.vscode/
+blinded_pilot/
+blinded_pilot.sha256.json
+blinded_pilot_v2/
+blinded_pilot_v2.sha256.json
+ifng_claims_pilot_scored.csv
+ifng_claims_pilot_v1.csv
+ifng_claims_pilot_v2.csv
+ifng_claims_pilot_v2_merged.csv
+ifng_claims_pilot_v2_scored.csv
