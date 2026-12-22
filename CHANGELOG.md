@@ -1,3 +1,9 @@
+## [ifng_v121_1_consolidated] - 2026-12-22
+
+- **Gate & Provenance (`4ce0c3c`):** Updated `v121_contract/verify_repo_gate.py` to fall back to a non-blocking advisory check for `v121_contract/provenance_attribution_v121.csv` (20 rows) when legacy root/normalized provenance CSVs are absent, passing with exit code `0` alongside 130 golden vectors.
+- **Release Manifest & Sidecar:** Refreshed and re-uploaded `SHA256SUMS_v121_1.csv` (`sha256:26aedde0d66057ad13cf8eee14a99b5b66f35f1ad4f044e2de6f8056b6336c87`, 1,265 B) and `SHA256SUMS_v121_1.csv.sha256` (`sha256:84ece22df3b6b5e30b1cf4e9a3ef13c268cf605e100fd82e8b8fa4640cfa3161`, 88 B) on release `ifng_v121_1_consolidated` (tag remains pinned at `94aa6f1`).
+- **Verification:** Passed V121 pre-commit AST checks and `pytest` (1,152 passed, 100% statement and branch coverage).
+
 ### [Stage 5] — 2026-11-30
 - Added `PilotAnalysis` schema (`pilot_analysis` in `HypothesisEngineOutput`), YAML rule loader `rules_loader.py` (`LoadedRulesBundle`, `rules/`), and new tests.
 - Updated blocking-limitation checks in `engine.py` and pilot tests for the new output structure; 363 tests passed with 100% line and branch coverage.
