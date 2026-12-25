@@ -1,0 +1,33 @@
+{
+    "project":  "Immune Regulatory Atlas",
+    "release":  "v121.1-reconciled",
+    "status":  "signed_off",
+    "branch":  "main",
+    "head":  "b2e91a90e8c607f80eef02ccad8d1bc52c99cc01",
+    "origin_main_in_sync":  true,
+    "working_tree_clean":  true,
+    "summary_doc":  "RELEASE_SUMMARY_v121_1.md",
+    "tag":  {
+                "name":  "v121.1-reconciled",
+                "annotated":  true,
+                "object":  "cb0099ddce793edb2bbf7e68b6a68be8b9eb2ac9",
+                "peeled_commit":  "599ddaaaf7fb5d6dd54e9f21c8fadb0a602b3360",
+                "is_ancestor_of_head":  true
+            },
+    "hypothesis":  {
+                       "id":  "HYP_IFNG_PATHOLOGY_01_V121",
+                       "lineage":  "CG_IFNG_PATHOLOGY_01",
+                       "technical_release_gate":  "PASS_V121_1_ARCHIVE_RECEIPT",
+                       "scientific_publication_gate":  "PASS_SCIENTIFIC_PUBLICATION",
+                       "is_flip_critical":  false
+                   },
+    "receipt":  {
+                    "file":  "v121_contract/release_sha256_receipt_v121_1_20261225_050548.json",
+                    "sha256":  "d62f132860f60b03a9e9c68b07c7e803dfa668987c612702bbf69f53100df70f",
+                    "verified_artifacts":  "13/13"
+                },
+    "local_exclusions":  [
+                             "_archive_pre_release/"
+                         ],
+    "sign_off_by":  "Yakov Krelin"
+}
