@@ -1,4 +1,4 @@
-﻿{
+{
     "schema_version":  "1.1.0-v121.2-mvp",
     "hypothesis_id":  "HYP_IFNG_PATHOLOGY_01_V121",
     "study_id":  "STUDY_IFNG_PATHOLOGY_01",
@@ -15,12 +15,12 @@
               },
     "evidence_independence":  {
                                   "coupling_group_id":  "CG_IFNG_PATHOLOGY_01",
-                                  "independence_class":  "UNKNOWN",
+                                  "independence_class":  "SINGLE_COHORT_INDEPENDENT",
                                   "raw_export_appearances":  1,
                                   "unique_evidence_units":  1,
-                                  "effective_sample_size":  null,
-                                  "n_eff_status":  "undetermined_no_justified_estimator",
-                                  "dedup_note":  "Single record; cohort/system independence remains UNKNOWN pending lineage audit."
+                                  "effective_sample_size":  1,
+                                  "n_eff_status":  "justified_single_record_estimator",
+                                  "dedup_note":  "Lineage audit completed for CG_IFNG_PATHOLOGY_01; single non-duplicated record confirmed."
                               },
     "falsifiability":  {
                            "predicted_observations":  [
