@@ -1,0 +1,75 @@
+{
+  "release": "V121.1",
+  "generated_utc": "2026-12-25T05:05:50Z",
+  "source_manifest": "SHA256SUMS_v121_1.csv",
+  "source_manifest_sha256": "26aedde0d66057ad13cf8eee14a99b5b66f35f1ad4f044e2de6f8056b6336c87",
+  "superseded_receipt": "release_sha256_receipt_v121_1_20261220_041159.json",
+  "artifact_count": 13,
+  "artifacts": [
+    {
+      "path": "domain_review_queue_v121.csv",
+      "sha256": "012caebe35cf3cdaa129ad9513e886f42f241e30e7087e67f8cfc5afe04c498d",
+      "size_bytes": 351
+    },
+    {
+      "path": "export_provenance_v121.py",
+      "sha256": "9ac047c7f14d0cb690944d5e5a5eda46d6cab54fcd9d3e67a68862f1164ed064",
+      "size_bytes": 3748
+    },
+    {
+      "path": "golden_vectors_v121.json",
+      "sha256": "6d66326da7c85d1ac51c88fe6727c480ee9a540470322a5624a765d995c47ec2",
+      "size_bytes": 28394
+    },
+    {
+      "path": "Invoke-ScoringContractGolden.ps1",
+      "sha256": "774b9dfe47a845772888e5846657e22ceacbb8deb48758b382b537cb1fe61285",
+      "size_bytes": 12232
+    },
+    {
+      "path": "Invoke-V121ReleaseGate.ps1",
+      "sha256": "e80e79d4da1e53046e83efa9d068b17bdad6b47bda247902a872b658b4dfa425",
+      "size_bytes": 1132
+    },
+    {
+      "path": "make_golden_vectors.py",
+      "sha256": "e81a2d35050fab5b8c20600c8cc385e907818b5efab60de53679adaaaa164ffd",
+      "size_bytes": 11729
+    },
+    {
+      "path": "parity_report.json",
+      "sha256": "64a2c32f0d3c45b89cdf5bbf33705aba7c5ba543713c6df58fd6adfd2af2a246",
+      "size_bytes": 4605
+    },
+    {
+      "path": "provenance_attribution_v121.csv",
+      "sha256": "a84760ad0b48d5464c0f021fe533c396de867a428a754841a366d24f6288f933",
+      "size_bytes": 6101
+    },
+    {
+      "path": "reference_scoring.py",
+      "sha256": "e7981356139a9614307891208fc826913733b9080426bab6475f5ba6176f180e",
+      "size_bytes": 4675
+    },
+    {
+      "path": "RELEASE_GATE_STATUS.md",
+      "sha256": "500248e7417ce96984b06415dad692d53302c9fd7da259ef14dba918d4896019",
+      "size_bytes": 2841
+    },
+    {
+      "path": "ScoringContract.V121.Canonical.ps1",
+      "sha256": "4d1cfaab2e30bed95298e4562f9ac6f3d046f3b03f443424e9ad395b44b49a5f",
+      "size_bytes": 5847
+    },
+    {
+      "path": "test_schema_negative.py",
+      "sha256": "fbdd326ab8962951342f4afc23e71a6086f0ffe3a54e8d32b6e9dffbfa50e686",
+      "size_bytes": 1571
+    },
+    {
+      "path": "verify_repo_gate.py",
+      "sha256": "ff6ac2cf6b0b0dc092d488cf0d9a5c19f28b6307569fd4fef92c63b0e6e18cbc",
+      "size_bytes": 2591
+    }
+  ]
+}
