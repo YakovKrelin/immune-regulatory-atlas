@@ -46,9 +46,9 @@
                       },
     "gates":  {
                   "technical_release_gate":  "PASS_V121_1_ARCHIVE_RECEIPT",
-                  "scientific_publication_gate":  "BLOCKED_FLIP_CRITICAL",
-                  "adjudication_status":  "adjudicated_conditional",
-                  "is_flip_critical":  true,
+                  "scientific_publication_gate":  "PASS_SCIENTIFIC_PUBLICATION",
+                  "adjudication_status":  "adjudicated_approved",
+                  "is_flip_critical":  false,
                   "counterfactual_qualifier":  {
                                                    "is_counterfactual":  false,
                                                    "not_for_citation":  false
