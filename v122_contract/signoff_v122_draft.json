@@ -1,0 +1,14 @@
+{
+    "cycle":  "v122",
+    "branch":  "feat/v122-cycle-work",
+    "baseline_tag":  "v121.1-reconciled",
+    "baseline_main_commit":  "b9a63b9de59ad23ad42c591d0c2bdf19385d0f61",
+    "status":  "PENDING",
+    "prior_gate_refs_readonly":  {
+                                     "root_release_gate_sha256":  "ee2fc02b2c057fd7824f93ebbb9c8175921d8ed5009a07d00686d587c0ad531a",
+                                     "v121_contract_release_gate_sha256":  "500248e7417ce96984b06415dad692d53302c9fd7da259ef14dba918d4896019"
+                                 },
+    "artifacts":  [
+
+                  ]
+}
