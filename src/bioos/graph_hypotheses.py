@@ -6,6 +6,28 @@ import json
 from pydantic import BaseModel, ConfigDict, Field
 
 from bioos.regulatory_graph import CausalCandidatePath, RegulatoryGraphResult
+from immune_regulatory_atlas.cross_axis_schema import HypothesisDisposition
+
+
+class HypothesisMechanismContract(BaseModel):
+    """9-field mechanism contract payload defined in hypothesis_mechanism_contract.md."""
+
+    model_config = ConfigDict(frozen=True, str_strip_whitespace=True)
+
+    contract_version: str = Field(default="v124", min_length=1)
+    parent_layer0_refs: tuple[str, ...] = Field(default_factory=tuple)
+    initial_problem: str | None = None
+    proposed_mechanism: str | None = None
+    secondary_consequence: str | None = None
+    biological_context: dict[str, str] = Field(default_factory=dict)
+    competing_explanations: tuple[str, ...] = Field(default_factory=tuple)
+    null_hypothesis: str | None = None
+    discriminating_observation: str | None = None
+    preregistered_prediction: str | None = None
+    cohort_lock_id: str | None = None
+    falsification_conditions: tuple[str, ...] = Field(default_factory=tuple)
+    evidence_ids: tuple[str, ...] = Field(default_factory=tuple)
+    provenance_sha256: str | None = Field(default=None, min_length=64, max_length=64)
 
 
 class GraphHypothesisCandidate(BaseModel):
@@ -20,6 +42,8 @@ class GraphHypothesisCandidate(BaseModel):
     path_score: float = Field(..., ge=0.0)
     has_conflicts: bool = False
     summary: str = Field(..., min_length=1)
+    disposition: HypothesisDisposition | None = None
+    mechanism_contract: HypothesisMechanismContract | None = None
 
 
 class RegulatoryGraphSnapshot(BaseModel):
@@ -71,12 +95,25 @@ def build_graph_hypotheses(
 def compute_snapshot_sha256(
     graph_result: RegulatoryGraphResult,
     hypotheses: tuple[GraphHypothesisCandidate, ...],
+    *,
+    schema_version: str = "v0.2",
 ) -> str:
     """Calculates a deterministic SHA-256 for the combination of graph and hypotheses."""
+    if schema_version == "v0.2":
+        serialized_hypotheses = [
+            item.model_dump(
+                mode="json",
+                exclude={"disposition", "mechanism_contract"},
+            )
+            for item in hypotheses
+        ]
+    else:
+        serialized_hypotheses = [item.model_dump(mode="json") for item in hypotheses]
+
     canonical_body = {
-        "schema_version": "v0.2",
+        "schema_version": schema_version,
         "graph_result": graph_result.model_dump(mode="json"),
-        "hypotheses": [item.model_dump(mode="json") for item in hypotheses],
+        "hypotheses": serialized_hypotheses,
     }
     encoded = json.dumps(
         canonical_body,

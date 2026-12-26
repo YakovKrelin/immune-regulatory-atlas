@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
@@ -11,6 +11,15 @@ class CrossAxisOutcome(str, Enum):
     ABSTENTION = "abstention"
     NON_SEPARABLE = "non_separable"
     EDGE_TRIGGERED = "edge_triggered"
+
+
+class HypothesisDisposition(str, Enum):
+    """Contract-level disposition separating data/conflict blocks from flips."""
+
+    BLOCKED_DATA_ERROR = "blocked_data_error"
+    BLOCKED_UNRESOLVED_CONFLICT = "blocked_unresolved_conflict"
+    CONTEXT_DEPENDENT_FLIP = "context_dependent_flip"
+    MECHANISM_CANDIDATE = "mechanism_candidate"
 
 
 @dataclass(frozen=True)
@@ -42,6 +51,7 @@ class CrossAxisEvaluationSchema:
     definitive: bool
     reason: str
     missing_context_keys: tuple[str, ...] = field(default_factory=tuple)
+    disposition: HypothesisDisposition | None = None
 
 
 def parse_cross_axis_edge(raw: Mapping[str, Any]) -> CrossAxisEdgeSchema:
@@ -115,10 +125,22 @@ def parse_cross_axis_evaluation(
     ctx_map = context or {}
     missing = tuple(k for k in REQUIRED_CONTEXT_KEYS if is_missing_or_tbd(ctx_map.get(k)))
 
+    disposition_raw = eval_result.get("disposition")
+    disposition: HypothesisDisposition | None = None
+    if disposition_raw is not None:
+        norm_disp = str(disposition_raw).strip().lower()
+        try:
+            disposition = HypothesisDisposition(norm_disp)
+        except ValueError as exc:
+            raise ValueError(f"Invalid hypothesis disposition: {disposition_raw!r}") from exc
+    elif missing:
+        disposition = HypothesisDisposition.BLOCKED_DATA_ERROR
+
     return CrossAxisEvaluationSchema(
         edge_id=norm_edge_id,
         outcome=outcome,
         definitive=definitive,
         reason=reason,
         missing_context_keys=missing,
+        disposition=disposition,
     )
