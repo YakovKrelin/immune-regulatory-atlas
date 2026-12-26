@@ -1,0 +1,371 @@
+{
+    "schema_version":  "v124-cohort-freeze-1",
+    "branch":  "feat/v124-cohort-benchmark",
+    "base_main_commit":  "37ec76c",
+    "status":  "FROZEN_SLICES_LOCKED",
+    "models_under_review":  [
+                                "8+8",
+                                "v121.1-reconciled",
+                                "v122.3-audit-ratified"
+                            ],
+    "anchors":  [
+                    {
+                        "role":  "protocol",
+                        "path":  "docs/release/v124_benchmark_protocol_8x8_v121_v122.md",
+                        "sha256":  "da893a301748c617f3f3edc1ef0008da3eb54b2eba1ef7d4f18f34f8fd372023",
+                        "bytes":  2499
+                    },
+                    {
+                        "role":  "v124_tests",
+                        "path":  "tests/test_v124_mechanism_contract_dispositions.py",
+                        "sha256":  "8c51249aebcc779b8551202a942fcd57d817886fa51fd8dcc75807d443b4a320",
+                        "bytes":  5000
+                    },
+                    {
+                        "role":  "cross_axis_benchmark_tests",
+                        "path":  "tests/test_cross_axis_validation_benchmark.py",
+                        "sha256":  "8cff94c5ab548f915f93a49fdcdf77e5d4a57e7b5b5890033e41ed28a53a9ae1",
+                        "bytes":  4977
+                    },
+                    {
+                        "role":  "v121_signoff",
+                        "path":  "v121_contract/signoff_v121_1_reconciled.json",
+                        "sha256":  "ddd1a31e6a306c3a8c375f674dedce9b9a0f55a3446e430d863b73c6f03d0528",
+                        "bytes":  1419
+                    },
+                    {
+                        "role":  "v122_checksums",
+                        "path":  "v122_contract/SHA256SUMS_v122.csv",
+                        "sha256":  "69604246ff0cbfc5f7e4a1b80f89de07bfc6adb7e01a62e67b8d477819ee9450",
+                        "bytes":  228
+                    },
+                    {
+                        "role":  "v122_3_precommit_receipt",
+                        "path":  "audits/v122_3_precommit_check.json",
+                        "sha256":  "9adff98ef50df0bc8f8f1d09a3e408ba23bea30dbca3375a7053f9139c789b93",
+                        "bytes":  10854
+                    }
+                ],
+    "cohort_slices":  [
+                          {
+                              "slice_id":  "COH_001",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_001.jsonl",
+                              "rows":  1,
+                              "bytes":  691,
+                              "sha256":  "d52b0b4dca4647c98a7cb124ce2d18e6993de85748f73a7e7cbfa92743961800"
+                          },
+                          {
+                              "slice_id":  "COH_002",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_002.jsonl",
+                              "rows":  1,
+                              "bytes":  705,
+                              "sha256":  "afccdf4331492a051a5f63bbfe6c7a628cbf7fb2fc43f796c5b5fc2c461da3c5"
+                          },
+                          {
+                              "slice_id":  "COH_003",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_003.jsonl",
+                              "rows":  1,
+                              "bytes":  708,
+                              "sha256":  "bb41a3f29cf15bb67da2736b6068ed4bf7c69d4e944e886fa03fadc0e732dcae"
+                          },
+                          {
+                              "slice_id":  "COH_004",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_004.jsonl",
+                              "rows":  1,
+                              "bytes":  699,
+                              "sha256":  "66c319d6339ef14ed9799f1b48feb01a60ef872e7d4aabd2e6d4d485d66d3e4e"
+                          },
+                          {
+                              "slice_id":  "COH_005",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_005.jsonl",
+                              "rows":  1,
+                              "bytes":  693,
+                              "sha256":  "406390bde20b708984664e9c7b6aa990731a704afb66cbc08021b8ebc575b7a5"
+                          },
+                          {
+                              "slice_id":  "COH_006",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_006.jsonl",
+                              "rows":  1,
+                              "bytes":  698,
+                              "sha256":  "76f6c328b4d9bf130098f85b9194657ca5bfae910ead2b80be687bf33fc009e0"
+                          },
+                          {
+                              "slice_id":  "COH_007",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_007.jsonl",
+                              "rows":  1,
+                              "bytes":  694,
+                              "sha256":  "0e599e4195f241f3a83b0945faa83b475bd7bb36f7c801f41da9b257c7f65eca"
+                          },
+                          {
+                              "slice_id":  "COH_008",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_008.jsonl",
+                              "rows":  1,
+                              "bytes":  712,
+                              "sha256":  "b38dde313951d976e6d074fbda66b44f13a885e0b1a19a8d6b72768c4fd6b0f1"
+                          },
+                          {
+                              "slice_id":  "COH_009",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_009.jsonl",
+                              "rows":  1,
+                              "bytes":  688,
+                              "sha256":  "9fd0dd0b370abf276bbcfc56c16a1e9e98bbdb2899f7538911301736894a757f"
+                          },
+                          {
+                              "slice_id":  "COH_010",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_010.jsonl",
+                              "rows":  1,
+                              "bytes":  697,
+                              "sha256":  "eb464a608fdbaf50071462152f697aebdd89a8a5e54072cc2abdc862af19d1fa"
+                          },
+                          {
+                              "slice_id":  "COH_011",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_011.jsonl",
+                              "rows":  1,
+                              "bytes":  698,
+                              "sha256":  "22b3d6bb94a6cb3937aeb445c7960ce5cd2d068fc2e576c40a9cf5d5b164d113"
+                          },
+                          {
+                              "slice_id":  "COH_012",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_012.jsonl",
+                              "rows":  1,
+                              "bytes":  701,
+                              "sha256":  "0fa9783479245932b313493ec667d94ea4893d1b2b101843327b3587ba7404cd"
+                          },
+                          {
+                              "slice_id":  "COH_013",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_013.jsonl",
+                              "rows":  1,
+                              "bytes":  705,
+                              "sha256":  "8e6b338140442f53c4eb0e9a4c1f0f645e9634225d18b40b9991cdbe2e35e7df"
+                          },
+                          {
+                              "slice_id":  "COH_014",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_014.jsonl",
+                              "rows":  1,
+                              "bytes":  692,
+                              "sha256":  "16a15ce959580200ea04315f042d1510b244691f2bd17aaf8b50e3edf6dcb9f3"
+                          },
+                          {
+                              "slice_id":  "COH_015",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_015.jsonl",
+                              "rows":  1,
+                              "bytes":  697,
+                              "sha256":  "90dd5220a53d93161c2e1c988baa7c407694f74e924a3495557912597ec55654"
+                          },
+                          {
+                              "slice_id":  "COH_016",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_016.jsonl",
+                              "rows":  1,
+                              "bytes":  700,
+                              "sha256":  "5bd9f951ce508ec1cd8443240a1172c5a8a200320b564efc768c340a3d96f6d0"
+                          },
+                          {
+                              "slice_id":  "COH_017",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_017.jsonl",
+                              "rows":  1,
+                              "bytes":  692,
+                              "sha256":  "eb30d9f138e8d0c9722e059edddf59bcc06a9991c2854c93b56458277956ca2c"
+                          },
+                          {
+                              "slice_id":  "COH_018",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_018.jsonl",
+                              "rows":  1,
+                              "bytes":  717,
+                              "sha256":  "8bc23e6bba458187784e797341272f4700ed1ac97e0a677df5b613f9a5bb6a05"
+                          },
+                          {
+                              "slice_id":  "COH_019",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_019.jsonl",
+                              "rows":  1,
+                              "bytes":  692,
+                              "sha256":  "3dbd9b7a6b65199009839560905c51e21626853dcfb01b61039415038638f636"
+                          },
+                          {
+                              "slice_id":  "COH_020",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_020.jsonl",
+                              "rows":  1,
+                              "bytes":  684,
+                              "sha256":  "a28e52a49739cf0911d513579b244354f4fc9f5a9eae46fcf1f7726b6813766f"
+                          },
+                          {
+                              "slice_id":  "COH_021",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_021.jsonl",
+                              "rows":  1,
+                              "bytes":  707,
+                              "sha256":  "88a9b44dc3214b169d305eef2f628cadc729d88d7df37790e7ca6d22b7caaaf0"
+                          },
+                          {
+                              "slice_id":  "COH_022",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_022.jsonl",
+                              "rows":  1,
+                              "bytes":  693,
+                              "sha256":  "a8ce698a448a080add036eabd6b71c6d36e0116b871e1d447b1c1b6d26d2d370"
+                          },
+                          {
+                              "slice_id":  "COH_023",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_023.jsonl",
+                              "rows":  1,
+                              "bytes":  711,
+                              "sha256":  "29bce9a01fd54c512a62bbb56beaa78c6c77b4db60ec5904ea0f5ef4bc27e16f"
+                          },
+                          {
+                              "slice_id":  "COH_024",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_024.jsonl",
+                              "rows":  1,
+                              "bytes":  715,
+                              "sha256":  "546382427b7d0f5d6c9e23c3a39d8b107f0ed74e0d910c86bc6c2622a420e176"
+                          },
+                          {
+                              "slice_id":  "COH_025",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_025.jsonl",
+                              "rows":  1,
+                              "bytes":  712,
+                              "sha256":  "930e2bf6facb6cba96dd3e99b69af05bf93200044a08e14920304859de7efe6a"
+                          },
+                          {
+                              "slice_id":  "COH_026",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_026.jsonl",
+                              "rows":  1,
+                              "bytes":  705,
+                              "sha256":  "0c7090b2004b52b94d4bb96da959ac877bbe2da03d78ce9883d845afa0d4f4ea"
+                          },
+                          {
+                              "slice_id":  "COH_027",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_027.jsonl",
+                              "rows":  1,
+                              "bytes":  707,
+                              "sha256":  "95ad4d5e7749d216e93788a1d5cfabc3d386d45378641925b8399c761102e53b"
+                          },
+                          {
+                              "slice_id":  "COH_028",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_028.jsonl",
+                              "rows":  1,
+                              "bytes":  685,
+                              "sha256":  "0dab590754fbdffaa82bc89dad44893d0b636ed71061d0b2fa9d8eb4a14e5c4d"
+                          },
+                          {
+                              "slice_id":  "COH_029",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_029.jsonl",
+                              "rows":  1,
+                              "bytes":  686,
+                              "sha256":  "d57f463e0248a4afae6a6d98134a3935ce4c1a9a26e88fa9e67c0322bb76cebc"
+                          },
+                          {
+                              "slice_id":  "COH_030",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_030.jsonl",
+                              "rows":  1,
+                              "bytes":  707,
+                              "sha256":  "d3d17c44d26f9a0328ddf5abf17d13d9a29e147fa801b9cde371ff896d45ff61"
+                          },
+                          {
+                              "slice_id":  "COH_031",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_031.jsonl",
+                              "rows":  1,
+                              "bytes":  710,
+                              "sha256":  "d12fe9f8fa8428fe7abfcd8a6edaa143111ccd69b10b3187cfe4b147a442dee8"
+                          },
+                          {
+                              "slice_id":  "COH_032",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_032.jsonl",
+                              "rows":  1,
+                              "bytes":  698,
+                              "sha256":  "2b3915411b865f21376909935988f5663365d0cb5e36e89a6cf61c7aaa431926"
+                          },
+                          {
+                              "slice_id":  "COH_033",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_033.jsonl",
+                              "rows":  1,
+                              "bytes":  691,
+                              "sha256":  "ad111b9741d82010f9e97bbcf16230d555f2e095a0a019a99833751476f4b0a7"
+                          },
+                          {
+                              "slice_id":  "COH_034",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_034.jsonl",
+                              "rows":  1,
+                              "bytes":  705,
+                              "sha256":  "ce0e994dff9cbd669aa64b42a159e7091ab85b880f62dc89de17cde2d59a3a55"
+                          },
+                          {
+                              "slice_id":  "COH_035",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_035.jsonl",
+                              "rows":  1,
+                              "bytes":  689,
+                              "sha256":  "8b1e3509516538061555e368efb6d363fc0f33b2148d9cd9968c870f464badc8"
+                          },
+                          {
+                              "slice_id":  "COH_036",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_036.jsonl",
+                              "rows":  1,
+                              "bytes":  691,
+                              "sha256":  "b935027f3178fc2674721f3c4e7b6e5ed6d8e39cb1dfe5b1f537c62ff85f7029"
+                          },
+                          {
+                              "slice_id":  "COH_037",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_037.jsonl",
+                              "rows":  1,
+                              "bytes":  684,
+                              "sha256":  "3c3d28e62f4db593fbd9814dcd246544b807539208df5e19819c16663d2cb562"
+                          },
+                          {
+                              "slice_id":  "COH_038",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_038.jsonl",
+                              "rows":  1,
+                              "bytes":  704,
+                              "sha256":  "a8b08e9dc1aaec5b0d51a4f899aa3a765e1801a9a0e35e5c74a9ad26a0977da3"
+                          },
+                          {
+                              "slice_id":  "COH_039",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_039.jsonl",
+                              "rows":  1,
+                              "bytes":  711,
+                              "sha256":  "1e5d8dafb909821bf1b4f08fec5d473547bbae2f6d182d366cd519cca808a121"
+                          },
+                          {
+                              "slice_id":  "COH_040",
+                              "role":  "cohort_slice",
+                              "path":  "cohorts/v124_ifng_pilot_v2/COH_040.jsonl",
+                              "rows":  1,
+                              "bytes":  720,
+                              "sha256":  "fb339c0969918ad94251e0cca30cf7c2bb216181c6743b0bca82b3275df0d0e8"
+                          }
+                      ]
+}
