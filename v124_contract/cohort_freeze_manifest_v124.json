@@ -1,0 +1,49 @@
+{
+    "schema_version":  "v124-cohort-freeze-1",
+    "branch":  "feat/v124-cohort-benchmark",
+    "base_main_commit":  "37ec76c",
+    "status":  "DRAFT_PENDING_COHORT_SLICE_LOCK",
+    "models_under_review":  [
+                                "8+8",
+                                "v121.1-reconciled",
+                                "v122.3-audit-ratified"
+                            ],
+    "anchors":  [
+                    {
+                        "role":  "protocol",
+                        "path":  "docs/release/v124_benchmark_protocol_8x8_v121_v122.md",
+                        "sha256":  "da893a301748c617f3f3edc1ef0008da3eb54b2eba1ef7d4f18f34f8fd372023",
+                        "bytes":  2499
+                    },
+                    {
+                        "role":  "v124_tests",
+                        "path":  "tests/test_v124_mechanism_contract_dispositions.py",
+                        "sha256":  "8c51249aebcc779b8551202a942fcd57d817886fa51fd8dcc75807d443b4a320",
+                        "bytes":  5000
+                    },
+                    {
+                        "role":  "cross_axis_benchmark_tests",
+                        "path":  "tests/test_cross_axis_validation_benchmark.py",
+                        "sha256":  "8cff94c5ab548f915f93a49fdcdf77e5d4a57e7b5b5890033e41ed28a53a9ae1",
+                        "bytes":  4977
+                    },
+                    {
+                        "role":  "v121_signoff",
+                        "path":  "v121_contract/signoff_v121_1_reconciled.json",
+                        "sha256":  "ddd1a31e6a306c3a8c375f674dedce9b9a0f55a3446e430d863b73c6f03d0528",
+                        "bytes":  1419
+                    },
+                    {
+                        "role":  "v122_checksums",
+                        "path":  "v122_contract/SHA256SUMS_v122.csv",
+                        "sha256":  "69604246ff0cbfc5f7e4a1b80f89de07bfc6adb7e01a62e67b8d477819ee9450",
+                        "bytes":  228
+                    },
+                    {
+                        "role":  "v122_3_precommit_receipt",
+                        "path":  "audits/v122_3_precommit_check.json",
+                        "sha256":  "9adff98ef50df0bc8f8f1d09a3e408ba23bea30dbca3375a7053f9139c789b93",
+                        "bytes":  10854
+                    }
+                ]
+}
