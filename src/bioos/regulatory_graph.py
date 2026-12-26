@@ -4,6 +4,8 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from immune_regulatory_atlas.cross_axis_schema import HypothesisDisposition
+
 
 class RegulationDirection(str, Enum):
     """Direction of influence for a regulatory edge."""
@@ -62,6 +64,7 @@ class CausalCandidatePath(BaseModel):
     edges: tuple[RegulatoryEdge, ...] = Field(..., min_length=1)
     path_score: float = Field(default=0.0, ge=0.0)
     has_conflicts: bool = False
+    disposition: HypothesisDisposition | None = None
 
 
 class RegulatoryGraphResult(BaseModel):
@@ -75,6 +78,7 @@ class RegulatoryGraphResult(BaseModel):
     candidate_paths: tuple[CausalCandidatePath, ...] = Field(default_factory=tuple)
     resolved_conflicts_count: int = Field(default=0, ge=0)
     warnings: tuple[str, ...] = Field(default_factory=tuple)
+    disposition_counts: dict[str, int] = Field(default_factory=dict)
 
 
 RegulatoryEdge.model_rebuild()
@@ -251,6 +255,14 @@ def rank_candidate_paths(
                     edge.source.upper() in counter_signs or edge.target.upper() in counter_signs
                     for edge in current_edges
                 )
+                has_edge_conflict = any(e.conflict_flag for e in current_edges)
+                if has_edge_conflict:
+                    path_disposition = HypothesisDisposition.BLOCKED_UNRESOLVED_CONFLICT
+                elif has_counter_hit:
+                    path_disposition = HypothesisDisposition.CONTEXT_DEPENDENT_FLIP
+                else:
+                    path_disposition = HypothesisDisposition.MECHANISM_CANDIDATE
+
                 paths.append(
                     CausalCandidatePath(
                         source=current_nodes[0],
@@ -258,7 +270,8 @@ def rank_candidate_paths(
                         nodes=tuple(current_nodes),
                         edges=tuple(current_edges),
                         path_score=adjusted_score,
-                        has_conflicts=any(e.conflict_flag for e in current_edges) or has_counter_hit,
+                        has_conflicts=has_edge_conflict or has_counter_hit,
+                        disposition=path_disposition,
                     )
                 )
 
@@ -314,6 +327,12 @@ def build_regulatory_graph_result(
     if not resolved_edges:
         warnings.append("No regulatory edges matched the query and conflict policy.")
 
+    disposition_counts: dict[str, int] = {}
+    for path in candidate_paths:
+        if path.disposition is not None:
+            key = path.disposition.value
+            disposition_counts[key] = disposition_counts.get(key, 0) + 1
+
     return RegulatoryGraphResult(
         query=query,
         nodes=nodes,
@@ -321,4 +340,5 @@ def build_regulatory_graph_result(
         candidate_paths=candidate_paths,
         resolved_conflicts_count=resolved_conflicts_count,
         warnings=tuple(warnings),
+        disposition_counts=disposition_counts,
     )
