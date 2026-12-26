@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Immune Regulatory Atlas v123 Evidence Tiers Schema",
+  "version": "v123_contract-draft",
+  "baseline_commit": "9d492d8e62dae6b8c4722ddb0e4a19371551457f",
+  "required_edge_fields": [
+    "edge_id",
+    "source",
+    "target",
+    "relation",
+    "evidence_tier",
+    "modality",
+    "perturbation_class",
+    "tissue_or_lineage",
+    "donor_n",
+    "effect_size",
+    "fdr_or_ci",
+    "replication_status",
+    "cohort_count",
+    "negative_control_pass"
+  ],
+  "evidence_tiers": {
+    "T1_interventional": "Perturbation-validated causal claim (CRISPR, KO, blockade, cytokine stimulation)",
+    "T2_longitudinal_clinical": "Therapy response or longitudinal trajectory with covariate adjustment",
+    "T3_multiomic_supported": "Chromatin/motif or co-variation supported across independent cohorts",
+    "T4_observational": "Association only; quarantined from reconciled release claims",
+    "H_hypothesis": "Exploratory or LLM-derived inference; no gate parity"
+  },
+  "relations": ["activates", "represses", "modulates", "colocalizes"],
+  "replication_statuses": ["pending", "replicated", "failed_replication", "quarantined"]
+}
