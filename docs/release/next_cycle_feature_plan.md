@@ -1,10 +1,42 @@
-# Next Cycle Feature Work
+# Next Cycle Feature Work (`v123`)
 
-- Baseline `main` (post PR #14 and PR #15): `315ec711737219438fd7a288515ca953c4871608`
-- Contract namespace: `v122_contract/` (scaffolded via PR #14 `dd92af4`; sidecar restored via PR #15 `315ec71`)
-- Sidecar parity: `v122_contract/SHA256SUMS_v122.csv.sha256` matches raw `v122_contract/SHA256SUMS_v122.csv` blob (`1a5aa11f5aa7a358cd8b36dddafa0c06f2aa29b4`, SHA-256 `4126c90211ed0025f194f09f82c3b1999886f7b371b0f8019f938fd50aa661bf`)
-- Immutable anchors: `v121.1-reconciled` tag (`599ddaaaf7fb5d6dd54e9f21c8fadb0a602b3360`) and both `v121.1` receipt JSONs
-- Gate status files preserved separately:
-  - `RELEASE_GATE_STATUS.md` (`ee2fc02b2c057fd7824f93ebbb9c8175921d8ed5009a07d00686d587c0ad531a`)
-  - `v121_contract/RELEASE_GATE_STATUS.md` (`500248e7417ce96984b06415dad692d53302c9fd7da259ef14dba918d4896019`)
-- Remote tag parity: 38/38 (includes `refs/tags/v0.3.7-phase2-checkpoint`)
+- **Branch:** `feat/v123-next-cycle`
+- **Frozen `v122` baseline (`main` & `origin/main`):** `9d492d8e62dae6b8c4722ddb0e4a19371551457f` (supersedes prior PR #14/#15 baseline `315ec711737219438fd7a288515ca953c4871608`)
+- **Contract namespace:** `v123_contract/` (scaffolded on `feat/v123-next-cycle`; keep `v121_contract/`, `v122_contract/`, and root `RELEASE_GATE_STATUS.md` immutable)
+- **Audit store namespace:** `%LOCALAPPDATA%\ImmuneRegulatoryAtlas\audit\v123_release_receipts.jsonl` (do not mutate `v122_release_receipts.jsonl`; archive `v122` receipts off-repo before appending `v123` entries)
+
+## Immutable Historical Anchors
+
+- **Tags (`origin` & local parity verified):** `v121.1`, `v121.1-closeout`, `v121.1-reconciled`, `v122.0-reconciled`, `v122.3-audit-ratified`
+- **Root gate:** `RELEASE_GATE_STATUS.md` (`ee2fc02b2c057fd7824f93ebbb9c8175921d8ed5009a07d00686d587c0ad531a`)
+- **v121 gate:** `v121_contract/RELEASE_GATE_STATUS.md` (`500248e7417ce96984b06415dad692d53302c9fd7da259ef14dba918d4896019`)
+- **v122 contract:**
+  - `v122_contract/SHA256SUMS_v122.csv` (`69604246ff0cbfc5f7e4a1b80f89de07bfc6adb7e01a62e67b8d477819ee9450`)
+  - `v122_contract/SHA256SUMS_v122.csv.sha256` (`284b424c7b42b1eb53d24ca8ccc1a64ce53143b516fc558437be0ccad2365726`)
+  - `v122_contract/signoff_v122_draft.json` (`4413e498cb16e4a178c7045bf98e52f668a790cc3523bca8bdc1ea00fb29e566`)
+  - `v122_contract/RELEASE_GATE_STATUS_v122.md` (`d0d5840f4bc80923b98e37469df6e88c6c8fda0fd0e18782156e411963085e3c`)
+
+## Scientific Architecture Scope (`v123`)
+
+1. **Evidence-Tiered Ingestion & Provenance**
+   - Separate raw assays, curated regulatory claims, and exploratory hypotheses (`hypotheses/` namespace quarantined from release gates).
+   - Require modality, perturbation class, tissue/lineage context, donor/sample `n` (separate from cell count), and normalization parameters on every edge.
+2. **Evidence-Graded Causal Modeling**
+   - Grade regulatory edges explicitly by support class: interventional perturbation (CRISPR, knockout, blockade, cytokine stimulation), longitudinal clinical response, chromatin/motif + co-variation, or observational association.
+   - Store directionality (`activates`, `represses`, `modulates`, `colocalizes`), effect size, confidence/FDR intervals, and negative/null control diagnostics.
+3. **Cross-Cohort Replication & Gate Separation**
+   - Require replication across independent cohorts or held-out donors before promoting any module to a reconciled `v123` tier.
+   - Keep cryptographic contract parity (`SHA256SUMS_v123.csv` + sidecar) distinct from scientific gate pass/fail criteria in `v123_contract/RELEASE_GATE_STATUS_v123.md`.
+
+## Planned `v123_contract/` Deliverables
+
+- `v123_contract/evidence_tiers_schema.json` — formal schema for evidence grades, covariates, and replication thresholds.
+- `v123_contract/causal_edges_v123.csv` — initial evidence-graded edge table scoped to `feat/v123-next-cycle`.
+- `v123_contract/SHA256SUMS_v123.csv` and `v123_contract/SHA256SUMS_v123.csv.sha256` — row- and blob-level integrity manifests.
+- `v123_contract/RELEASE_GATE_STATUS_v123.md` — combined parity and scientific-replication signoff report.
+
+## Exit Criteria Before `v123` PR
+
+- Clean diff scoped to `docs/release/next_cycle_feature_plan.md` and `v123_contract/` (zero edits to `v121_contract/`, `v122_contract/`, or root `RELEASE_GATE_STATUS.md`).
+- Off-repo SHA-256 backup verified for `v122_release_receipts.jsonl`.
+- Fresh SHA-256 manifest verification and CI checks passing on `feat/v123-next-cycle`.
