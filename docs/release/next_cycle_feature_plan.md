@@ -40,3 +40,11 @@
 - Clean diff scoped to `docs/release/next_cycle_feature_plan.md` and `v123_contract/` (zero edits to `v121_contract/`, `v122_contract/`, or root `RELEASE_GATE_STATUS.md`).
 - Off-repo SHA-256 backup verified for `v122_release_receipts.jsonl`.
 - Fresh SHA-256 manifest verification and CI checks passing on `feat/v123-next-cycle`.
+
+## v123 Scaffolding Closeout
+- **Date:** 2026-12-26
+- **Baseline (`main`):** `eb97357edb101f255e28680db89f0dbab6eb6d29` (fast-forwarded from `9d492d8e62dae6b8c4722ddb0e4a19371551457f`)
+- **Pull Request:** `#17` squash-merged (`chore(v123): scaffold v123_contract and update next-cycle feature plan`, 4/4 CI checks passed)
+- **Branch Cleanup:** `feat/v123-next-cycle` removed (remote deleted; local branch deleted)
+- **Contract Parity:** `v123_contract/` verified (`3/3` entries in `SHA256SUMS_v123.csv` matched)
+- **Preserved Anchors:** All 5 tags (`v121.1`, `v121.1-closeout`, `v121.1-reconciled`, `v122.0-reconciled`, `v122.3-audit-ratified`), `v121`/`v122` gate files, and off-repo `v122` audit store (`c29b59c4...906a`) intact
