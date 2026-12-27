@@ -1,0 +1,45 @@
+{
+    "schema_version":  "1.0",
+    "recorded_utc":  "2026-12-27T00:30:25Z",
+    "repo":  "YakovKrelin/immune-regulatory-atlas",
+    "branch":  "main",
+    "upstream":  "origin/main",
+    "head_short":  "476de2d",
+    "head_full":  "476de2d5986b22f82518a41f7d121fbd6b9b5c7d",
+    "origin_short":  "476de2d",
+    "sync_counts":  "0\t0",
+    "behind_origin":  0,
+    "ahead_of_origin":  0,
+    "in_sync":  true,
+    "porcelain_entries":  0,
+    "untracked_total":  0,
+    "untracked_non_sidecar":  0,
+    "ignored_total":  18021,
+    "ignored_sidecar_count":  4,
+    "ignored_sidecars":  [
+                             {
+                                 "path":  "audits/v124_cohort_benchmark_run/CLOSEOUT_v124.md.sha256",
+                                 "ignored":  true,
+                                 "tracked":  false
+                             },
+                             {
+                                 "path":  "audits/v124_cohort_benchmark_run/v124_joined_v121_v122.csv.sha256",
+                                 "ignored":  true,
+                                 "tracked":  false
+                             },
+                             {
+                                 "path":  "v123_contract/SHA256SUMS_v123.csv.sha256",
+                                 "ignored":  true,
+                                 "tracked":  false
+                             },
+                             {
+                                 "path":  "v124_contract/COHORT_FREEZE_MANIFEST_v124.csv.sha256",
+                                 "ignored":  true,
+                                 "tracked":  false
+                             }
+                         ],
+    "v124_tracked_files":  125,
+    "v124_tracked_sidecars":  0,
+    "exclude_rule":  ".git/info/exclude:7:*.sha256",
+    "clean_for_closeout":  true
+}
