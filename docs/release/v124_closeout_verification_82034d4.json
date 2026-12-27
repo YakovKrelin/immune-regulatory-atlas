@@ -1,0 +1,18 @@
+{
+    "schema_version":  "1.0",
+    "recorded_utc":  "2026-12-27T00:26:31Z",
+    "repo":  "YakovKrelin/immune-regulatory-atlas",
+    "branch":  "main",
+    "upstream":  "origin/main",
+    "commit_short":  "82034d4",
+    "commit_full":  "82034d414c12eb564d6ac958403a982aa4cfa13c",
+    "audit_path":  "audits/v124_cohort_benchmark_run",
+    "tracked_file_count":  125,
+    "tracked_sidecars":  0,
+    "sidecar_exclude_rule":  ".git/info/exclude:7:*.sha256",
+    "sidecars_verified":  {
+                              "v124_joined_v121_v122.csv.sha256":  "e3d0541d53400802f1dde8754c21c8845bcacd46bf64ecc48be03f25bee727a7",
+                              "CLOSEOUT_v124.md.sha256":  "bfd288b88264b273552f2ea47558a855a074d8ed72ab9e0979f9b23f9170fd22"
+                          },
+    "archive_caveat":  "_archive_pre_release/v124_cohort_benchmark_backups/engine_inputs_pre_patch_bak/ has 0/40 pre-patch JSON files"
+}
