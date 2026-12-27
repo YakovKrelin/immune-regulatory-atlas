@@ -93,3 +93,63 @@ def test_workspace_sqlite_crud_run_and_annotations(tmp_path: Path) -> None:
     anns_list = client.get("/v0.1/workspace/annotations", params={"run_id": run_id})
     assert anns_list.status_code == 200
     assert len(anns_list.json()["annotations"]) == 1
+
+def test_workspace_conflict_explorer_endpoints(tmp_path: Path) -> None:
+    store = WorkspaceStore(db_path=tmp_path / "test_workspace_conflicts.sqlite3")
+    app = create_app()
+    app.dependency_overrides[get_workspace_store] = lambda: store
+    client = TestClient(app)
+
+    # Missing run should return 404
+    missing_resp = client.get("/v0.1/workspace/runs/nonexistent_run/conflicts")
+    assert missing_resp.status_code == 404
+
+    # Seed a run with synthetic conflict items matching WorkspaceStore.create_run
+    run = store.create_run(
+        context_id=None,
+        upload_id=None,
+        input_hash="a" * 64,
+        output_hash="b" * 64,
+        explanation_hash=None,
+        rules_bundle_hash=None,
+        request_payload={"context": {}, "observations": []},
+        response_payload={
+            "conflicts": [
+                {"conflict_id": "c1", "entity": "IFNG", "conflict_status": "direct_contradiction"},
+                {"conflict_id": "c2", "entity": "STAT1", "conflict_status": "context_dependent"},
+            ]
+        },
+    )
+    run_id = run["run_id"]
+
+    # List all conflicts
+    all_resp = client.get(f"/v0.1/workspace/runs/{run_id}/conflicts")
+    assert all_resp.status_code == 200
+    assert all_resp.json()["conflict_count"] == 2
+    assert all_resp.json()["has_conflicts"] is True
+
+    # Filter by entity
+    filtered = client.get(f"/v0.1/workspace/runs/{run_id}/conflicts", params={"entity": "IFNG"})
+    assert filtered.status_code == 200
+    assert filtered.json()["conflict_count"] == 1
+
+    # Reject invalid policy with 422
+    bad_res = client.post(
+        f"/v0.1/workspace/runs/{run_id}/conflicts/c1/resolution",
+        json={"resolution_policy": "INVALID_POLICY", "note": "bad"},
+    )
+    assert bad_res.status_code == 422
+
+    # Record valid conflict resolution
+    ok_res = client.post(
+        f"/v0.1/workspace/runs/{run_id}/conflicts/c1/resolution",
+        json={"resolution_policy": "KEEP_FLAGGED", "note": "needs wet-lab check"},
+    )
+    assert ok_res.status_code == 201
+    assert ok_res.json()["resolution_policy"] == "KEEP_FLAGGED"
+
+    # Cross-run conflict summary
+    summary = client.get("/v0.1/workspace/conflicts/summary")
+    assert summary.status_code == 200
+    assert summary.json()["total_conflicts"] == 2
+    assert summary.json()["runs_with_conflicts"] == 1
