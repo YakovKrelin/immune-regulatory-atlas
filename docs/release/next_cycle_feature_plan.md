@@ -48,3 +48,20 @@
 - **Branch Cleanup:** `feat/v123-next-cycle` removed (remote deleted; local branch deleted)
 - **Contract Parity:** `v123_contract/` verified (`3/3` entries in `SHA256SUMS_v123.csv` matched)
 - **Preserved Anchors:** All 5 tags (`v121.1`, `v121.1-closeout`, `v121.1-reconciled`, `v122.0-reconciled`, `v122.3-audit-ratified`), `v121`/`v122` gate files, and off-repo `v122` audit store (`c29b59c4...906a`) intact
+
+## Next Cycle Feature Work (`v125`)
+
+- **Branch:** `feat/v125-next-cycle` (scaffold commit `fd1fba5`, synced with `origin/feat/v125-next-cycle`)
+- **Frozen `v124` baseline (`main` & `origin/main`):** `f121954` (annotated tag `v124-closeout-f121954`, tag object `25d8f19`; superseding prior `v122` baseline `9d492d8`)
+- **Contract namespace:** `v125_contract/` (initial draft scaffolded with `RELEASE_GATE_STATUS_v125.md` and `SHA256SUMS_v125.csv`; keep `v121_contract/`, `v122_contract/`, `v123_contract/`, `v124_contract/`, and root `RELEASE_GATE_STATUS.md` immutable)
+- **Verification & hygiene records:** `docs/release/v124_closeout_verification_82034d4.json` and `docs/release/v124_repo_hygiene_report_476de2d.json`
+- **Audit store namespace:** `%LOCALAPPDATA%\ImmuneRegulatoryAtlas\audit\v125_release_receipts.jsonl` (do not mutate prior release receipt logs; keep `*.sha256` sidecars ignored via `.git/info/exclude:7:*.sha256`)
+
+## Scope & Exit Gates (`v125`)
+
+1. **Cohort & Axis Coverage Expansion**
+   - Build on the `v124` IFNG pilot v2 benchmark baseline (`40/40` joined rows, `25/15` `v121.1` pass/fail, `40/40` `v122.3` `weak_inference`, `0/96` axis coverage) without altering frozen `cohorts/v124_ifng_pilot_v2/` slices.
+   - Address the archived backup gap noted at closeout (`_archive_pre_release/v124_cohort_benchmark_backups/engine_inputs_pre_patch_bak/` having `0/40` JSONs) by documenting whether a replacement snapshot is required.
+2. **Contract & Checksum Ratification**
+   - Add any `v125` schema, cohort freeze, or gate artifacts under `v125_contract/` and regenerate `v125_contract/SHA256SUMS_v125.csv` (UTF-8 no-BOM, LF-only) before opening the `v125` release PR.
+   - Confirm `git status --short --branch` shows `0` non-sidecar untracked files and parity with `origin/feat/v125-next-cycle` prior to squash-merge into `main`.
