@@ -43,3 +43,5 @@ omit = [
 fail_under = 99
 show_missing = true
 skip_covered = false
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
