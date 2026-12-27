@@ -1,20 +1,8 @@
-# Release Gate Status — 125
+# Release Gate Status — v125
 
-- **Status:** SCAFFOLDED_DRAFT (not ratified)
-- **Branch:** eat/v125-next-cycle
-- **Anchor commit:** $headFull ($headShort, tag 124-closeout-f121954)
-- **Recorded (UTC):** $utcNow
-- **Contract namespace:** 125_contract/
-
-## Immutable Upstream Anchors
-
-- main / origin/main at 121954 (124-closeout-f121954)
-- docs/release/v124_closeout_verification_82034d4.json
-- docs/release/v124_repo_hygiene_report_476de2d.json
-- 124_contract/COHORT_FREEZE_MANIFEST_v124.csv
-- 123_contract/RELEASE_GATE_STATUS_v123.md
-
-## Scope Notes
-
-- Keep 121_contract/, 122_contract/, 123_contract/, 124_contract/, and root RELEASE_GATE_STATUS.md immutable.
-- Populate SHA256SUMS_v125.csv with exact contract artifact hashes before opening the 125 release PR.
+- **Status:** MANIFEST_RATIFIED_PENDING_SCIENTIFIC_CLOSEOUT
+- **Base Anchor (`main` / `origin/main`):** `86e2d82` (PR #23 squash-merge; prior scaffold `2d28b25` from PR #22)
+- **Historical Closeout Tag:** `v124-closeout-f121954` (`f121954`, tag object `25d8f19`)
+- **Immutability Scope:** `v121_contract/`, `v122_contract/`, `v123_contract/`, `v124_contract/`, and root `RELEASE_GATE_STATUS.md` remain frozen and untouched.
+- **Manifest Parity:** `v125_contract/SHA256SUMS_v125.csv` verified as UTF-8 (no BOM) with LF (`\n`) line endings.
+- **Residual Caveats:** Scientific deliverable ratification beyond manifest parity remains subject to any unresolved `UNCONFIRMED_FROM_REPO` or `not_assessed` cohort audit items.
