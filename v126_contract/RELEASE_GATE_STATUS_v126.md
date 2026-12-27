@@ -1,12 +1,9 @@
-# RELEASE_GATE_STATUS_v126
+# Release Gate Status — v126 Contract
 
-- **Contract Layer:** `v126_contract` (scaffolded draft)
-- **Baseline Anchor:** `main` at `0ffd96a` (PR #24 merged `2026-12-27T01:17:13Z`)
-- **Release Tag Anchor:** `v124-closeout-f121954` (`f121954`)
-- **Branch:** `feat/v126-next-cycle`
-- **Gate Status:** `PENDING_RATIFICATION`
-
-## Immutability & Hygiene Notes
-- `v121_contract/` through `v125_contract/` and root `RELEASE_GATE_STATUS.md` remain immutable.
-- Legacy `v121_contract/SHA256SUMS_v121_1.csv` (UTF-8 BOM + CRLF) is retained as-is; `v124_contract/COHORT_FREEZE_MANIFEST_v124.csv` (46/46 rows + sidecar verified).
-- Sidecar `*.sha256` files remain ignored via `.git/info/exclude` (line 7).
+- **Contract Layer:** `v126_contract`
+- **Status:** `RATIFIED`
+- **Base Anchor:** `ebc4a1b` (PR #25 squash-merge into main)
+- **Ratified At (UTC):** `2026-12-27T14:09:16Z`
+- **Immutability Scope:** `v121_contract/`–`v125_contract/` and root `RELEASE_GATE_STATUS.md` remain untouched.
+- **Encoding Policy:** UTF-8 (no BOM) with `LF` line endings.
+- **Manifest:** `v126_contract/SHA256SUMS_v126.csv`
