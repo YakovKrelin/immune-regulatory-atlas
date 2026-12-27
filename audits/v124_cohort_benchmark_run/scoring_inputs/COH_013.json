@@ -1,0 +1,11 @@
+{
+  "observations": [
+    {
+      "observation_id": "IFNG_P05_C02",
+      "direction": "support",
+      "confidence": 0.5,
+      "source_type": "cohort_observation"
+    }
+  ],
+  "policy": null
+}

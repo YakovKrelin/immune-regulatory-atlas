@@ -1,0 +1,17 @@
+{
+  "manifest_status": "FROZEN_SLICES_LOCKED",
+  "models": [
+    "8+8",
+    "v121.1",
+    "v122.3"
+  ],
+  "verified_slices": 40,
+  "quarantine_mechanism_candidates": true,
+  "dispositions": [
+    "BLOCKED_DATA_ERROR",
+    "BLOCKED_UNRESOLVED_CONFLICT",
+    "CONTEXT_DEPENDENT_FLIP",
+    "MECHANISM_CANDIDATE"
+  ],
+  "results": []
+}

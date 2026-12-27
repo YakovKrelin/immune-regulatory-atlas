@@ -1,0 +1,428 @@
+{
+  "engine_output": {
+    "query_id": "COH_035_IFNG_P03_C05",
+    "scenario": "Chemokine_CXCL9_CXCL10",
+    "rule_set_version": "il6_hypoxia_macrophage_rules_v0.1.0",
+    "rules_bundle_hash": "42b2c39582318046a7efc337e6c066c18872db443e81260acfa16c0d84350929",
+    "mode": "weak_inference",
+    "abstention_reason": null,
+    "missing_mandatory_fields": [],
+    "missing_context_fields": [
+      "context.cell_subtype",
+      "context.condition.oxygen",
+      "context.condition.oxygen_level",
+      "context.condition.duration",
+      "context.condition.stimulus",
+      "context.study_design.replicates",
+      "context.study_design.batch"
+    ],
+    "context_conflicts": [],
+    "program_statuses": {
+      "NFKB_ACTIVITY": "not_measured",
+      "NFKB_TARGET_PROGRAM": "not_measured",
+      "HIF_PROGRAM": "not_measured",
+      "ORTHOGONAL_MACROPHAGE_STATE_PROGRAM": "not_measured"
+    },
+    "hypotheses": {
+      "H1": {
+        "hypothesis_id": "H1",
+        "name": "Hypoxia-potentiated IL-6 inflammatory state",
+        "evidence_status": "not_assessed",
+        "evidence_conflict": false,
+        "supporting_evidence": [],
+        "contradicting_evidence": [],
+        "data_status": "not_assessed",
+        "decision_status": "not_assessed",
+        "rule_conflict": false,
+        "applied_rules": [],
+        "resolution": null,
+        "rationale": "No deterministic rule matched; fallback to not_assessed.",
+        "calibrated_tier": "LOW",
+        "calibration_reasons": []
+      },
+      "H2": {
+        "hypothesis_id": "H2",
+        "name": "Orthogonal macrophage state shift",
+        "evidence_status": "not_assessed",
+        "evidence_conflict": false,
+        "supporting_evidence": [],
+        "contradicting_evidence": [],
+        "data_status": "not_assessed",
+        "decision_status": "not_assessed",
+        "rule_conflict": false,
+        "applied_rules": [],
+        "resolution": null,
+        "rationale": "No deterministic rule matched; fallback to not_assessed.",
+        "calibrated_tier": "LOW",
+        "calibration_reasons": []
+      },
+      "H3": {
+        "hypothesis_id": "H3",
+        "name": "Homeostatic or non-hypoxic baseline state",
+        "evidence_status": "not_assessed",
+        "evidence_conflict": false,
+        "supporting_evidence": [],
+        "contradicting_evidence": [],
+        "data_status": "not_assessed",
+        "decision_status": "not_assessed",
+        "rule_conflict": false,
+        "applied_rules": [],
+        "resolution": null,
+        "rationale": "No deterministic rule matched; fallback to not_assessed.",
+        "calibrated_tier": "LOW",
+        "calibration_reasons": []
+      },
+      "H4": {
+        "hypothesis_id": "H4",
+        "name": "Transitional or unresolved mixed state",
+        "evidence_status": "not_assessed",
+        "evidence_conflict": false,
+        "supporting_evidence": [],
+        "contradicting_evidence": [],
+        "data_status": "not_assessed",
+        "decision_status": "not_assessed",
+        "rule_conflict": false,
+        "applied_rules": [],
+        "resolution": null,
+        "rationale": "No deterministic rule matched; fallback to not_assessed.",
+        "calibrated_tier": "LOW",
+        "calibration_reasons": []
+      }
+    },
+    "rule_conflicts": [],
+    "pairwise_relations": [
+      {
+        "hypotheses": [
+          "H1",
+          "H2"
+        ],
+        "relation": "not_assessed",
+        "reason": "Insufficient paired evidence to establish separation or non-separable co-contribution.",
+        "discriminating_measurement_id": "M_NFKB_PROGRAM"
+      },
+      {
+        "hypotheses": [
+          "H1",
+          "H4"
+        ],
+        "relation": "not_assessed",
+        "reason": "Insufficient paired data to separate H1 and H4.",
+        "discriminating_measurement_id": null
+      },
+      {
+        "hypotheses": [
+          "H2",
+          "H4"
+        ],
+        "relation": "not_assessed",
+        "reason": "Insufficient paired data to separate H2 and H4.",
+        "discriminating_measurement_id": null
+      },
+      {
+        "hypotheses": [
+          "H1",
+          "H3"
+        ],
+        "relation": "not_assessed",
+        "reason": "Insufficient paired data to compare H1 and H3.",
+        "discriminating_measurement_id": "M_ORTHOGONAL_STATE"
+      }
+    ],
+    "discriminating_measurements": [
+      {
+        "measurement_id": "M_HIF_PROGRAM",
+        "priority": 1,
+        "measurement": "HIF transcriptional program and HIF1A stabilization",
+        "recommended_assays": [
+          "qPCR",
+          "RNA-seq",
+          "immunoblot"
+        ],
+        "discriminates": [
+          "H2",
+          "H1"
+        ],
+        "rationale": "Evaluates canonical hypoxic pathway induction across defined timepoints."
+      },
+      {
+        "measurement_id": "M_NFKB_PROGRAM",
+        "priority": 2,
+        "measurement": "NF-kB activity and canonical core target panel (NFKBIA, TNFAIP3)",
+        "recommended_assays": [
+          "immunofluorescence",
+          "immunoblot",
+          "qPCR"
+        ],
+        "discriminates": [
+          "H1",
+          "H2"
+        ],
+        "rationale": "Separates direct NF-kB pathway engagement from HIF-driven responses."
+      },
+      {
+        "measurement_id": "M_ORTHOGONAL_STATE",
+        "priority": 3,
+        "measurement": "Orthogonal macrophage functional-state markers",
+        "recommended_assays": [
+          "RNA-seq",
+          "flow_cytometry",
+          "metabolic_assay"
+        ],
+        "discriminates": [
+          "H3",
+          "H1",
+          "H2"
+        ],
+        "rationale": "Tests non-HIF, non-NF-kB state shifts such as metabolic or differentiation changes."
+      },
+      {
+        "measurement_id": "M_PATHWAY_PERTURBATION",
+        "priority": 4,
+        "measurement": "Pathway-specific perturbation with time-resolved measurements",
+        "recommended_assays": [
+          "targeted_perturbation",
+          "ELISA",
+          "qPCR"
+        ],
+        "discriminates": [
+          "H1",
+          "H2"
+        ],
+        "rationale": "Causal attribution requires perturbation, while accounting for HIF / NF-kB cross-talk."
+      }
+    ],
+    "limitations": [
+      "Causal attribution requires perturbation or intervention evidence.",
+      "HIF and NF-kB pathways can cross-regulate.",
+      "No orthogonal macrophage-state markers were measured to assess H3.",
+      "Unknown oxygen level.",
+      "Some expected markers are NOT_MEASURED."
+    ],
+    "model_prior_notes": [
+      {
+        "note_id": "NOTE_COH_035",
+        "description": "Frozen slice COH_035 quarantined candidate review",
+        "status": "model_prior_knowledge",
+        "citable_as_evidence": false,
+        "requires_curator_review": true
+      }
+    ],
+    "pilot_analysis": null
+  },
+  "markdown": "## Hypothesis Engine Summary: `COH_035_IFNG_P03_C05`\n- **Scenario:** `Chemokine_CXCL9_CXCL10` (`il6_hypoxia_macrophage_rules_v0.1.0`)\n- **Rules Bundle Hash:** `42b2c39582318046a7efc337e6c066c18872db443e81260acfa16c0d84350929`\n- **Inference Mode:** `weak_inference`\n- **Program Statuses:** `NFKB_ACTIVITY`=not_measured, `NFKB_TARGET_PROGRAM`=not_measured, `HIF_PROGRAM`=not_measured, `ORTHOGONAL_MACROPHAGE_STATE_PROGRAM`=not_measured\n### Hypotheses\n- **H1 (Hypoxia-potentiated IL-6 inflammatory state):** data=`not_assessed`, decision=`not_assessed`, evidence=`not_assessed`\n- **H2 (Orthogonal macrophage state shift):** data=`not_assessed`, decision=`not_assessed`, evidence=`not_assessed`\n- **H3 (Homeostatic or non-hypoxic baseline state):** data=`not_assessed`, decision=`not_assessed`, evidence=`not_assessed`\n- **H4 (Transitional or unresolved mixed state):** data=`not_assessed`, decision=`not_assessed`, evidence=`not_assessed`\n### Pairwise Relations\n- **H1 vs H2:** `not_assessed` ù Insufficient paired evidence to establish separation or non-separable co-contribution.\n- **H1 vs H4:** `not_assessed` ù Insufficient paired data to separate H1 and H4.\n- **H2 vs H4:** `not_assessed` ù Insufficient paired data to separate H2 and H4.\n- **H1 vs H3:** `not_assessed` ù Insufficient paired data to compare H1 and H3.\n### Priority Measurements\n- **P1 (`M_HIF_PROGRAM`):** HIF transcriptional program and HIF1A stabilization (qPCR, RNA-seq, immunoblot)\n- **P2 (`M_NFKB_PROGRAM`):** NF-kB activity and canonical core target panel (NFKBIA, TNFAIP3) (immunofluorescence, immunoblot, qPCR)\n- **P3 (`M_ORTHOGONAL_STATE`):** Orthogonal macrophage functional-state markers (RNA-seq, flow_cytometry, metabolic_assay)\n- **P4 (`M_PATHWAY_PERTURBATION`):** Pathway-specific perturbation with time-resolved measurements (targeted_perturbation, ELISA, qPCR)\n### Limitations\n- Causal attribution requires perturbation or intervention evidence.\n- HIF and NF-kB pathways can cross-regulate.\n- No orthogonal macrophage-state markers were measured to assess H3.\n- Unknown oxygen level.\n- Some expected markers are NOT_MEASURED.",
+  "used_llm": false,
+  "validation_passed": true,
+  "violations": [],
+  "input_hash": "139fc13bb498fd1bec583a7828a2883b8c179145bb2bf63887b308833a958939",
+  "output_hash": "b96cc6cf790acf2a8a9f8b45c81fb2ee3ba0000b4523182fbddf15b0ccf1e848",
+  "explanation_hash": "9fc16eeea4ead3f40368b6cf6df73d3026976f34f024b3a623ac746b9fe7f221",
+  "axis_completeness": {
+    "total_slots": 96,
+    "measured_total": 0,
+    "not_measured_total": 0,
+    "missing_total": 96,
+    "overall_completeness_ratio": 0.0,
+    "axes": {
+      "inflammation_core_rules": {
+        "axis_name": "inflammation_core_rules",
+        "total_factors": 12,
+        "measured_count": 0,
+        "not_measured_count": 0,
+        "missing_count": 12,
+        "completeness_ratio": 0.0,
+        "coverage_tier": "LOW_COVERAGE",
+        "measured_factors": [],
+        "not_measured_factors": [],
+        "missing_factors": [
+          "IL6",
+          "TNF",
+          "IL1B",
+          "IL1A",
+          "IL10",
+          "TGFB1",
+          "CXCL8",
+          "CCL2",
+          "CD68",
+          "CD163",
+          "CD206",
+          "NFKBIA"
+        ]
+      },
+      "interferon_response_rules": {
+        "axis_name": "interferon_response_rules",
+        "total_factors": 12,
+        "measured_count": 0,
+        "not_measured_count": 0,
+        "missing_count": 12,
+        "completeness_ratio": 0.0,
+        "coverage_tier": "LOW_COVERAGE",
+        "measured_factors": [],
+        "not_measured_factors": [],
+        "missing_factors": [
+          "IFNA",
+          "IFNB",
+          "IFNG",
+          "IFNL",
+          "STAT1",
+          "STAT2",
+          "IRF7",
+          "IRF9",
+          "MX1",
+          "ISG15",
+          "OAS1",
+          "HLA-A"
+        ]
+      },
+      "tnf_nfkb_rules": {
+        "axis_name": "tnf_nfkb_rules",
+        "total_factors": 12,
+        "measured_count": 0,
+        "not_measured_count": 0,
+        "missing_count": 12,
+        "completeness_ratio": 0.0,
+        "coverage_tier": "LOW_COVERAGE",
+        "measured_factors": [],
+        "not_measured_factors": [],
+        "missing_factors": [
+          "TNF",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "TLR4",
+          "TLR2",
+          "TLR9",
+          "NFKB1",
+          "RELA",
+          "RELB",
+          "NFKBIA",
+          "TNFAIP3",
+          "CXCL8"
+        ]
+      },
+      "il1_inflammasome_rules": {
+        "axis_name": "il1_inflammasome_rules",
+        "total_factors": 12,
+        "measured_count": 0,
+        "not_measured_count": 0,
+        "missing_count": 12,
+        "completeness_ratio": 0.0,
+        "coverage_tier": "LOW_COVERAGE",
+        "measured_factors": [],
+        "not_measured_factors": [],
+        "missing_factors": [
+          "IL1B",
+          "IL1A",
+          "IL1R1",
+          "IL1R2",
+          "NLRP3",
+          "AIM2",
+          "PYCARD",
+          "CASP1",
+          "GSDMD",
+          "IL18",
+          "IL18R1",
+          "NLRP1"
+        ]
+      },
+      "hypoxia_metabolic_stress_rules": {
+        "axis_name": "hypoxia_metabolic_stress_rules",
+        "total_factors": 12,
+        "measured_count": 0,
+        "not_measured_count": 0,
+        "missing_count": 12,
+        "completeness_ratio": 0.0,
+        "coverage_tier": "LOW_COVERAGE",
+        "measured_factors": [],
+        "not_measured_factors": [],
+        "missing_factors": [
+          "HIF1A",
+          "HIF1B",
+          "HIF2A",
+          "VEGFA",
+          "SLC2A1",
+          "LDHA",
+          "PDK1",
+          "PDK2",
+          "PPARGC1A",
+          "CPT1A",
+          "AMPK",
+          "MTOR"
+        ]
+      },
+      "cell_composition_rules": {
+        "axis_name": "cell_composition_rules",
+        "total_factors": 12,
+        "measured_count": 0,
+        "not_measured_count": 0,
+        "missing_count": 12,
+        "completeness_ratio": 0.0,
+        "coverage_tier": "LOW_COVERAGE",
+        "measured_factors": [],
+        "not_measured_factors": [],
+        "missing_factors": [
+          "CD3",
+          "CD4",
+          "CD8",
+          "CD19",
+          "CD20",
+          "CD14",
+          "CD16",
+          "CD68",
+          "CD163",
+          "CD45",
+          "CD45RA",
+          "CD274"
+        ]
+      },
+      "antigen_presentation_rules": {
+        "axis_name": "antigen_presentation_rules",
+        "total_factors": 12,
+        "measured_count": 0,
+        "not_measured_count": 0,
+        "missing_count": 12,
+        "completeness_ratio": 0.0,
+        "coverage_tier": "LOW_COVERAGE",
+        "measured_factors": [],
+        "not_measured_factors": [],
+        "missing_factors": [
+          "HLA-A",
+          "HLA-B",
+          "HLA-C",
+          "HLA-DPA1",
+          "HLA-DPB1",
+          "HLA-DQA1",
+          "HLA-DQB1",
+          "HLA-DRA",
+          "HLA-DRB1",
+          "B2M",
+          "TAP1",
+          "TAP2"
+        ]
+      },
+      "immune_regulation_rules": {
+        "axis_name": "immune_regulation_rules",
+        "total_factors": 12,
+        "measured_count": 0,
+        "not_measured_count": 0,
+        "missing_count": 12,
+        "completeness_ratio": 0.0,
+        "coverage_tier": "LOW_COVERAGE",
+        "measured_factors": [],
+        "not_measured_factors": [],
+        "missing_factors": [
+          "FOXP3",
+          "IL2RA",
+          "CTLA4",
+          "PDCD1",
+          "LAG3",
+          "TIGIT",
+          "TOX",
+          "NR4A1",
+          "IL10",
+          "TGFB1",
+          "CD274",
+          "PDCD1LG2"
+        ]
+      }
+    }
+  }
+}

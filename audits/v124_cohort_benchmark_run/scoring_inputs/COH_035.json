@@ -1,0 +1,11 @@
+{
+  "observations": [
+    {
+      "observation_id": "IFNG_P03_C05",
+      "direction": "support",
+      "confidence": 0.5,
+      "source_type": "mechanistic_assay"
+    }
+  ],
+  "policy": null
+}
