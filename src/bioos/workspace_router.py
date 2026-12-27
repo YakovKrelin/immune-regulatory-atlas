@@ -196,6 +196,145 @@ def create_annotation(
         status_tag=req.status_tag,
     )
 
+
+class ConflictResolutionRequest(BaseModel):
+    resolution_policy: str
+    note: str = ""
+    status_tag: str = "conflict_resolved"
+
+
+def _extract_run_conflicts(run: dict[str, Any]) -> list[dict[str, Any]]:
+    response_payload = run.get("response") if isinstance(run.get("response"), dict) else {}
+    engine_output = (
+        response_payload
+        if response_payload
+        else (run.get("engine_output") if isinstance(run.get("engine_output"), dict) else {})
+    )
+    raw_conflicts = engine_output.get("conflicts")
+    if isinstance(raw_conflicts, list):
+        items = [dict(c) for c in raw_conflicts if isinstance(c, dict)]
+    else:
+        items = []
+
+    if not items and isinstance(engine_output.get("conflicting_edges"), list):
+        for idx, edge in enumerate(engine_output["conflicting_edges"]):
+            if isinstance(edge, dict):
+                items.append({
+                    "conflict_id": str(edge.get("id") or f"edge_{idx}"),
+                    "entity": edge.get("subject") or edge.get("target") or edge.get("entity"),
+                    "conflict_status": edge.get("conflict_status") or "conflicting",
+                    "details": edge,
+                })
+
+    normalized: list[dict[str, Any]] = []
+    for idx, item in enumerate(items):
+        cid = str(item.get("conflict_id") or item.get("id") or f"conflict_{idx}")
+        status = str(item.get("conflict_status") or ("conflict" if item.get("conflict", True) else "none"))
+        normalized.append({
+            "conflict_id": cid,
+            "entity": item.get("entity") or item.get("subject") or item.get("target"),
+            "conflict_status": status,
+            "item": item,
+        })
+    return normalized
+
+
+@router.get("/runs/{run_id}/conflicts")
+def list_run_conflicts(
+    run_id: str,
+    conflict_status: str | None = None,
+    entity: str | None = None,
+    store: WorkspaceStore = Depends(get_workspace_store),
+) -> dict[str, Any]:
+    run = store.get_run(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+
+    conflicts = _extract_run_conflicts(run)
+    if conflict_status is not None:
+        target_status = conflict_status.strip().lower()
+        conflicts = [c for c in conflicts if str(c.get("conflict_status", "")).lower() == target_status]
+    if entity is not None:
+        target_entity = entity.strip().lower()
+        conflicts = [c for c in conflicts if str(c.get("entity") or "").lower() == target_entity]
+
+    annotations = store.list_annotations(run_id=run_id)
+    resolutions = [a for a in annotations if str(a.get("target_key", "")).startswith("conflict:")]
+    return {
+        "run_id": run_id,
+        "has_conflicts": len(conflicts) > 0,
+        "conflict_count": len(conflicts),
+        "conflicts": conflicts,
+        "resolutions": resolutions,
+    }
+
+
+@router.post("/runs/{run_id}/conflicts/{conflict_id}/resolution", status_code=201)
+def record_conflict_resolution(
+    run_id: str,
+    conflict_id: str,
+    req: ConflictResolutionRequest,
+    store: WorkspaceStore = Depends(get_workspace_store),
+) -> dict[str, Any]:
+    if store.get_run(run_id) is None:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+
+    allowed_policies = {"KEEP_FLAGGED", "DROP_CONFLICTING", "PREFER_HIGHER_SCORE", "ABSTAIN"}
+    policy = req.resolution_policy.strip().upper()
+    if policy not in allowed_policies:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unsupported resolution_policy: {req.resolution_policy}",
+        )
+
+    note_text = f"policy={policy}" + (f"; {req.note.strip()}" if req.note.strip() else "")
+    annotation = store.create_annotation(
+        run_id=run_id,
+        target_key=f"conflict:{conflict_id}",
+        note=note_text,
+        status_tag=req.status_tag,
+    )
+    return {
+        "run_id": run_id,
+        "conflict_id": conflict_id,
+        "resolution_policy": policy,
+        "annotation": annotation,
+    }
+
+
+@router.get("/conflicts/summary")
+def get_conflicts_summary(
+    context_id: str | None = None,
+    store: WorkspaceStore = Depends(get_workspace_store),
+) -> dict[str, Any]:
+    runs = store.list_runs()
+    run_summaries: list[dict[str, Any]] = []
+    total_conflicts = 0
+    runs_with_conflicts = 0
+
+    for r in runs:
+        if context_id is not None and r.get("context_id") != context_id:
+            continue
+        full_run = store.get_run(r["run_id"]) or r
+        conflicts = _extract_run_conflicts(full_run)
+        cnt = len(conflicts)
+        total_conflicts += cnt
+        if cnt > 0:
+            runs_with_conflicts += 1
+        run_summaries.append({
+            "run_id": r["run_id"],
+            "context_id": r.get("context_id"),
+            "conflict_count": cnt,
+        })
+
+    return {
+        "context_id": context_id,
+        "runs_evaluated": len(run_summaries),
+        "runs_with_conflicts": runs_with_conflicts,
+        "total_conflicts": total_conflicts,
+        "runs": run_summaries,
+    }
+
 # --- CSV/TSV Observation Ingestion Router Hook ---
 import json as _json
 from fastapi import APIRouter, Request
