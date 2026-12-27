@@ -515,7 +515,8 @@ def test_final_100_pct_slices_delimited_router_graph(tmp_path: Path, monkeypatch
     conn2.row_factory = sqlite3.Row
     monkeypatch.setattr(di, "_get_store_or_connection", lambda _req=None: (None, conn2))
     prov_missing = di.build_dataset_provenance("ds_does_not_exist", persisted["observations"], request=None)
-    assert prov_missing["payload_sha256"]
+    assert prov_missing["payload_sha256"] is None
+    assert prov_missing["dataset_name"] == "ds_does_not_exist"
 
     # 2. workspace_router.py: middleware branches 217->245, 226->245, 252->273, 254->257, 257->273, 260->273, 270-271
     async def _run_mw(method, path, body_bytes, prov, response_factory):

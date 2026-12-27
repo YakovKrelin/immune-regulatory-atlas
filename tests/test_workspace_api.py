@@ -39,7 +39,7 @@ def test_workspace_sqlite_crud_run_and_annotations(tmp_path: Path) -> None:
 
     ctx_resp = client.post(
         "/v0.1/workspace/contexts",
-        json={"name": "Day 63 Context", "payload": {"organism": "Homo sapiens", "oxygen": "normoxia"}},
+        json={"name": "Workspace Context", "payload": {"organism": "Homo sapiens", "oxygen": "normoxia"}},
     )
     assert ctx_resp.status_code == 201
     context_id = ctx_resp.json()["context_id"]
