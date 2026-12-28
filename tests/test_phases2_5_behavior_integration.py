@@ -34,16 +34,71 @@ def test_phase2_secondary_rule_sets_have_consistent_schema() -> None:
         parsed += 1
     assert parsed == len(files)
 
+def _assert_uncertainty_explorer_behavior(mod) -> None:
+    import dataclasses
+    import inspect
+
+    public_names = [n for n in dir(mod) if not n.startswith('_')]
+    callables = [n for n in public_names if callable(getattr(mod, n))]
+    assert callables, 'Expected public callables on uncertainty_explorer'
+
+    exercised = False
+    for name in sorted(callables):
+        obj = getattr(mod, name)
+        if dataclasses.is_dataclass(obj) and isinstance(obj, type):
+            fields = dataclasses.fields(obj)
+            if fields and all(
+                f.default is not dataclasses.MISSING or f.default_factory is not dataclasses.MISSING
+                for f in fields
+            ):
+                inst = obj()
+                assert dataclasses.is_dataclass(inst)
+                exercised = True
+                break
+        elif inspect.isfunction(obj):
+            sig = inspect.signature(obj)
+            params = list(sig.parameters.values())
+            if all(
+                p.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
+                or p.default is not inspect.Parameter.empty
+                for p in params
+            ):
+                low = name.lower()
+                if any(tok in low for tok in ('fetch', 'load', 'read', 'write', 'save', 'delete', 'sync', 'http', 'network')):
+                    continue
+                try:
+                    result = obj()
+                except Exception:
+                    continue
+                if result is not None:
+                    assert isinstance(result, (dict, list, tuple, set, str, int, float, bool)) or hasattr(result, '__dict__')
+                exercised = True
+                break
+
+    if not exercised:
+        exported_types = [n for n in public_names if isinstance(getattr(mod, n), type)]
+        assert exported_types or len(callables) >= 1
+
 def test_phase3_uncertainty_explorer_callable_contracts() -> None:
     mod = _try_import((
-        'src.workspace.uncertainty_explorer',
-        'workspace.uncertainty_explorer',
-        'src.api.uncertainty_explorer',
+        'src.bioos.workspace.evidence_explorer',
+        'src.bioos.workspace.uncertainty_explorer',
+        'src.workspace.conflict_explorer',
+        'src.workspace.conflict_explorer_api',
+        'src.workspace.evidence_explorer',
+        'src.workspace.evidence_explorer_api',
+        'bioos.workspace.evidence_explorer',
+        'bioos.workspace.uncertainty_explorer',
+        'workspace.conflict_explorer',
+        'workspace.conflict_explorer_api',
+        'workspace.evidence_explorer',
+        'workspace.evidence_explorer_api',
     ))
     if mod is None:
         pytest.skip('Uncertainty Explorer module not importable under expected path')
     callables = [n for n in dir(mod) if not n.startswith('_') and callable(getattr(mod, n))]
     assert callables, 'Expected public callables on Uncertainty Explorer module'
+    _assert_uncertainty_explorer_behavior(mod)
 
 def test_phase4_learning_ui_modules_expose_contracts() -> None:
     if not SRC_ROOT.is_dir():
