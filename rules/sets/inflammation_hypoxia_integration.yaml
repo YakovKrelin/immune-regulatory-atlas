@@ -1,0 +1,55 @@
+axis_id: inflammation_hypoxia_integration
+secondary_axis: inflammation_hypoxia
+primary_axes:
+  - inflammation
+  - hypoxia
+relation: cross_axis_integration
+direction: bidirectional
+summary: HIF1A-NFkB coupling, glycolytic shift, and ischemic tissue remodeling
+factors:
+  - factor_id: inflammation_hypoxia_f01
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f02
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f03
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f04
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f05
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f06
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f07
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f08
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f09
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f10
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f11
+    role: axis_factor
+  - factor_id: inflammation_hypoxia_f12
+    role: axis_factor
+hypotheses:
+  - hypothesis_id: inflammation_hypoxia_h1
+    mode: conditional
+  - hypothesis_id: inflammation_hypoxia_h2
+    mode: conditional
+  - hypothesis_id: inflammation_hypoxia_h3
+    mode: conditional
+  - hypothesis_id: inflammation_hypoxia_h4
+    mode: conditional
+conflicts:
+  - conflict_id: inflammation_hypoxia_c1
+    polarity: opposing
+  - conflict_id: inflammation_hypoxia_c2
+    polarity: opposing
+  - conflict_id: inflammation_hypoxia_c3
+    polarity: opposing
+measurements:
+  - assay: mrna
+  - assay: total_protein
+  - assay: secreted_protein
+  - assay: pathway_activity
+  - assay: cell_proportion
