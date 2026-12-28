@@ -1,0 +1,55 @@
+axis_id: inflammation_tnf_il1_integration
+secondary_axis: inflammation_tnf_il1
+primary_axes:
+  - inflammation
+  - tnf_il1
+relation: cross_axis_integration
+direction: bidirectional
+summary: Canonical NF-kB/MAPK priming, acute-phase cascades, and refractory checkpoints
+factors:
+  - factor_id: inflammation_tnf_il1_f01
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f02
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f03
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f04
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f05
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f06
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f07
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f08
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f09
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f10
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f11
+    role: axis_factor
+  - factor_id: inflammation_tnf_il1_f12
+    role: axis_factor
+hypotheses:
+  - hypothesis_id: inflammation_tnf_il1_h1
+    mode: conditional
+  - hypothesis_id: inflammation_tnf_il1_h2
+    mode: conditional
+  - hypothesis_id: inflammation_tnf_il1_h3
+    mode: conditional
+  - hypothesis_id: inflammation_tnf_il1_h4
+    mode: conditional
+conflicts:
+  - conflict_id: inflammation_tnf_il1_c1
+    polarity: opposing
+  - conflict_id: inflammation_tnf_il1_c2
+    polarity: opposing
+  - conflict_id: inflammation_tnf_il1_c3
+    polarity: opposing
+measurements:
+  - assay: mrna
+  - assay: total_protein
+  - assay: secreted_protein
+  - assay: pathway_activity
+  - assay: cell_proportion
