@@ -100,6 +100,49 @@ def test_phase3_uncertainty_explorer_callable_contracts() -> None:
     assert callables, 'Expected public callables on Uncertainty Explorer module'
     _assert_uncertainty_explorer_behavior(mod)
 
+def _assert_module_contracts_and_safe_helpers(mod, *, phase: str, forbidden_tokens: tuple[str, ...]) -> None:
+    import dataclasses
+    import inspect
+
+    public_names = [n for n in dir(mod) if not n.startswith('_')]
+    assert public_names, f'{phase}: expected public exports on {mod.__name__}'
+
+    exercised = False
+    for name in sorted(public_names):
+        obj = getattr(mod, name)
+        if dataclasses.is_dataclass(obj) and isinstance(obj, type):
+            fields = dataclasses.fields(obj)
+            if fields and all(
+                f.default is not dataclasses.MISSING or f.default_factory is not dataclasses.MISSING
+                for f in fields
+            ):
+                inst = obj()
+                assert dataclasses.is_dataclass(inst)
+                exercised = True
+                break
+        elif inspect.isfunction(obj):
+            sig = inspect.signature(obj)
+            params = list(sig.parameters.values())
+            if all(
+                p.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
+                or p.default is not inspect.Parameter.empty
+                for p in params
+            ):
+                low = name.lower()
+                if any(tok in low for tok in forbidden_tokens):
+                    continue
+                try:
+                    result = obj()
+                except Exception:
+                    continue
+                if result is not None:
+                    assert isinstance(result, (dict, list, tuple, set, str, int, float, bool)) or hasattr(result, '__dict__')
+                exercised = True
+                break
+
+    if not exercised:
+        assert any(callable(getattr(mod, n)) or isinstance(getattr(mod, n), type) for n in public_names)
+
 def test_phase4_learning_ui_modules_expose_contracts() -> None:
     if not SRC_ROOT.is_dir():
         pytest.skip('src directory not present')
@@ -114,8 +157,16 @@ def test_phase4_learning_ui_modules_expose_contracts() -> None:
         parts = path.relative_to(SRC_ROOT).with_suffix('').parts
         mod = _try_import(('.'.join(('src',) + parts), '.'.join(parts)))
         assert mod is not None, f'Failed to import Phase 4 module {path}'
+        _assert_module_contracts_and_safe_helpers(
+            mod,
+            phase='phase4',
+            forbidden_tokens=('fetch', 'load', 'read', 'write', 'save', 'delete', 'sync', 'http', 'network'),
+        )
+
 
 def test_phase5_discovery_layer_offline_isolation() -> None:
+    import urllib.request
+
     if not SRC_ROOT.is_dir():
         pytest.skip('src directory not present')
     tokens = ('discovery', 'pubmed', 'europe_pmc', 'biorxiv', 'clinical_trials', 'patent', 'dataset', 'retraction')
@@ -125,7 +176,21 @@ def test_phase5_discovery_layer_offline_isolation() -> None:
     ]
     if not matches:
         pytest.skip('No Phase 5 Discovery modules matched under src/')
-    for path in sorted(matches)[:10]:
-        parts = path.relative_to(SRC_ROOT).with_suffix('').parts
-        mod = _try_import(('.'.join(('src',) + parts), '.'.join(parts)))
-        assert mod is not None, f'Failed to import Phase 5 module {path}'
+    orig_urlopen = urllib.request.urlopen
+    def _blocked_urlopen(*args, **kwargs):
+        raise AssertionError('Live network call attempted during Phase 5 offline check')
+    urllib.request.urlopen = _blocked_urlopen
+    try:
+        for path in sorted(matches)[:10]:
+            parts = path.relative_to(SRC_ROOT).with_suffix('').parts
+            mod = _try_import(('.'.join(('src',) + parts), '.'.join(parts)))
+            assert mod is not None, f'Failed to import Phase 5 module {path}'
+            _assert_module_contracts_and_safe_helpers(
+                mod,
+                phase='phase5',
+                forbidden_tokens=('fetch', 'query', 'search', 'download', 'urlopen', 'request', 'client', 'http', 'network', 'sync'),
+            )
+    finally:
+        urllib.request.urlopen = orig_urlopen
+
+
