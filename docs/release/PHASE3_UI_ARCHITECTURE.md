@@ -1,15 +1,11 @@
-# Phase 3 UI Architecture (Analytical Workspace)
+# Phase 3 UI Architecture — Uncertainty Explorer (Days 76–77, 82)
 
-## Modules Covered (Days 61-90)
-- Context Builder UI & API (Days 64-65)
-- Data Upload UI & API (Days 66-67)
-- Hypothesis Engine UI & API (Days 68-69)
-- Evidence Explorer UI & API (Days 70-71)
-- Conflict Explorer UI & API (Days 72-73)
-- Experiment Planner UI & API (Days 74-75)
-- Uncertainty Explorer UI & API (Days 76-77)
-- Report Export UI & API (Days 78-79)
+## Scope & Guardrails
+- Covers the Uncertainty Explorer API and UI workflow across Days 76–77 and closeout audit alignment on Day 82.
+- Keeps `v121_contract` through `v128_contract` frozen; `v121_contract/parity_report.json` remains pinned at `b378d5d51eae745ef5c7a4cd8691cd7066ddbb26`.
+- Enforces UTF-8 (no-BOM) encoding and LF line endings across all release artifacts.
 
-## Guardrails
-- Contracts v121_contract through v128_contract remain immutable.
-- All text artifacts enforce UTF-8 (no-BOM) and LF line endings.
+## Core Views & Contracts
+1. **Confidence & Coverage Strip:** Displays axis coverage counts, missing mandatory inputs, and deterministic gate thresholds.
+2. **Disposition & Flip-State Panel:** Surfaces `HypothesisDisposition` states and separates evidence gaps from hypothesis flips.
+3. **Audit Export Bridge:** Produces reproducible JSON/Markdown snapshots with SHA-256 digests for release gates.
