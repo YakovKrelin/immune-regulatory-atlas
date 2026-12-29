@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from hypothesis_engine_v0_1.secondary_axes import (
     evaluate_secondary_axis_rules,

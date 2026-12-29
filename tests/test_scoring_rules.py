@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from pydantic import ValidationError
 
 from hypothesis_engine_v0_1.scoring_rules import (

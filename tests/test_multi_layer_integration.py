@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from hypothesis_engine_v0_1.causal_claim_perturbation import CausalClaimStatus
 from hypothesis_engine_v0_1.llm_contract import GroundedClaim, LLMExplanationPayload
