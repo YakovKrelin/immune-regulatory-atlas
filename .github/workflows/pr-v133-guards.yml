@@ -1,0 +1,140 @@
+name: PR Guards (feat/v133-next-cycle)
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-v133-guards-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  guards:
+    name: Contract Immutability, Hygiene & Pytest
+    runs-on: ubuntu-latest
+    if: github.head_ref == 'feat/v133-next-cycle'
+
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify base SHA and contract/parity immutability
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          EXPECTED_BASE="bca61075ab00f89932028e91deb4d0dc1690fa2d"
+          CONTRACT_BASELINE="edadd53"
+          EXPECTED_PARITY_SHA="b378d5d51eae745ef5c7a4cd8691cd7066ddbb26"
+          CONTRACTS=(
+            v121_contract v122_contract v123_contract v124_contract
+            v125_contract v126_contract v127_contract v128_contract
+          )
+
+          git fetch --no-tags origin "${{ github.base_ref }}:${{ github.base_ref }}"
+          MERGE_BASE="$(git merge-base HEAD "${{ github.base_ref }}")"
+          if [ "$MERGE_BASE" != "$EXPECTED_BASE" ]; then
+            echo "ERROR: merge-base is $MERGE_BASE, expected $EXPECTED_BASE" >&2
+            exit 1
+          fi
+
+          PARITY_STAGE="$(git ls-files --stage -- v121_contract/parity_report.json)"
+          if [[ "$PARITY_STAGE" != *"$EXPECTED_PARITY_SHA"* ]]; then
+            echo "ERROR: parity_report.json pin mismatch: $PARITY_STAGE" >&2
+            exit 1
+          fi
+
+          DIFF_BASE="$(git diff --name-only "${CONTRACT_BASELINE}..HEAD" -- "${CONTRACTS[@]}")"
+          DIFF_PR="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- "${CONTRACTS[@]}")"
+          if [ -n "$DIFF_BASE" ] || [ -n "$DIFF_PR" ]; then
+            echo "ERROR: Guarded contracts v121_contract..v128_contract were modified:" >&2
+            echo "$DIFF_BASE" >&2
+            echo "$DIFF_PR" >&2
+            exit 1
+          fi
+
+          echo "OK: base=$MERGE_BASE contracts=IMMUTABLE parity=PINNED"
+
+      - name: Enforce UTF-8 (no-BOM) and LF hygiene on changed text files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mapfile -t CHANGED_FILES < <(
+            git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD"
+          )
+
+          VIOLATIONS=0
+          for file in "${CHANGED_FILES[@]}"; do
+            [ -f "$file" ] || continue
+            case "${file,,}" in
+              *.py|*.md|*.yml|*.yaml|*.json|*.toml|*.ps1|*.sh|*.txt|*.cfg|*.ini)
+                ;;
+              *)
+                continue
+                ;;
+            esac
+
+            if LC_ALL=C grep -q $'\r' "$file"; then
+              echo "ERROR: CRLF detected in $file" >&2
+              VIOLATIONS=1
+            fi
+
+            FIRST3="$(head -c 3 "$file" | od -An -tx1 | tr -d ' \n')"
+            if [ "$FIRST3" = "efbbbf" ]; then
+              echo "ERROR: UTF-8 BOM detected in $file" >&2
+              VIOLATIONS=1
+            fi
+          done
+
+          if [ "$VIOLATIONS" -ne 0 ]; then
+            exit 1
+          fi
+
+          echo "OK: checked ${#CHANGED_FILES[@]} changed file(s) for UTF-8 no-BOM + LF"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies and run Phase 1 + release pytest suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          if [ -f pyproject.toml ]; then
+            python -m pip install -e ".[test]" 2>/dev/null || python -m pip install -e .
+          fi
+          python -m pip install pytest
+
+          PHASE1_TESTS=(
+            tests/test_evidence_record.py
+            tests/test_evidence_scoring.py
+            tests/test_evidence_scoring_tier_mapping.py
+            tests/test_evidence_tier_classifier.py
+            tests/test_context_schema.py
+            tests/test_context_matching.py
+            tests/test_context_matching_layer.py
+            tests/test_measurement_level_validator.py
+            tests/test_measurement_evidence_weights.py
+            tests/test_perturbation_schema.py
+            tests/test_perturbation_layer.py
+            tests/test_causal_claim_perturbation.py
+            tests/test_uncertainty_schema.py
+            tests/test_uncertainty_mode.py
+            tests/test_uncertainty_layer.py
+            tests/test_negative_evidence_schema.py
+            tests/test_negative_evidence_conflict.py
+            tests/test_llm_contract.py
+            tests/test_llm_contract_policy.py
+          )
+
+          python -m pytest -q tests/release "${PHASE1_TESTS[@]}"
