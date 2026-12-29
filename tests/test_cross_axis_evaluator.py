@@ -321,3 +321,34 @@ def test_cross_axis_evaluator_yaml_import_fallback(monkeypatch) -> None:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.yaml is None
+
+
+def test_expected_diffs_v1_parity_and_fail_closed_owner() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    yaml_path = repo_root / "rules" / "cross_axis_edges.draft.yaml"
+    cases_path = repo_root / "tests" / "cross_axis_validation_cases.json"
+    diffs_path = repo_root / "rules" / "cross_axis_expected_diffs.v1.yaml"
+
+    loaded = _load_evaluator_module()
+    mod = next(obj for obj in (loaded if isinstance(loaded, tuple) else (loaded,)) if hasattr(obj, "run_benchmark"))
+    summary = mod.run_benchmark(yaml_path, cases_path)
+    assert summary["total_cases"] == 24
+    assert summary["exact_matches"] == 24
+    assert summary["false_definitive_claims"] == 0
+
+    import yaml as pyyaml
+
+    expected_doc = pyyaml.safe_load(diffs_path.read_text(encoding="utf-8-sig"))
+    expected_by_id = {row["id"]: row for row in expected_doc["cases"]}
+    actual_by_id = {row["id"]: row for row in summary["parity_records"]}
+    assert set(actual_by_id) == set(expected_by_id)
+
+    for cid, exp_row in expected_by_id.items():
+        act_row = actual_by_id[cid]
+        assert act_row["outcome"] == exp_row["outcome"], cid
+        assert act_row["verdict"] == exp_row["outcome"], cid
+        assert act_row["reason"] == exp_row["reason"], cid
+        assert act_row["matched_edge"] == exp_row["matched_edge"], cid
+        assert act_row["owner"] == "code", cid
+
+    assert expected_by_id["ca_val_016"]["reason"] == "normoxia_mismatch_for_hypoxia_edge"
