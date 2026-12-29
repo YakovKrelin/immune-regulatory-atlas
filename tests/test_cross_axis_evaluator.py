@@ -327,7 +327,7 @@ def test_expected_diffs_v1_parity_and_fail_closed_owner() -> None:
     repo_root = Path(__file__).resolve().parents[1]
     yaml_path = repo_root / "rules" / "cross_axis_edges.draft.yaml"
     cases_path = repo_root / "tests" / "cross_axis_validation_cases.json"
-    diffs_path = repo_root / "rules" / "cross_axis_expected_diffs.v1.yaml"
+    diffs_path = repo_root / "rules" / "cross_axis_expected_diffs.v2.yaml"
 
     loaded = _load_evaluator_module()
     mod = next(obj for obj in (loaded if isinstance(loaded, tuple) else (loaded,)) if hasattr(obj, "run_benchmark"))
@@ -339,6 +339,7 @@ def test_expected_diffs_v1_parity_and_fail_closed_owner() -> None:
     import yaml as pyyaml
 
     expected_doc = pyyaml.safe_load(diffs_path.read_text(encoding="utf-8-sig"))
+    yaml_owned_edges = set(expected_doc.get("yaml_owned_edges") or [])
     expected_by_id = {row["id"]: row for row in expected_doc["cases"]}
     actual_by_id = {row["id"]: row for row in summary["parity_records"]}
     assert set(actual_by_id) == set(expected_by_id)
@@ -349,6 +350,7 @@ def test_expected_diffs_v1_parity_and_fail_closed_owner() -> None:
         assert act_row["verdict"] == exp_row["outcome"], cid
         assert act_row["reason"] == exp_row["reason"], cid
         assert act_row["matched_edge"] == exp_row["matched_edge"], cid
-        assert act_row["owner"] == "code", cid
+        expected_owner = "yaml" if exp_row["edge_id"] in yaml_owned_edges else "code"
+        assert act_row["owner"] == expected_owner, cid
 
     assert expected_by_id["ca_val_016"]["reason"] == "normoxia_mismatch_for_hypoxia_edge"
