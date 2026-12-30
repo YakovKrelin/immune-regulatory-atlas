@@ -1,0 +1,34 @@
+:root {
+  --disc-bg: #0b1017;
+  --disc-surface: #121a24;
+  --disc-surface-elevated: #182330;
+  --disc-border: #273649;
+  --disc-text: #e6edf5;
+  --disc-muted: #93a4b8;
+  --disc-accent: #2dd4bf;
+  --disc-warn: #f59e0b;
+  --disc-alert: #ef4444;
+  --disc-radius: 10px;
+  --disc-gap: 16px;
+}
+
+.discovery-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+  background: var(--disc-bg);
+  color: var(--disc-text);
+}
+
+.discovery-sidebar {
+  border-right: 1px solid var(--disc-border);
+  background: var(--disc-surface);
+  padding: var(--disc-gap);
+}
+
+.discovery-main {
+  padding: calc(var(--disc-gap) * 1.5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--disc-gap);
+}
