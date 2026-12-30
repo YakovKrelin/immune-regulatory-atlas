@@ -379,19 +379,26 @@ def test_ollama_qwen25_14b_config_and_generate_mode(monkeypatch):
 
 def test_ollama_http_url_and_empty_response_errors(monkeypatch):
     client = OllamaExplanationClient(OllamaClientConfig(endpoint="chat", keep_alive=None))
+    errors = []
 
     def _raise_http(req, timeout=None):
-        raise urllib.error.HTTPError(
+        err = urllib.error.HTTPError(
             req.full_url,
             502,
             "Bad Gateway",
             hdrs=None,
             fp=io.BytesIO(b"upstream failure"),
         )
+        errors.append(err)
+        raise err
 
     monkeypatch.setattr(urllib.request, "urlopen", _raise_http)
-    with pytest.raises(RuntimeError, match="Ollama HTTP error 502"):
-        client.render_markdown(system_prompt="sys", user_payload_json="{}")
+    try:
+        with pytest.raises(RuntimeError, match="Ollama HTTP error 502"):
+            client.render_markdown(system_prompt="sys", user_payload_json="{}")
+    finally:
+        for err in errors:
+            err.close()
 
     def _raise_url(req, timeout=None):
         raise urllib.error.URLError("connection refused")
