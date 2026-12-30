@@ -202,10 +202,13 @@ def test_cli_subcommands_and_errors(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["valid"] is True
 
     http_err = HTTPError("http://127.0.0.1:8000/v1/assertions", 500, "Server Error", {}, io.BytesIO(b"boom"))
-    with patch("bioos.cli.urlopen", side_effect=http_err):
-        with pytest.raises(SystemExit) as exc_info:
-            main(["assertions"])
-        assert exc_info.value.code == 1
+    try:
+        with patch("bioos.cli.urlopen", side_effect=http_err):
+            with pytest.raises(SystemExit) as exc_info:
+                main(["assertions"])
+            assert exc_info.value.code == 1
+    finally:
+        http_err.close()
     capsys.readouterr()
 
     with patch("bioos.cli.urlopen", side_effect=URLError("refused")):
