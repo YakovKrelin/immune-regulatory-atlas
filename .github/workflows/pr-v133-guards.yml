@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          EXPECTED_BASE="bca61075ab00f89932028e91deb4d0dc1690fa2d"
+          EXPECTED_BASE="546064dfb5ba8e149de85e36c76193ea99ea0bbd"
           CONTRACT_BASELINE="edadd53"
           EXPECTED_PARITY_SHA="b378d5d51eae745ef5c7a4cd8691cd7066ddbb26"
           CONTRACTS=(

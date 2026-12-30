@@ -95,9 +95,12 @@ def _request_json(
             raw = resp.read().decode("utf-8")
             return json.loads(raw)
     except HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
-        print(f"HTTP {exc.code} error for {url}: {body}", file=sys.stderr)
-        sys.exit(1)
+        try:
+            body = exc.read().decode("utf-8", errors="replace")
+            print(f"HTTP {exc.code} error for {url}: {body}", file=sys.stderr)
+            sys.exit(1)
+        finally:
+            exc.close()
     except URLError as exc:
         print(f"Connection error for {url}: {exc.reason}", file=sys.stderr)
         sys.exit(1)

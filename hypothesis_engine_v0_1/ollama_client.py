@@ -115,8 +115,11 @@ class OllamaExplanationClient:
             with urllib.request.urlopen(req, timeout=self.config.timeout_seconds) as resp:
                 raw_text = resp.read().decode("utf-8")
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace") if exc.fp else str(exc)
-            raise RuntimeError(f"Ollama HTTP error {exc.code}: {detail}") from exc
+            try:
+                detail = exc.read().decode("utf-8", errors="replace") if exc.fp else str(exc)
+                raise RuntimeError(f"Ollama HTTP error {exc.code}: {detail}") from exc
+            finally:
+                exc.close()
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             reason = getattr(exc, "reason", exc)
             raise RuntimeError(f"Failed to reach Ollama at {url} (model={self.config.model!r}): {reason}") from exc
