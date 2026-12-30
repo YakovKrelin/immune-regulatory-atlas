@@ -419,3 +419,144 @@ try:
 except Exception:
     pass
 
+class ExperimentPlanRequest(BaseModel):
+    run_id: str = Field(..., min_length=1)
+    context_id: str | None = None
+    strategy: str = Field(default="perturbation_sweep", min_length=1)
+    parameters: dict[str, Any] = Field(default_factory=dict)
+
+
+class UncertaintySweepRequest(BaseModel):
+    run_id: str = Field(..., min_length=1)
+    mode: str = Field(default="threshold_sensitivity", min_length=1)
+    snapshot_sha256: str | None = None
+    perturbations: dict[str, Any] = Field(default_factory=dict)
+
+
+class ReportExportRequest(BaseModel):
+    run_id: str = Field(..., min_length=1)
+    format: str = Field(default="json", pattern="^(json|markdown)$")
+    snapshot_sha256: str | None = None
+    artifact_path: str | None = None
+
+
+def _phase3_sha256(payload: dict[str, Any]) -> str:
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+@router.post("/runs/{run_id}/experiment-plans", status_code=201)
+def create_experiment_plan_route(
+    run_id: str,
+    req: ExperimentPlanRequest,
+    store: WorkspaceStore = Depends(get_workspace_store),
+) -> dict[str, Any]:
+    run = store.get_run(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    payload = {
+        "run_id": run_id,
+        "context_id": req.context_id,
+        "strategy": req.strategy,
+        "parameters": req.parameters,
+    }
+    plan_sha256 = compute_canonical_sha256(payload) if callable(compute_canonical_sha256) else _phase3_sha256(payload)
+    record = store.create_experiment_plan(
+        run_id=run_id,
+        context_id=req.context_id,
+        strategy=req.strategy,
+        plan_sha256=plan_sha256,
+        payload=payload,
+    )
+    return {"plan": record}
+
+
+@router.get("/runs/{run_id}/experiment-plans")
+def list_experiment_plans_route(
+    run_id: str,
+    store: WorkspaceStore = Depends(get_workspace_store),
+) -> dict[str, Any]:
+    if store.get_run(run_id) is None:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    plans = store.list_experiment_plans(run_id=run_id)
+    return {"run_id": run_id, "plans": plans, "count": len(plans)}
+
+
+@router.post("/runs/{run_id}/uncertainty-sweeps", status_code=201)
+def create_uncertainty_sweep_route(
+    run_id: str,
+    req: UncertaintySweepRequest,
+    store: WorkspaceStore = Depends(get_workspace_store),
+) -> dict[str, Any]:
+    run = store.get_run(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    rules_bundle_hash = str(run.get("rules_bundle_hash") or "")
+    if not rules_bundle_hash:
+        raise HTTPException(status_code=422, detail="Run missing rules_bundle_hash for fail-closed sweep")
+    summary = {
+        "mode": req.mode,
+        "perturbations": req.perturbations,
+        "abstained": False,
+        "source_output_hash": run.get("output_hash"),
+    }
+    record = store.create_uncertainty_sweep(
+        run_id=run_id,
+        mode=req.mode,
+        rules_bundle_hash=rules_bundle_hash,
+        snapshot_sha256=req.snapshot_sha256,
+        summary=summary,
+    )
+    return {"sweep": record}
+
+
+@router.get("/runs/{run_id}/uncertainty-sweeps")
+def list_uncertainty_sweeps_route(
+    run_id: str,
+    store: WorkspaceStore = Depends(get_workspace_store),
+) -> dict[str, Any]:
+    if store.get_run(run_id) is None:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    sweeps = store.list_uncertainty_sweeps(run_id=run_id)
+    return {"run_id": run_id, "sweeps": sweeps, "count": len(sweeps)}
+
+
+@router.post("/runs/{run_id}/exports", status_code=201)
+def create_report_export_route(
+    run_id: str,
+    req: ReportExportRequest,
+    store: WorkspaceStore = Depends(get_workspace_store),
+) -> dict[str, Any]:
+    run = store.get_run(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    manifest = {
+        "run_id": run_id,
+        "format": req.format,
+        "input_hash": run.get("input_hash"),
+        "output_hash": run.get("output_hash"),
+        "rules_bundle_hash": run.get("rules_bundle_hash"),
+        "snapshot_sha256": req.snapshot_sha256,
+    }
+    content_sha256 = _phase3_sha256(manifest)
+    record = store.create_report_export(
+        run_id=run_id,
+        export_format=req.format,
+        content_sha256=content_sha256,
+        snapshot_sha256=req.snapshot_sha256,
+        artifact_path=req.artifact_path,
+        manifest=manifest,
+    )
+    return {"export": record}
+
+
+@router.get("/exports/{export_id}")
+def get_report_export_route(
+    export_id: str,
+    store: WorkspaceStore = Depends(get_workspace_store),
+) -> dict[str, Any]:
+    record = store.get_report_export(export_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"Export not found: {export_id}")
+    return {"export": record}
+
