@@ -16,7 +16,7 @@ jobs:
   guards:
     name: Contract Immutability, Hygiene & Pytest
     runs-on: ubuntu-latest
-    if: github.head_ref == 'feat/v133-next-cycle'
+    if: startsWith(github.head_ref, 'feat/')
 
     steps:
       - name: Checkout repository with full history
