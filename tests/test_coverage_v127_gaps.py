@@ -161,7 +161,7 @@ def test_delimited_ingestion_delimiter_and_parse_errors():
         di.parse_delimited_observations("entity,value\n", "csv")
 
 
-def test_delimited_ingestion_db_resolvers_and_corrupt_json(tmp_path: Path):
+def test_delimited_ingestion_db_resolvers_and_corrupt_json(tmp_path: Path, monkeypatch):
     db_path = tmp_path / "obs.sqlite3"
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
@@ -177,14 +177,38 @@ def test_delimited_ingestion_db_resolvers_and_corrupt_json(tmp_path: Path):
         attr for attr in dir(di)
         if attr.startswith("_") and ("db" in attr or "path" in attr or "store" in attr) and callable(getattr(di, attr))
     ]
-    for attr in resolvers:
-        fn = getattr(di, attr)
-        sig = inspect.signature(fn)
-        if len(sig.parameters) == 1:
+    opened_conns = []
+    orig_connect = sqlite3.connect
+
+    def _tracked_connect(*args, **kwargs):
+        conn = orig_connect(*args, **kwargs)
+        opened_conns.append(conn)
+        return conn
+
+    monkeypatch.setattr(sqlite3, "connect", _tracked_connect)
+    try:
+        for attr in resolvers:
+            fn = getattr(di, attr)
+            sig = inspect.signature(fn)
+            if len(sig.parameters) == 1:
+                try:
+                    res = fn(request)
+                except Exception:
+                    pass
+                else:
+                    if hasattr(res, "close"):
+                        try:
+                            res.close()
+                        except Exception:
+                            pass
+    finally:
+        for c in reversed(opened_conns):
             try:
-                fn(request)
+                c.close()
             except Exception:
                 pass
+        import gc
+        gc.collect()
 def test_workspace_store_list_annotations_without_filter(tmp_path: Path):
     store = WorkspaceStore(tmp_path / "ann.sqlite3")
     sig = inspect.signature(store.create_context)
