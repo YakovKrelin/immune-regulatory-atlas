@@ -39,7 +39,7 @@ def _copy_rules_dir(src: Path, dst: Path) -> Path:
 def test_malformed_yaml_raises_validation_error(tmp_path: Path) -> None:
     src = Path(__file__).resolve().parent.parent / "rules"
     copied = _copy_rules_dir(src, tmp_path)
-    target_yaml = next(copied.glob("*.yaml"))
+    target_yaml = copied / "conflicts.yaml"
     target_yaml.write_text(":::invalid_yaml: [\n", encoding="utf-8")
 
     with pytest.raises(RulesValidationError):
@@ -49,7 +49,7 @@ def test_malformed_yaml_raises_validation_error(tmp_path: Path) -> None:
 def test_non_mapping_yaml_root_raises_validation_error(tmp_path: Path) -> None:
     src = Path(__file__).resolve().parent.parent / "rules"
     copied = _copy_rules_dir(src, tmp_path)
-    target_yaml = next(copied.glob("*.yaml"))
+    target_yaml = copied / "conflicts.yaml"
     target_yaml.write_text("- item_one\n- item_two\n", encoding="utf-8")
 
     with pytest.raises(RulesValidationError):
