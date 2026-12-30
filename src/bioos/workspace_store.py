@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import sqlite3
 from uuid import uuid4
@@ -25,7 +26,7 @@ class WorkspaceStorePhase3Mixin:
         plan_id = f"plan_{uuid4().hex[:12]}"
         now = _utc_now_iso()
         serialized = json.dumps(payload, sort_keys=True)
-        with self._connect() as conn:
+        with self._connection() as conn:
             conn.execute(
                 """
                 INSERT INTO experiment_plans (
@@ -54,7 +55,7 @@ class WorkspaceStorePhase3Mixin:
             query += " WHERE run_id = ?"
             params = (run_id,)
         query += " ORDER BY created_at DESC"
-        with self._connect() as conn:
+        with self._connection() as conn:
             rows = conn.execute(query, params).fetchall()
         return [
             {
@@ -80,7 +81,7 @@ class WorkspaceStorePhase3Mixin:
         sweep_id = f"sweep_{uuid4().hex[:12]}"
         now = _utc_now_iso()
         serialized = json.dumps(summary, sort_keys=True)
-        with self._connect() as conn:
+        with self._connection() as conn:
             conn.execute(
                 """
                 INSERT INTO uncertainty_sweeps (
@@ -100,7 +101,7 @@ class WorkspaceStorePhase3Mixin:
         }
 
     def list_uncertainty_sweeps(self, run_id: str) -> list[dict[str, Any]]:
-        with self._connect() as conn:
+        with self._connection() as conn:
             rows = conn.execute(
                 """
                 SELECT sweep_id, run_id, mode, rules_bundle_hash, snapshot_sha256, summary_json, created_at
@@ -135,7 +136,7 @@ class WorkspaceStorePhase3Mixin:
         export_id = f"exp_{uuid4().hex[:12]}"
         now = _utc_now_iso()
         serialized = json.dumps(manifest, sort_keys=True)
-        with self._connect() as conn:
+        with self._connection() as conn:
             conn.execute(
                 """
                 INSERT INTO report_exports (
@@ -166,7 +167,7 @@ class WorkspaceStorePhase3Mixin:
         }
 
     def get_report_export(self, export_id: str) -> dict[str, Any] | None:
-        with self._connect() as conn:
+        with self._connection() as conn:
             row = conn.execute(
                 """
                 SELECT export_id, run_id, format, content_sha256, snapshot_sha256,
@@ -204,6 +205,24 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
         self.db_path = resolved
         self._init_db()
 
+    @contextmanager
+    def _connection(self):
+        conn = self._connect()
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def close(self) -> None:
+        conn = getattr(self, "_conn", None)
+        if conn is not None:
+            conn.close()
+            self._conn = None
+
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         conn.row_factory = sqlite3.Row
@@ -211,7 +230,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
         return conn
 
     def _init_db(self) -> None:
-        with self._connect() as conn:
+        with self._connection() as conn:
             conn.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS contexts (
@@ -296,7 +315,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
     def create_context(self, name: str, payload: dict[str, Any]) -> dict[str, Any]:
         ctx_id = f"ctx_{uuid.uuid4().hex[:12]}"
         now = _utc_now_iso()
-        with self._connect() as conn:
+        with self._connection() as conn:
             conn.execute(
                 """
                 INSERT INTO contexts (context_id, name, payload_json, created_at, updated_at)
@@ -313,7 +332,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
         }
 
     def list_contexts(self) -> list[dict[str, Any]]:
-        with self._connect() as conn:
+        with self._connection() as conn:
             rows = conn.execute(
                 "SELECT context_id, name, payload_json, created_at, updated_at FROM contexts ORDER BY created_at DESC"
             ).fetchall()
@@ -329,7 +348,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
         ]
 
     def get_context(self, context_id: str) -> dict[str, Any] | None:
-        with self._connect() as conn:
+        with self._connection() as conn:
             r = conn.execute(
                 "SELECT context_id, name, payload_json, created_at, updated_at FROM contexts WHERE context_id = ?",
                 (context_id,),
@@ -353,7 +372,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
     ) -> dict[str, Any]:
         upload_id = f"upl_{uuid.uuid4().hex[:12]}"
         now = _utc_now_iso()
-        with self._connect() as conn:
+        with self._connection() as conn:
             conn.execute(
                 """
                 INSERT INTO uploads (upload_id, filename, content_sha256, row_count, payload_json, created_at)
@@ -371,7 +390,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
         }
 
     def list_uploads(self) -> list[dict[str, Any]]:
-        with self._connect() as conn:
+        with self._connection() as conn:
             rows = conn.execute(
                 "SELECT upload_id, filename, content_sha256, row_count, payload_json, created_at FROM uploads ORDER BY created_at DESC"
             ).fetchall()
@@ -388,7 +407,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
         ]
 
     def get_upload(self, upload_id: str) -> dict[str, Any] | None:
-        with self._connect() as conn:
+        with self._connection() as conn:
             r = conn.execute(
                 "SELECT upload_id, filename, content_sha256, row_count, payload_json, created_at FROM uploads WHERE upload_id = ?",
                 (upload_id,),
@@ -417,7 +436,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
     ) -> dict[str, Any]:
         run_id = f"run_{uuid.uuid4().hex[:12]}"
         now = _utc_now_iso()
-        with self._connect() as conn:
+        with self._connection() as conn:
             conn.execute(
                 """
                 INSERT INTO evaluation_runs (
@@ -453,7 +472,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
         }
 
     def list_runs(self) -> list[dict[str, Any]]:
-        with self._connect() as conn:
+        with self._connection() as conn:
             rows = conn.execute(
                 """
                 SELECT run_id, context_id, upload_id, input_hash, output_hash,
@@ -465,7 +484,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
         return [dict(r) for r in rows]
 
     def get_run(self, run_id: str) -> dict[str, Any] | None:
-        with self._connect() as conn:
+        with self._connection() as conn:
             r = conn.execute(
                 """
                 SELECT run_id, context_id, upload_id, input_hash, output_hash,
@@ -499,7 +518,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
     ) -> dict[str, Any]:
         ann_id = f"ann_{uuid.uuid4().hex[:12]}"
         now = _utc_now_iso()
-        with self._connect() as conn:
+        with self._connection() as conn:
             conn.execute(
                 """
                 INSERT INTO annotations (annotation_id, run_id, target_key, status_tag, note, created_at, updated_at)
@@ -518,7 +537,7 @@ class WorkspaceStore(WorkspaceStorePhase3Mixin):
         }
 
     def list_annotations(self, run_id: str | None = None) -> list[dict[str, Any]]:
-        with self._connect() as conn:
+        with self._connection() as conn:
             if run_id is not None:
                 rows = conn.execute(
                     """

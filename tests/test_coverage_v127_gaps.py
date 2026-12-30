@@ -319,74 +319,78 @@ def _build_valid_run_payload(**overrides):
 
 def test_workspace_router_404_422_and_middleware(tmp_path: Path, monkeypatch):
     store = WorkspaceStore(tmp_path / "router_full.sqlite3")
-    app = FastAPI()
-    app.middleware("http")(wr._hydrate_workspace_run_request_middleware)
-    app.include_router(wr.router)
-    app.dependency_overrides[wr.get_workspace_store] = lambda: store
-    client = TestClient(app)
+    try:
+        app = FastAPI()
+        app.middleware("http")(wr._hydrate_workspace_run_request_middleware)
+        app.include_router(wr.router)
+        app.dependency_overrides[wr.get_workspace_store] = lambda: store
+        with TestClient(app) as client:
 
-    # Missing context_id -> 404
-    resp_ctx = client.post(
-        "/v0.1/workspace/runs",
-        json=_build_valid_run_payload(context_id="missing-ctx"),
-    )
-    assert resp_ctx.status_code == 404, resp_ctx.text
+            # Missing context_id -> 404
+            resp_ctx = client.post(
+                "/v0.1/workspace/runs",
+                json=_build_valid_run_payload(context_id="missing-ctx"),
+            )
+            assert resp_ctx.status_code == 404, resp_ctx.text
 
-    # Valid context, missing upload_id -> 404
-    ctx_sig = inspect.signature(store.create_context)
-    ctx = store.create_context(**{k: "ctx-ok" for k, p in ctx_sig.parameters.items() if p.default is inspect.Parameter.empty})
-    resp_up = client.post(
-        "/v0.1/workspace/runs",
-        json=_build_valid_run_payload(context_id=ctx["context_id"], upload_id="missing-up"),
-    )
-    assert resp_up.status_code == 404
+            # Valid context, missing upload_id -> 404
+            ctx_sig = inspect.signature(store.create_context)
+            ctx = store.create_context(**{k: "ctx-ok" for k, p in ctx_sig.parameters.items() if p.default is inspect.Parameter.empty})
+            resp_up = client.post(
+                "/v0.1/workspace/runs",
+                json=_build_valid_run_payload(context_id=ctx["context_id"], upload_id="missing-up"),
+            )
+            assert resp_up.status_code == 404
 
-    # strict_postprocess failure -> 422
-    monkeypatch.setattr(wr, "run_hypothesis_engine", lambda _inp: {"query_id": "q1", "scenario": "IL6_hypoxia_macrophage", "mode": "weak_inference"})
-    monkeypatch.setattr(
-        wr,
-        "render_hypothesis_report",
-        lambda *_a, **_kw: SimpleNamespace(validation_passed=False, violations=["v1"], markdown=""),
-    )
-    resp_422 = client.post(
-        "/v0.1/workspace/runs",
-        json=_build_valid_run_payload(context_id=ctx["context_id"], strict_postprocess=True),
-    )
-    assert resp_422.status_code == 422
+            # strict_postprocess failure -> 422
+            monkeypatch.setattr(wr, "run_hypothesis_engine", lambda _inp: {"query_id": "q1", "scenario": "IL6_hypoxia_macrophage", "mode": "weak_inference"})
+            monkeypatch.setattr(
+                wr,
+                "render_hypothesis_report",
+                lambda *_a, **_kw: SimpleNamespace(validation_passed=False, violations=["v1"], markdown=""),
+            )
+            resp_422 = client.post(
+                "/v0.1/workspace/runs",
+                json=_build_valid_run_payload(context_id=ctx["context_id"], strict_postprocess=True),
+            )
+            assert resp_422.status_code == 422
 
-    # Middleware hydration + JSON response enrichment
-    monkeypatch.setattr(
-        wr,
-        "render_hypothesis_report",
-        lambda *_a, **_kw: SimpleNamespace(validation_passed=True, violations=[], markdown="# ok", used_llm=False, explanation_hash="exp_hash_1"),
-    )
-    monkeypatch.setattr(
-        wr,
-        "_hydrate_engine_input_with_dataset",
-        lambda engine_input, dataset_id, request=None: (
-            {**engine_input, "dataset_id": dataset_id},
-            [{"observation_id": "obs_h1", "entity": "IL6"}],
-        ),
-    )
-    monkeypatch.setattr(
-        wr,
-        "_build_dataset_provenance",
-        lambda dataset_id, loaded_observations, request=None: {
-            "source_type": "workspace_dataset",
-            "dataset_id": dataset_id,
-            "dataset_name": "Hydrated DS",
-                "loaded_observation_count": len(loaded_observations or []),},
-    )
-    resp_ok = client.post(
-        "/v0.1/workspace/runs",
-        json=_build_valid_run_payload(context_id=ctx["context_id"], dataset_id="ds_h"),
-    )
-    assert resp_ok.status_code == 201
-    assert resp_ok.headers.get("X-Bioos-Hydrated-Dataset") == "ds_h"
-    assert resp_ok.headers.get("X-Bioos-Hydrated-Observations") == "1"
-    body = resp_ok.json()
-    assert body.get("loaded_observation_count") == 1
-    assert body.get("dataset_provenance", {}).get("dataset_name") == "Hydrated DS"
+            # Middleware hydration + JSON response enrichment
+            monkeypatch.setattr(
+                wr,
+                "render_hypothesis_report",
+                lambda *_a, **_kw: SimpleNamespace(validation_passed=True, violations=[], markdown="# ok", used_llm=False, explanation_hash="exp_hash_1"),
+            )
+            monkeypatch.setattr(
+                wr,
+                "_hydrate_engine_input_with_dataset",
+                lambda engine_input, dataset_id, request=None: (
+                    {**engine_input, "dataset_id": dataset_id},
+                    [{"observation_id": "obs_h1", "entity": "IL6"}],
+                ),
+            )
+            monkeypatch.setattr(
+                wr,
+                "_build_dataset_provenance",
+                lambda dataset_id, loaded_observations, request=None: {
+                    "source_type": "workspace_dataset",
+                    "dataset_id": dataset_id,
+                    "dataset_name": "Hydrated DS",
+                        "loaded_observation_count": len(loaded_observations or []),},
+            )
+            resp_ok = client.post(
+                "/v0.1/workspace/runs",
+                json=_build_valid_run_payload(context_id=ctx["context_id"], dataset_id="ds_h"),
+            )
+            assert resp_ok.status_code == 201
+            assert resp_ok.headers.get("X-Bioos-Hydrated-Dataset") == "ds_h"
+            assert resp_ok.headers.get("X-Bioos-Hydrated-Observations") == "1"
+            body = resp_ok.json()
+            assert body.get("loaded_observation_count") == 1
+            assert body.get("dataset_provenance", {}).get("dataset_name") == "Hydrated DS"
+    finally:
+        if hasattr(store, "close"):
+            store.close()
 
 
 
