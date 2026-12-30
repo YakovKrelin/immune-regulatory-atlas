@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from uuid import uuid4
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,7 +13,184 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-class WorkspaceStore:
+class WorkspaceStorePhase3Mixin:
+    def create_experiment_plan(
+        self,
+        run_id: str,
+        context_id: str | None,
+        strategy: str,
+        plan_sha256: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        plan_id = f"plan_{uuid4().hex[:12]}"
+        now = _utc_now_iso()
+        serialized = json.dumps(payload, sort_keys=True)
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO experiment_plans (
+                    plan_id, run_id, context_id, strategy, plan_sha256, payload_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (plan_id, run_id, context_id, strategy, plan_sha256, serialized, now),
+            )
+        return {
+            "plan_id": plan_id,
+            "run_id": run_id,
+            "context_id": context_id,
+            "strategy": strategy,
+            "plan_sha256": plan_sha256,
+            "payload": payload,
+            "created_at": now,
+        }
+
+    def list_experiment_plans(self, run_id: str | None = None) -> list[dict[str, Any]]:
+        query = (
+            "SELECT plan_id, run_id, context_id, strategy, plan_sha256, payload_json, created_at "
+            "FROM experiment_plans"
+        )
+        params: tuple[Any, ...] = ()
+        if run_id is not None:
+            query += " WHERE run_id = ?"
+            params = (run_id,)
+        query += " ORDER BY created_at DESC"
+        with self._connect() as conn:
+            rows = conn.execute(query, params).fetchall()
+        return [
+            {
+                "plan_id": r["plan_id"],
+                "run_id": r["run_id"],
+                "context_id": r["context_id"],
+                "strategy": r["strategy"],
+                "plan_sha256": r["plan_sha256"],
+                "payload": json.loads(r["payload_json"]),
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
+
+    def create_uncertainty_sweep(
+        self,
+        run_id: str,
+        mode: str,
+        rules_bundle_hash: str,
+        snapshot_sha256: str | None,
+        summary: dict[str, Any],
+    ) -> dict[str, Any]:
+        sweep_id = f"sweep_{uuid4().hex[:12]}"
+        now = _utc_now_iso()
+        serialized = json.dumps(summary, sort_keys=True)
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO uncertainty_sweeps (
+                    sweep_id, run_id, mode, rules_bundle_hash, snapshot_sha256, summary_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (sweep_id, run_id, mode, rules_bundle_hash, snapshot_sha256, serialized, now),
+            )
+        return {
+            "sweep_id": sweep_id,
+            "run_id": run_id,
+            "mode": mode,
+            "rules_bundle_hash": rules_bundle_hash,
+            "snapshot_sha256": snapshot_sha256,
+            "summary": summary,
+            "created_at": now,
+        }
+
+    def list_uncertainty_sweeps(self, run_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT sweep_id, run_id, mode, rules_bundle_hash, snapshot_sha256, summary_json, created_at
+                FROM uncertainty_sweeps
+                WHERE run_id = ?
+                ORDER BY created_at DESC
+                """,
+                (run_id,),
+            ).fetchall()
+        return [
+            {
+                "sweep_id": r["sweep_id"],
+                "run_id": r["run_id"],
+                "mode": r["mode"],
+                "rules_bundle_hash": r["rules_bundle_hash"],
+                "snapshot_sha256": r["snapshot_sha256"],
+                "summary": json.loads(r["summary_json"]),
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
+
+    def create_report_export(
+        self,
+        run_id: str,
+        export_format: str,
+        content_sha256: str,
+        snapshot_sha256: str | None,
+        artifact_path: str | None,
+        manifest: dict[str, Any],
+    ) -> dict[str, Any]:
+        export_id = f"exp_{uuid4().hex[:12]}"
+        now = _utc_now_iso()
+        serialized = json.dumps(manifest, sort_keys=True)
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO report_exports (
+                    export_id, run_id, format, content_sha256, snapshot_sha256,
+                    artifact_path, manifest_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    export_id,
+                    run_id,
+                    export_format,
+                    content_sha256,
+                    snapshot_sha256,
+                    artifact_path,
+                    serialized,
+                    now,
+                ),
+            )
+        return {
+            "export_id": export_id,
+            "run_id": run_id,
+            "format": export_format,
+            "content_sha256": content_sha256,
+            "snapshot_sha256": snapshot_sha256,
+            "artifact_path": artifact_path,
+            "manifest": manifest,
+            "created_at": now,
+        }
+
+    def get_report_export(self, export_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT export_id, run_id, format, content_sha256, snapshot_sha256,
+                       artifact_path, manifest_json, created_at
+                FROM report_exports
+                WHERE export_id = ?
+                """,
+                (export_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "export_id": row["export_id"],
+            "run_id": row["run_id"],
+            "format": row["format"],
+            "content_sha256": row["content_sha256"],
+            "snapshot_sha256": row["snapshot_sha256"],
+            "artifact_path": row["artifact_path"],
+            "manifest": json.loads(row["manifest_json"]),
+            "created_at": row["created_at"],
+        }
+
+
+class WorkspaceStore(WorkspaceStorePhase3Mixin):
     """SQLite persistence layer for Phase 3 analytical workspace state and annotations."""
 
     def __init__(self, db_path: Path | str | None = None) -> None:
@@ -78,6 +256,40 @@ class WorkspaceStore:
                     updated_at TEXT NOT NULL,
                     FOREIGN KEY (run_id) REFERENCES evaluation_runs(run_id) ON DELETE CASCADE
                 );
+                CREATE TABLE IF NOT EXISTS experiment_plans (
+                    plan_id TEXT PRIMARY KEY,
+                    run_id TEXT NOT NULL,
+                    context_id TEXT,
+                    strategy TEXT NOT NULL,
+                    plan_sha256 TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (run_id) REFERENCES evaluation_runs(run_id)
+                );
+                CREATE TABLE IF NOT EXISTS uncertainty_sweeps (
+                    sweep_id TEXT PRIMARY KEY,
+                    run_id TEXT NOT NULL,
+                    mode TEXT NOT NULL,
+                    rules_bundle_hash TEXT NOT NULL,
+                    snapshot_sha256 TEXT,
+                    summary_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (run_id) REFERENCES evaluation_runs(run_id)
+                );
+                CREATE TABLE IF NOT EXISTS report_exports (
+                    export_id TEXT PRIMARY KEY,
+                    run_id TEXT NOT NULL,
+                    format TEXT NOT NULL,
+                    content_sha256 TEXT NOT NULL,
+                    snapshot_sha256 TEXT,
+                    artifact_path TEXT,
+                    manifest_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (run_id) REFERENCES evaluation_runs(run_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_experiment_plans_run_id ON experiment_plans(run_id);
+                CREATE INDEX IF NOT EXISTS idx_uncertainty_sweeps_run_id ON uncertainty_sweeps(run_id);
+                CREATE INDEX IF NOT EXISTS idx_report_exports_run_id ON report_exports(run_id);
                 """
             )
 
