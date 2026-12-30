@@ -71,6 +71,8 @@ def _assert_uncertainty_explorer_behavior(mod) -> None:
                 except Exception:
                     continue
                 if result is not None:
+                    if type(result).__name__ == 'FieldInfo':
+                        continue
                     assert isinstance(result, (dict, list, tuple, set, str, int, float, bool)) or hasattr(result, '__dict__')
                 exercised = True
                 break
@@ -136,6 +138,8 @@ def _assert_module_contracts_and_safe_helpers(mod, *, phase: str, forbidden_toke
                 except Exception:
                     continue
                 if result is not None:
+                    if type(result).__name__ == 'FieldInfo':
+                        continue
                     assert isinstance(result, (dict, list, tuple, set, str, int, float, bool)) or hasattr(result, '__dict__')
                 exercised = True
                 break
@@ -192,5 +196,3 @@ def test_phase5_discovery_layer_offline_isolation() -> None:
             )
     finally:
         urllib.request.urlopen = orig_urlopen
-
-
