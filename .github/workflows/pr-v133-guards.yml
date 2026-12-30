@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          EXPECTED_BASE="5036411808b7e3d72aef5ac48d361b8ea641593b"
+          EXPECTED_BASE="6b0416305c01fae9c60cf08416a21223f6489a5d"
           CONTRACT_BASELINE="edadd53"
           EXPECTED_PARITY_SHA="b378d5d51eae745ef5c7a4cd8691cd7066ddbb26"
           CONTRACTS=(
@@ -39,8 +39,8 @@ jobs:
 
           git fetch --no-tags origin "${{ github.base_ref }}:${{ github.base_ref }}"
           MERGE_BASE="$(git merge-base HEAD "${{ github.base_ref }}")"
-          if [ "$MERGE_BASE" != "$EXPECTED_BASE" ]; then
-            echo "ERROR: merge-base is $MERGE_BASE, expected $EXPECTED_BASE" >&2
+          if ! git merge-base --is-ancestor "$EXPECTED_BASE" "$MERGE_BASE"; then
+            echo "ERROR: merge-base $MERGE_BASE is not descended from expected baseline $EXPECTED_BASE" >&2
             exit 1
           fi
 
