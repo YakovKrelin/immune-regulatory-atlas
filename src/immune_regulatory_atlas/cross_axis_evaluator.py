@@ -71,6 +71,8 @@ def resolve_edge_policy(
     if matched is None:
         return {
             "found": False,
+            "owner": "code",
+            "matched_edge": None,
             "default_sign": "unknown",
             "default_on_sign": "hard_abstention",
             "sign": "unknown",
@@ -96,8 +98,13 @@ def resolve_edge_policy(
     if sign == "unknown":
         on_sign = "hard_abstention"
 
+    raw_owner = str(matched.get("owner") or "").strip().lower()
+    owner = raw_owner if raw_owner in {"yaml", "code"} else "code"
+
     return {
         "found": True,
+        "owner": owner,
+        "matched_edge": str(matched.get("id") or edge_id),
         "default_sign": default_sign,
         "default_on_sign": default_on_sign,
         "sign": sign,
@@ -133,8 +140,6 @@ def evaluate_case_with_yaml(case: dict[str, Any], edges: list[dict[str, Any]]) -
         return {"outcome": "abstention", "definitive": False, "reason": "normoxia_mismatch_for_hypoxia_edge"}
 
     policy_info = resolve_edge_policy(edges, edge_id, ctx)
-    if policy_info["found"] and policy_info["sign"] == "unknown":
-        return {"outcome": "abstention", "definitive": False, "reason": "edge_sign_unknown_from_yaml_policy"}
 
     if "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER" in edge_id and order != "hypoxia_then_LPS":
         return {"outcome": "abstention", "definitive": False, "reason": "unrecognized_order"}
@@ -162,6 +167,9 @@ def evaluate_case_with_yaml(case: dict[str, Any], edges: list[dict[str, Any]]) -
     if edge_id in {"EDGE_IMMUNE_REGULATION__ANTIGEN_PRESENTATION__CHECKPOINT", "EDGE_INTERFERON__ANTIGEN_PRESENTATION__MHC_INDUCTION"} and rna_only and len(entities) >= 2:
         return {"outcome": "non_separable", "definitive": False, "reason": "overlapping_transcripts_without_discriminating_assay"}
 
+    if policy_info["found"] and policy_info["sign"] == "unknown":
+        return {"outcome": "abstention", "definitive": False, "reason": "edge_sign_unknown_from_yaml_policy"}
+
     return {"outcome": "edge_triggered", "definitive": True, "reason": "conditions_and_guards_satisfied"}
 
 
@@ -172,13 +180,26 @@ def run_benchmark(yaml_path: str | Path, cases_path: str | Path) -> dict[str, An
 
     exact = 0
     false_definitive = 0
-    for c in cases:
+    parity_records: list[dict[str, Any]] = []
+    for idx, c in enumerate(cases):
         res = evaluate_case_with_yaml(c, edges)
+        policy_info = resolve_edge_policy(edges, str(c.get("edge_id") or ""), c.get("context") or {})
         expected = c.get("expected_outcome")
         if res["outcome"] == expected:
             exact += 1
         if res["definitive"] and expected != "edge_triggered":
             false_definitive += 1
+        parity_records.append(
+            {
+                "id": str(c.get("id") or c.get("case_id") or f"idx_{idx}"),
+                "edge_id": str(c.get("edge_id") or ""),
+                "outcome": res["outcome"],
+                "verdict": res["outcome"],
+                "reason": res["reason"],
+                "matched_edge": policy_info.get("matched_edge") or "none",
+                "owner": policy_info.get("owner") or "code",
+            }
+        )
 
     return {
         "module_path": str(Path(__file__).resolve()),
@@ -186,6 +207,7 @@ def run_benchmark(yaml_path: str | Path, cases_path: str | Path) -> dict[str, An
         "total_cases": len(cases),
         "exact_matches": exact,
         "false_definitive_claims": false_definitive,
+        "parity_records": parity_records,
     }
 
 
