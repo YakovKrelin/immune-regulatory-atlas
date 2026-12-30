@@ -57,6 +57,7 @@ cross_axis_edges:
   evidence_doi: 10.3390/cells15080683
   experimental_readout: Preconditioning oxygen tension (1-2% vs 21% O2), stimulus
     sequence (hypoxia before vs after LPS), and protein/cytokine vs transcript readout
+  owner: yaml
 - id: EDGE_IL1_INFLAMMASOME__HYPOXIA__SIGNALING
   owner: yaml
   default_sign: unknown
