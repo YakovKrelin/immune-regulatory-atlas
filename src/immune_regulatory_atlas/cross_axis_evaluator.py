@@ -140,8 +140,6 @@ def evaluate_case_with_yaml(case: dict[str, Any], edges: list[dict[str, Any]]) -
         return {"outcome": "abstention", "definitive": False, "reason": "normoxia_mismatch_for_hypoxia_edge"}
 
     policy_info = resolve_edge_policy(edges, edge_id, ctx)
-    if policy_info["found"] and policy_info["sign"] == "unknown":
-        return {"outcome": "abstention", "definitive": False, "reason": "edge_sign_unknown_from_yaml_policy"}
 
     if "EDGE_HYPOXIA__INFLAMMATION__IL6_ORDER" in edge_id and order != "hypoxia_then_LPS":
         return {"outcome": "abstention", "definitive": False, "reason": "unrecognized_order"}
@@ -168,6 +166,9 @@ def evaluate_case_with_yaml(case: dict[str, Any], edges: list[dict[str, Any]]) -
 
     if edge_id in {"EDGE_IMMUNE_REGULATION__ANTIGEN_PRESENTATION__CHECKPOINT", "EDGE_INTERFERON__ANTIGEN_PRESENTATION__MHC_INDUCTION"} and rna_only and len(entities) >= 2:
         return {"outcome": "non_separable", "definitive": False, "reason": "overlapping_transcripts_without_discriminating_assay"}
+
+    if policy_info["found"] and policy_info["sign"] == "unknown":
+        return {"outcome": "abstention", "definitive": False, "reason": "edge_sign_unknown_from_yaml_policy"}
 
     return {"outcome": "edge_triggered", "definitive": True, "reason": "conditions_and_guards_satisfied"}
 

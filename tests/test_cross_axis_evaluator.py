@@ -327,7 +327,7 @@ def test_expected_diffs_v1_parity_and_fail_closed_owner() -> None:
     repo_root = Path(__file__).resolve().parents[1]
     yaml_path = repo_root / "rules" / "cross_axis_edges.draft.yaml"
     cases_path = repo_root / "tests" / "cross_axis_validation_cases.json"
-    diffs_path = repo_root / "rules" / "cross_axis_expected_diffs.v3.yaml"
+    diffs_path = repo_root / "rules" / "cross_axis_expected_diffs.v4.yaml"
 
     loaded = _load_evaluator_module()
     mod = next(obj for obj in (loaded if isinstance(loaded, tuple) else (loaded,)) if hasattr(obj, "run_benchmark"))
