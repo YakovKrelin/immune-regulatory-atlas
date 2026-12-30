@@ -1,0 +1,22 @@
+/* Scope under .learning-shell to avoid leaking into Phase 3 workspace views */
+.learning-shell {
+  --lr-surface: var(--bg-surface, #ffffff);
+  --lr-surface-muted: var(--bg-muted, #f6f8fa);
+  --lr-border: var(--border-subtle, #d8dee4);
+  --lr-text: var(--text-primary, #1f2328);
+  --lr-text-muted: var(--text-secondary, #59636e);
+
+  /* Evidence tier badges (shared semantics with Phase 1 contracts) */
+  --lr-tier-high: #1a7f37;
+  --lr-tier-moderate: #9a6700;
+  --lr-tier-low: #cf222e;
+  --lr-abstain: #6e7781;
+
+  /* Student Path levels */
+  --lr-level-1: #0969da;
+  --lr-level-2: #8250df;
+  --lr-level-3: #bf3989;
+
+  --lr-radius: 8px;
+  --lr-gap: 16px;
+}
