@@ -212,3 +212,23 @@ def test_knowledge_gaps_connector_blocks_device_metadata() -> None:
     contaminated = [{"gap_id": "GAP-DEV-02", "title": "Gap", "notes": "UDI implant registry leak"}]
     with pytest.raises(ValueError, match="Medical-device metadata"):
         kg_mod.normalize_and_dedup_knowledge_gaps(contaminated)
+
+
+def test_retractions_connector_dedup_and_provenance() -> None:
+    ret_mod = pytest.importorskip("src.bioos.retractions_connector")
+    raw = [
+        {"retraction_id": "rw-49001", "pmid": "38000001", "reason": "Data Integrity", "modality": "monoclonal_antibody"},
+        {"retraction_id": "RW-49001", "pmid": "38000001", "reason": "Data Integrity", "modality": "monoclonal_antibody"},
+    ]
+    records = ret_mod.normalize_and_dedup_retractions(raw)
+    assert len(records) == 1
+    assert records[0].retraction_id == "RW-49001"
+    assert records[0].reason == "data integrity"
+    assert records[0].source == "retraction_watch"
+
+
+def test_retractions_connector_blocks_device_metadata() -> None:
+    ret_mod = pytest.importorskip("src.bioos.retractions_connector")
+    contaminated = [{"retraction_id": "RW-49002", "pmid": "38000002", "notes": "Class III pacemaker recall"}]
+    with pytest.raises(ValueError, match="Medical-device metadata"):
+        ret_mod.normalize_and_dedup_retractions(contaminated)
