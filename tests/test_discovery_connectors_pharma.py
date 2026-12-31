@@ -192,3 +192,23 @@ def test_datasets_connector_blocks_device_metadata() -> None:
     contaminated = [{"accession_id": "GSE240002", "title": "Dataset", "notes": "MAUDE implant report"}]
     with pytest.raises(ValueError, match="Medical-device metadata"):
         ds_mod.normalize_and_dedup_datasets(contaminated)
+
+
+def test_knowledge_gaps_connector_dedup_and_provenance() -> None:
+    kg_mod = pytest.importorskip("src.bioos.knowledge_gaps_connector")
+    raw = [
+        {"gap_id": "gap-il17-01", "title": "Missing Phase 2 PK/PD in pediatric psoriasis", "axis_tag": "IL17_AXIS", "modality": "monoclonal_antibody"},
+        {"gap_id": "GAP-IL17-01", "title": "Missing Phase 2 PK/PD in pediatric psoriasis", "axis_tag": "IL17_AXIS", "modality": "monoclonal_antibody"},
+    ]
+    records = kg_mod.normalize_and_dedup_knowledge_gaps(raw)
+    assert len(records) == 1
+    assert records[0].gap_id == "GAP-IL17-01"
+    assert records[0].axis_tag == "il17_axis"
+    assert records[0].source == "atlas_gap_engine"
+
+
+def test_knowledge_gaps_connector_blocks_device_metadata() -> None:
+    kg_mod = pytest.importorskip("src.bioos.knowledge_gaps_connector")
+    contaminated = [{"gap_id": "GAP-DEV-02", "title": "Gap", "notes": "UDI implant registry leak"}]
+    with pytest.raises(ValueError, match="Medical-device metadata"):
+        kg_mod.normalize_and_dedup_knowledge_gaps(contaminated)
