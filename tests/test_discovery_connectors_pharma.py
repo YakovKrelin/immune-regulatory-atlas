@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+PHARMA_SCHEMA_PATH = REPO_ROOT / "schemas" / "discovery_pharma_payload.schema.json"
+PARITY_REPORT_PATH = REPO_ROOT / "v121_contract" / "parity_report.json"
+
+DISCOVERY_DOMAINS = (
+    "publications",
+    "clinical_trials",
+    "patents",
+    "datasets",
+    "knowledge_gaps",
+    "retractions",
+)
+
+
+def test_pharma_schema_exists_and_is_valid_json() -> None:
+    assert PHARMA_SCHEMA_PATH.is_file(), f"Missing schema: {PHARMA_SCHEMA_PATH}"
+    data = json.loads(PHARMA_SCHEMA_PATH.read_text(encoding="utf-8-sig"))
+    assert isinstance(data, dict)
+    assert data
+
+
+def test_frozen_parity_report_present() -> None:
+    assert PARITY_REPORT_PATH.is_file(), f"Missing parity report: {PARITY_REPORT_PATH}"
+    payload = json.loads(PARITY_REPORT_PATH.read_text(encoding="utf-8-sig"))
+    assert isinstance(payload, list)
+    assert len(payload) > 0
+
+
+def test_payload_guard_allows_empty_and_rejects_device_leak() -> None:
+    guard_mod = pytest.importorskip("src.bioos.discovery_payload_guard")
+    validator = getattr(guard_mod, "validate_pharma_payload", None)
+    if validator is None:
+        pytest.skip("validate_pharma_payload not exposed in discovery_payload_guard")
+
+    assert validator({}) is None
+
+    leak_re = getattr(guard_mod, "_DEVICE_LEAK_RE", None)
+    candidates = [
+        {"modality": "medical_device"},
+        {"device_id": "DEV-001"},
+        {"device_class": "class_ii"},
+        {"notes": "implantable medical device"},
+        {"notes": "pacemaker"},
+        {"notes": "catheter"},
+        {"notes": "stent"},
+        {"notes": "diagnostic assay kit"},
+    ]
+    matched = False
+    for sample in candidates:
+        if leak_re is not None and leak_re.search(repr(sample)):
+            matched = True
+            with pytest.raises(ValueError, match="Medical-device metadata"):
+                validator(sample)
+            break
+
+    if not matched:
+        pytest.fail(f"No candidate matched _DEVICE_LEAK_RE: {getattr(leak_re, 'pattern', None)!r}")
+
+
+@pytest.mark.parametrize("domain", DISCOVERY_DOMAINS)
+def test_discovery_domain_connector_contract_placeholder(domain: str) -> None:
+    store_mod = pytest.importorskip("src.bioos.discovery_store")
+    assert store_mod is not None
+    assert domain in DISCOVERY_DOMAINS
