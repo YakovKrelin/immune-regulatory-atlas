@@ -153,3 +153,22 @@ def test_clinical_trials_connector_blocks_device_metadata() -> None:
     contaminated = [{"nct_id": "NCT06000002", "title": "Trial", "notes": "510(k) implantable catheter"}]
     with pytest.raises(ValueError, match="Medical-device metadata"):
         ct_mod.normalize_and_dedup_clinical_trials(contaminated)
+
+
+def test_patents_connector_dedup_and_provenance() -> None:
+    pat_mod = pytest.importorskip("src.bioos.patents_connector")
+    raw = [
+        {"patent_number": "us-11900001-b2", "title": "IL-17A antibody formulation", "assignee": "PharmaCo", "modality": "monoclonal_antibody"},
+        {"patent_number": "US11900001B2", "title": "IL-17A antibody formulation", "assignee": "PharmaCo", "modality": "monoclonal_antibody"},
+    ]
+    records = pat_mod.normalize_and_dedup_patents(raw)
+    assert len(records) == 1
+    assert records[0].patent_number == "US11900001B2"
+    assert records[0].source == "uspto_patentsview"
+
+
+def test_patents_connector_blocks_device_metadata() -> None:
+    pat_mod = pytest.importorskip("src.bioos.patents_connector")
+    contaminated = [{"patent_number": "US11900002B2", "title": "Patent", "notes": "CDRH stent delivery system"}]
+    with pytest.raises(ValueError, match="Medical-device metadata"):
+        pat_mod.normalize_and_dedup_patents(contaminated)
