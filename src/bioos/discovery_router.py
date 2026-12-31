@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from .discovery_store import ALLOWED_DOMAINS, DiscoveryStore
+from .discovery_payload_guard import validate_pharma_payload
 
 router = APIRouter(prefix="/api/discovery", tags=["discovery-phase5"])
 
@@ -59,6 +60,10 @@ def list_discovery_records(domain: Optional[str] = Query(default=None)) -> Dict[
 def upsert_discovery_record(body: DiscoveryRecordIn) -> Dict[str, Any]:
     if body.domain not in ALLOWED_DOMAINS:
         raise HTTPException(status_code=400, detail=f"Invalid domain: {body.domain}")
+    try:
+        validate_pharma_payload(body.payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     store = get_store()
     saved = store.upsert_record(body.model_dump())
     return {"status": "saved", "record": saved}

@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DiscoveryPharmaRegulatoryPayload",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "scope": {
+      "type": "string",
+      "const": "pharmaceutical_regulatory"
+    },
+    "modality": {
+      "type": "string",
+      "enum": [
+        "small_molecule",
+        "biologic",
+        "peptide",
+        "cell_gene_therapy",
+        "combination_drug",
+        "unknown"
+      ]
+    },
+    "identifiers": {
+      "type": "object",
+      "properties": {
+        "nct_id": {
+          "type": "string",
+          "pattern": "^NCT[0-9]{8}$"
+        },
+        "inn": {
+          "type": "string"
+        },
+        "cas_rn": {
+          "type": "string"
+        },
+        "unii": {
+          "type": "string"
+        },
+        "atc_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{2}[A-Z]{2}[0-9]{2}$"
+          }
+        },
+        "pmid": {
+          "type": "string"
+        },
+        "doi": {
+          "type": "string"
+        }
+      }
+    },
+    "regulatory": {
+      "type": "object",
+      "properties": {
+        "applications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "agency",
+              "application_type",
+              "application_number"
+            ],
+            "properties": {
+              "agency": {
+                "type": "string",
+                "enum": [
+                  "FDA",
+                  "EMA",
+                  "MOH_IL",
+                  "PMDA",
+                  "OTHER"
+                ]
+              },
+              "application_type": {
+                "type": "string",
+                "enum": [
+                  "IND",
+                  "NDA",
+                  "BLA",
+                  "ANDA",
+                  "MAA",
+                  "ORPHAN",
+                  "PRIME",
+                  "BREAKTHROUGH"
+                ]
+              },
+              "application_number": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "preclinical",
+                  "under_review",
+                  "approved",
+                  "withdrawn",
+                  "expired",
+                  "unknown"
+                ]
+              },
+              "approval_date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "label_sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "indications",
+              "boxed_warning",
+              "contraindications",
+              "warnings_precautions",
+              "adverse_reactions",
+              "clinical_pharmacology"
+            ]
+          }
+        },
+        "faers_signals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pt_term": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "openfda_drug_event",
+                  "ema_ev",
+                  "literature"
+                ]
+              },
+              "is_serious": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "exclusions": {
+      "type": "object",
+      "properties": {
+        "device_scope_excluded": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "device_scope_excluded"
+      ]
+    }
+  },
+  "required": [
+    "scope",
+    "exclusions"
+  ]
+}
