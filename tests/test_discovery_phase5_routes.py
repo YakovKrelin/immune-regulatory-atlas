@@ -103,3 +103,85 @@ def test_discovery_router_health_and_records_lifecycle(tmp_path, monkeypatch) ->
         list_resp = client.get("/api/discovery/records", params={"domain": "datasets"})
         assert list_resp.status_code == 200
         assert list_resp.json()["count"] == 1
+
+def test_discovery_pharma_payload_guard_accepts_and_rejects_device_leaks() -> None:
+    from src.bioos.discovery_payload_guard import validate_pharma_payload
+    from src.bioos.discovery_router import DiscoveryRecordIn
+
+    valid_record = DiscoveryRecordIn(
+        record_id="disc-pharma-001",
+        domain="clinical_trials",
+        provider="clinicaltrials_gov",
+        title="Phase 2 IL-17A inhibitor trial",
+        external_id="NCT05551234",
+        axis_tags=["cytokine_signaling"],
+        payload={
+            "scope": "pharmaceutical_regulatory",
+            "modality": "biologic",
+            "identifiers": {
+                "nct_id": "NCT05551234",
+                "inn": "secukinumab",
+                "atc_codes": ["L04AC10"],
+            },
+            "regulatory": {
+                "applications": [
+                    {
+                        "agency": "FDA",
+                        "application_type": "BLA",
+                        "application_number": "125504",
+                        "status": "approved",
+                    }
+                ]
+            },
+            "exclusions": {"device_scope_excluded": True},
+        },
+    )
+    validate_pharma_payload(valid_record.payload)
+
+    for leaked_term in ("510(k) K241234", "MAUDE event report 998877"):
+        leaked_record = DiscoveryRecordIn(
+            record_id="disc-device-leak",
+            domain="patents",
+            provider="uspto",
+            title="Excluded device record",
+            external_id="US-TEST-001",
+            payload={"scope": "pharmaceutical_regulatory", "note": leaked_term},
+        )
+        try:
+            validate_pharma_payload(leaked_record.payload)
+        except ValueError as exc:
+            assert "excluded" in str(exc).lower()
+        else:
+            raise AssertionError(f"Expected ValueError for leaked term: {leaked_term}")
+
+def test_post_discovery_records_rejects_510k_payload_with_422(monkeypatch, tmp_path) -> None:
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from src.bioos import discovery_router
+
+    db_file = tmp_path / "discovery_phase5_test.sqlite3"
+    monkeypatch.setattr(discovery_router, "DEFAULT_DB_PATH", db_file)
+
+    app = FastAPI()
+    app.include_router(discovery_router.router)
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/discovery/records",
+        json={
+            "record_id": "disc-device-510k-001",
+            "domain": "patents",
+            "provider": "uspto",
+            "title": "Rejected 510(k) clearance submission",
+            "external_id": "K241234",
+            "axis_tags": ["regulatory_scope"],
+            "payload": {
+                "scope": "pharmaceutical_regulatory",
+                "note": "510(k) Premarket Notification K241234",
+            },
+        },
+    )
+
+    assert response.status_code == 422
+    assert "excluded" in response.json()["detail"].lower()
