@@ -101,3 +101,35 @@ def test_publications_connector_blocks_device_metadata() -> None:
     if leak_re.search(repr(contaminated)):
         with pytest.raises(ValueError, match="Medical-device metadata"):
             validator(contaminated)
+
+
+def test_discovery_router_rejects_device_contaminated_payload_422() -> None:
+    fastapi_testclient = pytest.importorskip("fastapi.testclient")
+    fastapi_mod = pytest.importorskip("fastapi")
+    router_mod = pytest.importorskip("src.bioos.discovery_router")
+
+    router = getattr(router_mod, "router", None)
+    assert router is not None
+
+    app = fastapi_mod.FastAPI()
+    app.include_router(router)
+    client = fastapi_testclient.TestClient(app)
+
+    contaminated_payload = {
+        "domain": "publications",
+        "query": "IL-17 blockade",
+        "notes": "510(k) implantable pacemaker telemetry",
+    }
+
+    post_routes = [
+        r.path for r in router.routes
+        if getattr(r, "path", None) and "POST" in (getattr(r, "methods", None) or set())
+    ]
+    assert post_routes, "Expected at least one POST route on discovery_router.router"
+
+    target_path = next(
+        (p for p in post_routes if "publish" in p or "ingest" in p or "query" in p or "search" in p),
+        post_routes[0],
+    )
+    resp = client.post(target_path, json=contaminated_payload)
+    assert resp.status_code == 422, f"Expected 422 on {target_path}, got {resp.status_code}: {resp.text}"
