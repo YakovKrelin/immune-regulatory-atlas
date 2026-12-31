@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from .discovery_store import ALLOWED_DOMAINS, DiscoveryStore
 from .discovery_payload_guard import validate_pharma_payload
+from .publications_connector import normalize_and_dedup_publications
 
 router = APIRouter(prefix="/api/discovery", tags=["discovery-phase5"])
 
@@ -67,3 +68,19 @@ def upsert_discovery_record(body: DiscoveryRecordIn) -> Dict[str, Any]:
     store = get_store()
     saved = store.upsert_record(body.model_dump())
     return {"status": "saved", "record": saved}
+
+# --- v135 publications connector guard ---
+def _apply_publications_connector_guard(payload: dict) -> dict:
+    domain = str(payload.get("domain") or "").strip().lower()
+    if domain != "publications":
+        return payload
+    records = payload.get("records")
+    if isinstance(records, list) and records:
+        normalized = normalize_and_dedup_publications(records)
+        payload = dict(payload)
+        payload["records"] = [r.__dict__ for r in normalized]
+    elif "pmid" in payload:
+        normalized = normalize_and_dedup_publications([payload])
+        payload = dict(payload)
+        payload["normalized_publication"] = normalized[0].__dict__
+    return payload
