@@ -133,3 +133,23 @@ def test_discovery_router_rejects_device_contaminated_payload_422() -> None:
     )
     resp = client.post(target_path, json=contaminated_payload)
     assert resp.status_code == 422, f"Expected 422 on {target_path}, got {resp.status_code}: {resp.text}"
+
+
+def test_clinical_trials_connector_dedup_and_provenance() -> None:
+    ct_mod = pytest.importorskip("src.bioos.clinical_trials_connector")
+    raw = [
+        {"nct_id": "nct06000001", "title": "Anti-IL-23 in Crohn disease", "phase": "phase3", "modality": "monoclonal_antibody"},
+        {"nct_id": "NCT06000001", "title": "Anti-IL-23 in Crohn disease", "phase": "phase3", "modality": "monoclonal_antibody"},
+    ]
+    records = ct_mod.normalize_and_dedup_clinical_trials(raw)
+    assert len(records) == 1
+    assert records[0].nct_id == "NCT06000001"
+    assert records[0].phase == "PHASE3"
+    assert records[0].source == "clinicaltrials_gov"
+
+
+def test_clinical_trials_connector_blocks_device_metadata() -> None:
+    ct_mod = pytest.importorskip("src.bioos.clinical_trials_connector")
+    contaminated = [{"nct_id": "NCT06000002", "title": "Trial", "notes": "510(k) implantable catheter"}]
+    with pytest.raises(ValueError, match="Medical-device metadata"):
+        ct_mod.normalize_and_dedup_clinical_trials(contaminated)
