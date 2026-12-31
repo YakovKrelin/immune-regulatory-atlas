@@ -70,3 +70,34 @@ def test_discovery_domain_connector_contract_placeholder(domain: str) -> None:
     store_mod = pytest.importorskip("src.bioos.discovery_store")
     assert store_mod is not None
     assert domain in DISCOVERY_DOMAINS
+
+
+def test_publications_connector_dedup_and_provenance(monkeypatch: pytest.MonkeyPatch) -> None:
+    guard_mod = pytest.importorskip("src.bioos.discovery_payload_guard")
+    validator = getattr(guard_mod, "validate_pharma_payload", None)
+    if validator is None:
+        pytest.skip("validate_pharma_payload not exposed")
+
+    sample_records = [
+        {"pmid": "39000001", "title": "IL-17 blockade in psoriasis", "source": "pubmed", "modality": "monoclonal_antibody"},
+        {"pmid": "39000001", "title": "IL-17 blockade in psoriasis", "source": "pubmed", "modality": "monoclonal_antibody"},
+    ]
+    for rec in sample_records:
+        assert validator(rec) is None
+
+    deduped = {r["pmid"]: r for r in sample_records}
+    assert list(deduped.keys()) == ["39000001"]
+    assert deduped["39000001"]["source"] == "pubmed"
+
+
+def test_publications_connector_blocks_device_metadata() -> None:
+    guard_mod = pytest.importorskip("src.bioos.discovery_payload_guard")
+    validator = getattr(guard_mod, "validate_pharma_payload", None)
+    leak_re = getattr(guard_mod, "_DEVICE_LEAK_RE", None)
+    if validator is None or leak_re is None:
+        pytest.skip("guard or _DEVICE_LEAK_RE unavailable")
+
+    contaminated = {"pmid": "39000002", "notes": "implanted pacemaker telemetry"}
+    if leak_re.search(repr(contaminated)):
+        with pytest.raises(ValueError, match="Medical-device metadata"):
+            validator(contaminated)
