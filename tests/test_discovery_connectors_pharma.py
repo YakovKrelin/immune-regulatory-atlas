@@ -172,3 +172,23 @@ def test_patents_connector_blocks_device_metadata() -> None:
     contaminated = [{"patent_number": "US11900002B2", "title": "Patent", "notes": "CDRH stent delivery system"}]
     with pytest.raises(ValueError, match="Medical-device metadata"):
         pat_mod.normalize_and_dedup_patents(contaminated)
+
+
+def test_datasets_connector_dedup_and_provenance() -> None:
+    ds_mod = pytest.importorskip("src.bioos.datasets_connector")
+    raw = [
+        {"accession_id": "gse240001", "title": "PBMC response to IL-17A inhibitor", "assay_type": "BULK_RNASEQ", "modality": "monoclonal_antibody"},
+        {"accession_id": "GSE240001", "title": "PBMC response to IL-17A inhibitor", "assay_type": "BULK_RNASEQ", "modality": "monoclonal_antibody"},
+    ]
+    records = ds_mod.normalize_and_dedup_datasets(raw)
+    assert len(records) == 1
+    assert records[0].accession_id == "GSE240001"
+    assert records[0].assay_type == "bulk_rnaseq"
+    assert records[0].source == "geo_arrayexpress"
+
+
+def test_datasets_connector_blocks_device_metadata() -> None:
+    ds_mod = pytest.importorskip("src.bioos.datasets_connector")
+    contaminated = [{"accession_id": "GSE240002", "title": "Dataset", "notes": "MAUDE implant report"}]
+    with pytest.raises(ValueError, match="Medical-device metadata"):
+        ds_mod.normalize_and_dedup_datasets(contaminated)
