@@ -1633,6 +1633,405 @@ if (typeof renderIfngPilotSurfaces === 'function' && !window.__IRA_MERGED_HOOKED
 window.addEventListener('DOMContentLoaded', function () {
   setTimeout(iraLoadMergedAuditJson, 200);
 });
+
+// === IRA 8+8 Explicit Definitions START ===
+(function(){
+  const core = (typeof IRA_KNOWLEDGE_CORE === "object" && IRA_KNOWLEDGE_CORE) ? IRA_KNOWLEDGE_CORE : (window.IRA_KNOWLEDGE_CORE || null);
+  if (!core) return;
+  const defs = {
+    "p3-il6-stat3":  {
+                         "conceptId":  "IRA-P3",
+                         "objectTypes":  [
+                                             "cytokine-axis",
+                                             "signaling-module"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "one-to-many",
+                                                   "temporal",
+                                                   "context-dependent"
+                                               ],
+                         "learning":  {
+                                          "title":  "IL-6 / STAT3 Axis",
+                                          "summary":  "Pleiotropic acute-phase and T-cell differentiation axis.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "IL-6/STAT3 drives context-specific programs pending audit.",
+                                          "falsification":  "Falsified if gp130/JAK/STAT3 blockade fails to alter targets.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     },
+    "p4-tnf-nfkb":  {
+                        "conceptId":  "IRA-P4",
+                        "objectTypes":  [
+                                            "cytokine-axis",
+                                            "transcriptional-module"
+                                        ],
+                        "relationshipTypes":  [
+                                                  "reciprocal",
+                                                  "temporal",
+                                                  "one-to-many"
+                                              ],
+                        "learning":  {
+                                         "title":  "TNF / NF-kB Axis",
+                                         "summary":  "Rapid inflammatory and cell-fate signaling axis.",
+                                         "scopeNote":  "Pending curated evidence review."
+                                     },
+                        "research":  {
+                                         "claimStatus":  "NOT_EVALUATED",
+                                         "claim":  "TNF/NF-kB balances survival versus death checkpoints pending audit.",
+                                         "falsification":  "Falsified if IKK/RelA perturbation has no checkpoint effect.",
+                                         "gates":  [
+                                                       false,
+                                                       false,
+                                                       false,
+                                                       false
+                                                   ]
+                                     }
+                    },
+    "p5-tgfb-smad":  {
+                         "conceptId":  "IRA-P5",
+                         "objectTypes":  [
+                                             "regulatory-axis",
+                                             "transcriptional-module"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "many-to-one",
+                                                   "context-dependent",
+                                                   "compensatory"
+                                               ],
+                         "learning":  {
+                                          "title":  "TGF-beta / SMAD Axis",
+                                          "summary":  "Context-dependent Treg maintenance and remodeling axis.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "TGF-beta/SMAD enforces context-gated tolerance pending audit.",
+                                          "falsification":  "Falsified if SMAD2/3/4 loss leaves tolerance intact.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     },
+    "p6-il10-stat3":  {
+                          "conceptId":  "IRA-P6",
+                          "objectTypes":  [
+                                              "regulatory-axis",
+                                              "signaling-module"
+                                          ],
+                          "relationshipTypes":  [
+                                                    "compensatory",
+                                                    "many-to-one",
+                                                    "context-dependent"
+                                                ],
+                          "learning":  {
+                                           "title":  "IL-10 / STAT3 Axis",
+                                           "summary":  "Counter-regulatory cytokine circuit restraining myeloid activation.",
+                                           "scopeNote":  "Pending curated evidence review."
+                                       },
+                          "research":  {
+                                           "claimStatus":  "NOT_EVALUATED",
+                                           "claim":  "IL-10/STAT3 limits sustained myeloid activation pending audit.",
+                                           "falsification":  "Falsified if IL10R/STAT3 loss fails to prolong readouts.",
+                                           "gates":  [
+                                                         false,
+                                                         false,
+                                                         false,
+                                                         false
+                                                     ]
+                                       }
+                      },
+    "p7-type1-ifn":  {
+                         "conceptId":  "IRA-P7",
+                         "objectTypes":  [
+                                             "antiviral-axis",
+                                             "signaling-module"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "one-to-many",
+                                                   "temporal",
+                                                   "reciprocal"
+                                               ],
+                         "learning":  {
+                                          "title":  "Type I IFN / ISGF3 Axis",
+                                          "summary":  "Antiviral and innate-adaptive bridging axis.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "Type I IFN tunes antiviral vs exhaustion kinetics pending audit.",
+                                          "falsification":  "Falsified if IFNAR1 blockade does not shift ISG kinetics.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     },
+    "p8-nlrp3-il1b":  {
+                          "conceptId":  "IRA-P8",
+                          "objectTypes":  [
+                                              "inflammasome-axis",
+                                              "effector-module"
+                                          ],
+                          "relationshipTypes":  [
+                                                    "many-to-one",
+                                                    "temporal",
+                                                    "context-dependent"
+                                                ],
+                          "learning":  {
+                                           "title":  "NLRP3 / IL-1beta Axis",
+                                           "summary":  "Two-signal inflammasome module for caspase-1 maturation.",
+                                           "scopeNote":  "Pending curated evidence review."
+                                       },
+                          "research":  {
+                                           "claimStatus":  "NOT_EVALUATED",
+                                           "claim":  "NLRP3/IL-1beta requires priming and assembly gates pending audit.",
+                                           "falsification":  "Falsified if signal-2 block hits primed IL-1 without caspase-1.",
+                                           "gates":  [
+                                                         false,
+                                                         false,
+                                                         false,
+                                                         false
+                                                     ]
+                                       }
+                      },
+    "s1-secondary":  {
+                         "conceptId":  "IRA-S1",
+                         "objectTypes":  [
+                                             "clinical-context",
+                                             "disease-state"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "context-dependent",
+                                                   "many-to-one"
+                                               ],
+                         "learning":  {
+                                          "title":  "CRS Context",
+                                          "summary":  "Secondary hyper-inflammatory state.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "Secondary CRS linkage awaits cohort audit.",
+                                          "falsification":  "Falsified if biomarkers fail to separate grades.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     },
+    "s2-secondary":  {
+                         "conceptId":  "IRA-S2",
+                         "objectTypes":  [
+                                             "clinical-context",
+                                             "disease-state"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "context-dependent",
+                                                   "temporal"
+                                               ],
+                         "learning":  {
+                                          "title":  "Sepsis Immunoparalysis Context",
+                                          "summary":  "Post-acute hypo-responsive state.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "Secondary immunoparalysis linkage awaits audit.",
+                                          "falsification":  "Falsified if ex vivo defects fail to track state shifts.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     },
+    "s3-secondary":  {
+                         "conceptId":  "IRA-S3",
+                         "objectTypes":  [
+                                             "clinical-context",
+                                             "disease-state"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "context-dependent",
+                                                   "compensatory"
+                                               ],
+                         "learning":  {
+                                          "title":  "Autoimmune Flare Context",
+                                          "summary":  "Breakthrough self-reactivity state.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "Secondary flare attribution awaits audit.",
+                                          "falsification":  "Falsified if pathway scores do not shift before relapse.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     },
+    "s4-secondary":  {
+                         "conceptId":  "IRA-S4",
+                         "objectTypes":  [
+                                             "clinical-context",
+                                             "disease-state"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "context-dependent",
+                                                   "one-to-many"
+                                               ],
+                         "learning":  {
+                                          "title":  "Checkpoint Exhaustion Context",
+                                          "summary":  "Chronic antigen-driven T-cell dysfunction state.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "Secondary exhaustion linkage awaits audit.",
+                                          "falsification":  "Falsified if signatures decouple from receptor load.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     },
+    "s5-secondary":  {
+                         "conceptId":  "IRA-S5",
+                         "objectTypes":  [
+                                             "clinical-context",
+                                             "disease-state"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "context-dependent",
+                                                   "temporal"
+                                               ],
+                         "learning":  {
+                                          "title":  "Fibrotic Remodeling Context",
+                                          "summary":  "Persistent profibrotic tissue-repair state.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "Secondary fibrosis linkage awaits audit.",
+                                          "falsification":  "Falsified if readouts fail to track collagen.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     },
+    "s6-secondary":  {
+                         "conceptId":  "IRA-S6",
+                         "objectTypes":  [
+                                             "clinical-context",
+                                             "disease-state"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "context-dependent",
+                                                   "reciprocal"
+                                               ],
+                         "learning":  {
+                                          "title":  "Type I Interferonopathy Context",
+                                          "summary":  "Chronic interferon-driven innate state.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "Secondary interferonopathy linkage awaits audit.",
+                                          "falsification":  "Falsified if ISG scores normalize without pathway change.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     },
+    "s7-secondary":  {
+                         "conceptId":  "IRA-S7",
+                         "objectTypes":  [
+                                             "clinical-context",
+                                             "disease-state"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "context-dependent",
+                                                   "many-to-one"
+                                               ],
+                         "learning":  {
+                                          "title":  "Autoinflammatory Cryopyrin Context",
+                                          "summary":  "Inflammasome-skewed secondary state.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "Secondary cryopyrin linkage awaits audit.",
+                                          "falsification":  "Falsified if IL-1 blockade fails to blunt spikes.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     },
+    "s8-secondary":  {
+                         "conceptId":  "IRA-S8",
+                         "objectTypes":  [
+                                             "clinical-context",
+                                             "disease-state"
+                                         ],
+                         "relationshipTypes":  [
+                                                   "context-dependent",
+                                                   "compensatory"
+                                               ],
+                         "learning":  {
+                                          "title":  "Mucosal Barrier Dysbiosis Context",
+                                          "summary":  "Epithelial-microbiome interface state.",
+                                          "scopeNote":  "Pending curated evidence review."
+                                      },
+                         "research":  {
+                                          "claimStatus":  "NOT_EVALUATED",
+                                          "claim":  "Secondary dysbiosis linkage awaits audit.",
+                                          "falsification":  "Falsified if restitution leaves markers unchanged.",
+                                          "gates":  [
+                                                        false,
+                                                        false,
+                                                        false,
+                                                        false
+                                                    ]
+                                      }
+                     }
+};
+  Object.keys(defs).forEach((k) => {
+    const next = defs[k], cur = core[k] || {};
+    const curStatus = cur.research && String(cur.research.claimStatus || "").toUpperCase();
+    const keepStatus = (curStatus === "REFUTED") ? "REFUTED" : "NOT_EVALUATED";
+    core[k] = Object.assign({}, cur, next, { learning: Object.assign({}, cur.learning || {}, next.learning || {}), research: Object.assign({}, cur.research || {}, next.research || {}, { claimStatus: keepStatus }) });
+  });
+})();
+// === IRA 8+8 Explicit Definitions END ===
 </script>
 </body>
 </html>
