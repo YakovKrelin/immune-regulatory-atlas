@@ -2,65 +2,65 @@
     {
         "axis":  "p3-il6-stat3",
         "slot":  "P3",
-        "doi":  "10.1016/j.immuni.2014.04.005",
-        "source":  "curated-seed",
-        "auditStatus":  "CURATED_PENDING_CROSSREF",
+        "doi":  "10.1016/j.jare.2026.11.005",
+        "source":  "europepmc-pick-#1",
+        "auditStatus":  "PENDING_LIVE_CHECK",
         "blockedByRetraction":  false
     },
     {
         "axis":  "p4-tnf-nfkb",
         "slot":  "P4",
-        "doi":  "10.1038/nri3737",
-        "source":  "curated-seed",
-        "auditStatus":  "CURATED_PENDING_CROSSREF",
+        "doi":  "10.3390/cells15242238",
+        "source":  "europepmc-pick-#1",
+        "auditStatus":  "PENDING_LIVE_CHECK",
         "blockedByRetraction":  false
     },
     {
         "axis":  "p5-tgfb-smad",
         "slot":  "P5",
-        "doi":  "10.1038/nri.2016.90",
-        "source":  "curated-seed",
-        "auditStatus":  "CURATED_PENDING_CROSSREF",
+        "doi":  "10.1016/j.cyto.2026.157169",
+        "source":  "europepmc-pick-#1",
+        "auditStatus":  "PENDING_LIVE_CHECK",
         "blockedByRetraction":  false
     },
     {
         "axis":  "p6-il10-stat3",
         "slot":  "P6",
-        "doi":  "10.1146/annurev-immunol-031210-101340",
-        "source":  "curated-seed",
-        "auditStatus":  "CURATED_PENDING_CROSSREF",
+        "doi":  "10.3389/fimmu.2026.1993428",
+        "source":  "europepmc-pick-#1",
+        "auditStatus":  "PENDING_LIVE_CHECK",
         "blockedByRetraction":  false
     },
     {
         "axis":  "p7-type1-ifn",
         "slot":  "P7",
-        "doi":  "10.1038/nri3701",
-        "source":  "curated-seed",
-        "auditStatus":  "CURATED_PENDING_CROSSREF",
+        "doi":  "10.1136/rmdopen-2026-007002",
+        "source":  "europepmc-pick-#1",
+        "auditStatus":  "PENDING_LIVE_CHECK",
         "blockedByRetraction":  false
     },
     {
         "axis":  "p8-nlrp3-il1b",
         "slot":  "P8",
-        "doi":  "10.1038/nri.2017.104",
-        "source":  "curated-seed",
-        "auditStatus":  "CURATED_PENDING_CROSSREF",
+        "doi":  "10.2147/jir.s532042",
+        "source":  "europepmc-pick-#1",
+        "auditStatus":  "PENDING_LIVE_CHECK",
         "blockedByRetraction":  false
     },
     {
         "axis":  "ifng-stat1",
         "slot":  "P1",
-        "doi":  "10.1146/annurev.immunol.19.1.147",
-        "source":  "curated-seed",
-        "auditStatus":  "CURATED_PENDING_CROSSREF",
+        "doi":  "10.3389/fcimb.2026.1924856",
+        "source":  "europepmc-pick-#1",
+        "auditStatus":  "PENDING_LIVE_CHECK",
         "blockedByRetraction":  false
     },
     {
         "axis":  "tlr4-lps",
         "slot":  "P2",
-        "doi":  "10.1038/ni1012-1049",
-        "source":  "curated-seed",
-        "auditStatus":  "CURATED_PENDING_CROSSREF",
+        "doi":  "10.1126/science.282.5396.2085",
+        "source":  "crossref-verified-pin",
+        "auditStatus":  "PENDING_LIVE_CHECK",
         "blockedByRetraction":  false
     }
 ]
