@@ -1,0 +1,405 @@
+{
+    "generated_from_head":  "c7381bc783de3d5cf9b4022d3572f9c96a2d7060",
+    "phase5_closeout_tag":  "e4f788b9ad917b40e2fa822f55dcd71e4744842f",
+    "parity_blob":  "b378d5d51eae745ef5c7a4cd8691cd7066ddbb26",
+    "granularity_default":  "claim_id_if_promoted_else_evidence_record",
+    "integrity_gate":  "OK",
+    "scientific_gate":  "NOT_VALIDATED",
+    "release_posture":  "INTERNAL_RESEARCH_USE_ONLY",
+    "summary":  {
+                    "total":  43,
+                    "verified":  43,
+                    "missing":  0
+                },
+    "integration_rules":  [
+                              "archive/v135-e31c538/bundle_manifest.json",
+                              "claim_record.schema.json",
+                              "day49_immune_integration.yaml",
+                              "frontend/src/learning/learning.routes.tsx",
+                              "hypoxia_cell_composition_integration.yaml",
+                              "hypoxia_immune_regulation_integration.yaml",
+                              "immune_regulation_inflammation_integration.yaml",
+                              "immune_regulation_tumor_microenvironment_integration.yaml",
+                              "immune_regulatory_atlas_v135_prototype.html",
+                              "inflammation_interferon_integration.yaml",
+                              "inflammation_tnf_il1_integration.yaml",
+                              "interferon_antigen_presentation_integration.yaml",
+                              "pilot_kappa_report.json",
+                              "pilot_v2_kappa_report.json",
+                              "rules/conflicts.yaml",
+                              "rules/cross_axis_edges.draft.yaml",
+                              "rules/cross_axis_expected_diffs.v1.yaml",
+                              "rules/cross_axis_expected_diffs.v2.yaml",
+                              "rules/cross_axis_expected_diffs.v3.yaml",
+                              "rules/cross_axis_expected_diffs.v4.yaml",
+                              "rules/sets/antigen_presentation_rules/conflicts.yaml",
+                              "rules/sets/cell_composition_rules/conflicts.yaml",
+                              "rules/sets/hypoxia_cell_composition_integration.yaml",
+                              "rules/sets/hypoxia_metabolic_stress_rules/conflicts.yaml",
+                              "rules/sets/il1_inflammasome_rules/conflicts.yaml",
+                              "rules/sets/immune_regulation_rules/conflicts.yaml",
+                              "rules/sets/inflammation_core_rules/conflicts.yaml",
+                              "rules/sets/inflammation_hypoxia_integration.yaml",
+                              "rules/sets/inflammation_interferon_integration.yaml",
+                              "rules/sets/inflammation_tnf_il1_integration.yaml",
+                              "rules/sets/interferon_response_rules/conflicts.yaml",
+                              "rules/sets/tnf_nfkb_rules/conflicts.yaml",
+                              "src/bioos/discovery_router.py",
+                              "src/bioos/learning_router.py",
+                              "src/bioos/learning_store.py",
+                              "src/bioos/workspace_router.py",
+                              "systemic_integration.yaml",
+                              "tests/biological_cases/case_002_normoxia_21pct_conflict.json",
+                              "tests/biological_cases/case_008_conflicting_evidence.json",
+                              "tests/biological_cases/expected_outputs/case_002_normoxia_21pct_conflict.json",
+                              "tests/biological_cases/expected_outputs/case_008_conflicting_evidence.json",
+                              "tests/cross_axis_validation_cases.json",
+                              "v121_contract/parity_report.json"
+                          ],
+    "artifacts":  [
+                      {
+                          "path":  "archive/v135-e31c538/bundle_manifest.json",
+                          "bucket":  "closeout_archive",
+                          "exists":  true,
+                          "bytes":  358,
+                          "sha256_12":  "8A0BA99B616B",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "claim_record.schema.json",
+                          "bucket":  "contracts_claims",
+                          "exists":  true,
+                          "bytes":  9874,
+                          "sha256_12":  "A795C58D82A0",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "day49_immune_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  5487,
+                          "sha256_12":  "3E55E9DCF968",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "frontend/src/learning/learning.routes.tsx",
+                          "bucket":  "frontend_ui",
+                          "exists":  true,
+                          "bytes":  4103,
+                          "sha256_12":  "41BF7785E9F6",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "hypoxia_cell_composition_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  5268,
+                          "sha256_12":  "83A778774D10",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "hypoxia_immune_regulation_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  5745,
+                          "sha256_12":  "BB2F38B23229",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "immune_regulation_inflammation_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  5504,
+                          "sha256_12":  "6358E733C3E3",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "immune_regulation_tumor_microenvironment_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  5837,
+                          "sha256_12":  "F58541CBAFB9",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "immune_regulatory_atlas_v135_prototype.html",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  12427,
+                          "sha256_12":  "EAC40C79693D",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "inflammation_interferon_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  4988,
+                          "sha256_12":  "3C206D6B4EFC",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "inflammation_tnf_il1_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  5341,
+                          "sha256_12":  "35F7D765DEBF",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "interferon_antigen_presentation_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  5475,
+                          "sha256_12":  "EE968EACCFF4",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "pilot_kappa_report.json",
+                          "bucket":  "contracts_claims",
+                          "exists":  true,
+                          "bytes":  709,
+                          "sha256_12":  "293E30AB70F0",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "pilot_v2_kappa_report.json",
+                          "bucket":  "contracts_claims",
+                          "exists":  true,
+                          "bytes":  741,
+                          "sha256_12":  "5DB09190CDEA",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/conflicts.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1288,
+                          "sha256_12":  "3DB763AA4280",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/cross_axis_edges.draft.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  4115,
+                          "sha256_12":  "56BAA1EA2514",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/cross_axis_expected_diffs.v1.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  5166,
+                          "sha256_12":  "935551768215",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/cross_axis_expected_diffs.v2.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  4728,
+                          "sha256_12":  "76323EFD7BB8",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/cross_axis_expected_diffs.v3.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  4768,
+                          "sha256_12":  "00930FF02747",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/cross_axis_expected_diffs.v4.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  5368,
+                          "sha256_12":  "2C7977D44C4A",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/antigen_presentation_rules/conflicts.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1870,
+                          "sha256_12":  "EA993BD8335D",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/cell_composition_rules/conflicts.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1827,
+                          "sha256_12":  "EDC63EB2CC7F",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/hypoxia_cell_composition_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1723,
+                          "sha256_12":  "4B1A9003DC9F",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/hypoxia_metabolic_stress_rules/conflicts.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1881,
+                          "sha256_12":  "831177969943",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/il1_inflammasome_rules/conflicts.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1858,
+                          "sha256_12":  "82D9575627A0",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/immune_regulation_rules/conflicts.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1873,
+                          "sha256_12":  "2B3D592BBAC2",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/inflammation_core_rules/conflicts.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1833,
+                          "sha256_12":  "0B598B60CB40",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/inflammation_hypoxia_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1625,
+                          "sha256_12":  "BE014E9B40B2",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/inflammation_interferon_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1690,
+                          "sha256_12":  "0EEE23AB889E",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/inflammation_tnf_il1_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1634,
+                          "sha256_12":  "69A49FFF60F6",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/interferon_response_rules/conflicts.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1848,
+                          "sha256_12":  "D7E3E9FFAA34",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "rules/sets/tnf_nfkb_rules/conflicts.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  1835,
+                          "sha256_12":  "8A4B8FFBC7E9",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "src/bioos/discovery_router.py",
+                          "bucket":  "backend_api",
+                          "exists":  true,
+                          "bytes":  5006,
+                          "sha256_12":  "31799F61F31A",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "src/bioos/learning_router.py",
+                          "bucket":  "backend_api",
+                          "exists":  true,
+                          "bytes":  7328,
+                          "sha256_12":  "B27E7EC655E4",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "src/bioos/learning_store.py",
+                          "bucket":  "backend_api",
+                          "exists":  true,
+                          "bytes":  5949,
+                          "sha256_12":  "18156EB9BD63",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "src/bioos/workspace_router.py",
+                          "bucket":  "backend_api",
+                          "exists":  true,
+                          "bytes":  20307,
+                          "sha256_12":  "C593EA99F3B5",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "systemic_integration.yaml",
+                          "bucket":  "rules_conflicts",
+                          "exists":  true,
+                          "bytes":  5911,
+                          "sha256_12":  "BE3BCA0DE90F",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "tests/biological_cases/case_002_normoxia_21pct_conflict.json",
+                          "bucket":  "validation_cases",
+                          "exists":  true,
+                          "bytes":  778,
+                          "sha256_12":  "84482B1A74D8",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "tests/biological_cases/case_008_conflicting_evidence.json",
+                          "bucket":  "validation_cases",
+                          "exists":  true,
+                          "bytes":  1221,
+                          "sha256_12":  "20D7804DB196",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "tests/biological_cases/expected_outputs/case_002_normoxia_21pct_conflict.json",
+                          "bucket":  "validation_cases",
+                          "exists":  true,
+                          "bytes":  471,
+                          "sha256_12":  "5DB5864DABFF",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "tests/biological_cases/expected_outputs/case_008_conflicting_evidence.json",
+                          "bucket":  "validation_cases",
+                          "exists":  true,
+                          "bytes":  470,
+                          "sha256_12":  "1BDC6753478C",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "tests/cross_axis_validation_cases.json",
+                          "bucket":  "validation_cases",
+                          "exists":  true,
+                          "bytes":  26079,
+                          "sha256_12":  "D054879C6147",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      },
+                      {
+                          "path":  "v121_contract/parity_report.json",
+                          "bucket":  "contracts_claims",
+                          "exists":  true,
+                          "bytes":  4605,
+                          "sha256_12":  "64A2C32F0D3C",
+                          "status":  "PRESENT_UNVALIDATED_SCI"
+                      }
+                  ]
+}
