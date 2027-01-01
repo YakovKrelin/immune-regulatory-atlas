@@ -1284,6 +1284,139 @@ async function iraLoadLocalAuditJson() {
 window.addEventListener('DOMContentLoaded', function () {
   setTimeout(iraLoadLocalAuditJson, 150);
 });
+
+// === IRA Second-Axis Expansion (tlr4-lps) & Dynamic Resolver ===
+if (typeof IRA_KNOWLEDGE_CORE === 'object' && IRA_KNOWLEDGE_CORE && !IRA_KNOWLEDGE_CORE['tlr4-lps']) {
+  IRA_KNOWLEDGE_CORE['tlr4-lps'] = {
+    conceptId: 'IRA-CONCEPT-TLR4-LPS',
+    objectTypes: ['Concept', 'Observation', 'Claim', 'Hypothesis', 'Prediction', 'Evidence', 'LearningContent'],
+    learning: {
+      title: 'TLR4 / LPS Signaling & Innate Priming',
+      status: 'CONTEXT DEPENDENT',
+      provenance: 'TEXTBOOK_BASED',
+      summary: 'LPS engages TLR4-MD2 to trigger MyD88- and TRIF-dependent pathways; low-dose priming and tolerance alter downstream cytokine amplitude.',
+      scopeNote: 'Educational summary; distinguish acute endotoxin signaling from tolerance/refractoriness.'
+    },
+    research: {
+      claim: 'Repeated or dose-shifted TLR4/LPS exposure reprograms myeloid transcription rather than acting as a static on/off switch.',
+      claimStatus: 'HYPOTHETICAL',
+      provenance: 'RESEARCH_HYPOTHESIS',
+      supporting: 'Endotoxin tolerance literature and chromatin-remodeling observations in monocyte/macrophage models.',
+      contradictory: 'Species/dose discrepancies and incomplete mapping to secondary 8+8 conditions.',
+      biologicalContext: 'Requires explicit LPS chemotype, exposure timing, and tissue-resident vs. recruited myeloid state.',
+      falsification: 'Identical transcriptional and cytokine kinetics across repeated high- and low-dose exposures under controlled ligand purity.',
+      governanceDisclosure: 'NOT_EVALUATED for clinical claims; independent reviewer and approver sign-off pending.',
+      gates: [
+        { stage: '1. Source Found', ok: true },
+        { stage: '2. Source Verified', ok: false },
+        { stage: '3. Source Applicable', ok: false },
+        { stage: '4. Supports Claim', ok: false }
+      ],
+      audit: {
+        blockers: ['Axis DOI audit incomplete', 'Independent scientific review pending'],
+        versionHistory: ['v0.1: Seeded TLR4/LPS second-axis record with NOT_EVALUATED/HYPOTHETICAL gating']
+      },
+      manifest: {
+        branch: 'feat/v135-pharma-next',
+        baselineTag: 'phase5-closeout',
+        schemaGate: 'pending-runtime-check'
+      }
+    }
+  };
+}
+
+function iraResolveActiveAxisKey() {
+  const sel = document.querySelector('select[id*="axis" i], select[id*="axes" i], #axisSelect');
+  const raw = sel ? String(sel.value || '').toLowerCase() : '';
+  if (/tlr4|lps|endotoxin|axis.?2/.test(raw)) return 'tlr4-lps';
+  return 'ifng-stat1';
+}
+
+(function iraHookDynamicAxis() {
+  if (typeof renderIfngPilotSurfaces !== 'function' || window.__IRA_DYNAMIC_AXIS_HOOKED__) return;
+  window.__IRA_DYNAMIC_AXIS_HOOKED__ = true;
+  const orig = renderIfngPilotSurfaces;
+  renderIfngPilotSurfaces = function (mode) {
+    const key = iraResolveActiveAxisKey();
+    const core = window.IRA_KNOWLEDGE_CORE || (typeof IRA_KNOWLEDGE_CORE !== 'undefined' ? IRA_KNOWLEDGE_CORE : null);
+    if (core && core[key] && key !== 'ifng-stat1') {
+      const prev = core['ifng-stat1'];
+      core['ifng-stat1'] = core[key];
+      try {
+        return orig(mode);
+      } finally {
+        core['ifng-stat1'] = prev;
+      }
+    }
+    return orig(mode);
+  };
+})();
+
+// === IRA 8+8 Full Schema Seed (NOT_EVALUATED for unreviewed nodes) ===
+(function iraSeedRemaining8Plus8() {
+  const core = (typeof IRA_KNOWLEDGE_CORE === 'object' && IRA_KNOWLEDGE_CORE) ? IRA_KNOWLEDGE_CORE : (window.IRA_KNOWLEDGE_CORE || null);
+  if (!core) return;
+
+  const nodes = [
+    ['p1-ifng-stat1', 'IFN-γ / STAT1 Axis', 'ifng-stat1'],
+    ['p2-tlr4-lps', 'TLR4 / LPS Axis', 'tlr4-lps'],
+    ['p3-il6-stat3', 'Primary Problem 3 (IL-6 / STAT3)'],
+    ['p4-tnf-nfkb', 'Primary Problem 4 (TNF / NF-κB)'],
+    ['p5-tgfb-smad', 'Primary Problem 5 (TGF-β / SMAD)'],
+    ['p6-il10-stat3', 'Primary Problem 6 (IL-10 / STAT3)'],
+    ['p7-type1-ifn', 'Primary Problem 7 (Type I IFN)'],
+    ['p8-nlrp3-il1b', 'Primary Problem 8 (NLRP3 / IL-1β)'],
+    ['s1-secondary', 'Secondary Condition 1'],
+    ['s2-secondary', 'Secondary Condition 2'],
+    ['s3-secondary', 'Secondary Condition 3'],
+    ['s4-secondary', 'Secondary Condition 4'],
+    ['s5-secondary', 'Secondary Condition 5'],
+    ['s6-secondary', 'Secondary Condition 6'],
+    ['s7-secondary', 'Secondary Condition 7'],
+    ['s8-secondary', 'Secondary Condition 8']
+  ];
+
+  nodes.forEach(([key, label, alias]) => {
+    if (alias && core[alias]) return;
+    if (core[key]) return;
+    core[key] = {
+      conceptId: 'IRA-CONCEPT-' + key.toUpperCase().replace(/[^A-Z0-9]+/g, '-'),
+      objectTypes: ['Concept', 'Observation', 'Claim', 'Hypothesis', 'Prediction', 'Evidence', 'LearningContent'],
+      learning: {
+        title: label,
+        status: 'OPEN SCIENTIFIC QUESTION',
+        provenance: 'EDUCATIONAL_SIMULATION',
+        summary: 'Placeholder record for ' + label + '. Reconstruct original 8+8 definition before promoting to established educational content.',
+        scopeNote: 'NOT_EVALUATED: awaiting literature mapping and textbook edition verification.'
+      },
+      research: {
+        claim: 'No causal claim evaluated yet for ' + label + '.',
+        claimStatus: 'NOT_EVALUATED',
+        provenance: 'RESEARCH_HYPOTHESIS',
+        supporting: 'Pending DOI / Europe PMC audit.',
+        contradictory: 'Not yet assessed.',
+        biologicalContext: 'Tissue, cell type, timing, and experimental model not yet specified.',
+        falsification: 'Define falsification criteria once the primary hypothesis is formulated.',
+        governanceDisclosure: 'NOT_EVALUATED — independent scientific review not yet performed.',
+        gates: [
+          { stage: '1. Source Found', ok: false },
+          { stage: '2. Source Verified', ok: false },
+          { stage: '3. Source Applicable', ok: false },
+          { stage: '4. Supports Claim', ok: false }
+        ],
+        audit: {
+          blockers: ['Original 8+8 definition pending', 'DOI audit pending', 'Independent review pending'],
+          versionHistory: ['v0.1: Seeded NOT_EVALUATED schema placeholder']
+        },
+        manifest: {
+          branch: 'feat/v135-pharma-next',
+          baselineTag: 'phase5-closeout',
+          schemaGate: 'pending-runtime-check'
+        }
+      }
+    };
+  });
+})();
 </script>
 </body>
 </html>
