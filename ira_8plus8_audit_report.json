@@ -26,7 +26,7 @@
                             "key":  "p3-il6-stat3",
                             "status":  "NOT_EVALUATED",
                             "complete":  "YES",
-                            "dois":  0,
+                            "dois":  1,
                             "retracted":  "NO"
                         },
                         {
@@ -34,7 +34,7 @@
                             "key":  "p4-tnf-nfkb",
                             "status":  "NOT_EVALUATED",
                             "complete":  "YES",
-                            "dois":  0,
+                            "dois":  1,
                             "retracted":  "NO"
                         },
                         {
@@ -42,7 +42,7 @@
                             "key":  "p5-tgfb-smad",
                             "status":  "NOT_EVALUATED",
                             "complete":  "YES",
-                            "dois":  0,
+                            "dois":  1,
                             "retracted":  "NO"
                         },
                         {
@@ -50,7 +50,7 @@
                             "key":  "p6-il10-stat3",
                             "status":  "NOT_EVALUATED",
                             "complete":  "YES",
-                            "dois":  0,
+                            "dois":  1,
                             "retracted":  "NO"
                         },
                         {
@@ -58,7 +58,7 @@
                             "key":  "p7-type1-ifn",
                             "status":  "NOT_EVALUATED",
                             "complete":  "YES",
-                            "dois":  0,
+                            "dois":  1,
                             "retracted":  "NO"
                         },
                         {
@@ -66,7 +66,7 @@
                             "key":  "p8-nlrp3-il1b",
                             "status":  "NOT_EVALUATED",
                             "complete":  "YES",
-                            "dois":  0,
+                            "dois":  1,
                             "retracted":  "NO"
                         },
                         {

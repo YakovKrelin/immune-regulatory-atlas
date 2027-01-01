@@ -1,0 +1,36 @@
+{
+    "totalRows":  8,
+    "retractedCount":  0,
+    "missingAxisCount":  0,
+    "unknownAxisCount":  0,
+    "duplicateExactCount":  0,
+    "duplicateCrossAxisCount":  0,
+    "uncoveredPrimarySlots":  [
+
+                              ],
+    "retractedRows":  [
+
+                      ],
+    "missingAxisRows":  [
+
+                        ],
+    "unknownAxisRows":  [
+
+                        ],
+    "duplicateExact":  [
+
+                       ],
+    "duplicateCrossAxis":  [
+
+                           ],
+    "axisCounts":  {
+                       "p4-tnf-nfkb":  1,
+                       "p3-il6-stat3":  1,
+                       "ifng-stat1":  1,
+                       "p6-il10-stat3":  1,
+                       "tlr4-lps":  1,
+                       "p5-tgfb-smad":  1,
+                       "p7-type1-ifn":  1,
+                       "p8-nlrp3-il1b":  1
+                   }
+}
