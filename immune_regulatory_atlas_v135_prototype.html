@@ -166,6 +166,38 @@
   gap: 6px;
   margin-bottom: 8px;
 }
+
+/* === IRA Merged Audit Warnings & PMIDs === */
+.ira-audit-warning {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ira-audit-ok {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 12px;
+}
+.ira-pmid-pill {
+  display: inline-block;
+  margin-right: 6px;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 11px;
+}
 </style>
 </head>
 <body>
@@ -1484,6 +1516,123 @@ const IRA_GOVERNANCE_SAFEGUARDS = {
     console.warn('Governance safeguard enrichment skipped:', err);
   }
 })();
+
+// === IRA Merged Audit Loader (PMIDs, Agreement, Retraction Gate) ===
+function iraGetActiveAuditRow(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  const axisKey = (typeof iraResolveActiveAxisKey === 'function')
+    ? iraResolveActiveAxisKey()
+    : 'ifng-stat1';
+  const exact = rows.find(r => r && String(r.axis || '').toLowerCase() === axisKey);
+  if (exact) return exact;
+  return rows.find(r => r && String(r.axis || '').toLowerCase() === 'ifng-stat1') || rows[0];
+}
+
+function iraApplyMergedAuditToUi(rows) {
+  try {
+    const mount = document.getElementById('iraIfngPilotMount');
+    if (!mount || !Array.isArray(rows) || rows.length === 0) return;
+
+    window.__IRA_MERGED_AUDIT__ = rows;
+    window.__IRA_DOI_AUDIT__ = rows.map(r => ({
+      axis: r.axis,
+      doi: r.doi,
+      status: (r.discoveryGates && r.discoveryGates.stage2SourceVerified) ? 'verified' : (r.crossrefStatus || 'unverified'),
+      title: r.crossrefTitle || r.epmcTitle || '',
+      year: r.crossrefYear || r.epmcYear || null
+    }));
+
+    const row = iraGetActiveAuditRow(rows);
+    if (!row) return;
+
+    const safeEsc = (typeof escapeHtml === 'function')
+      ? escapeHtml
+      : function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+
+    const gates = row.discoveryGates || {};
+    const chips = mount.querySelectorAll('.ira-gate-chip');
+    if (chips && chips.length >= 4) {
+      const states = [
+        !!gates.stage1SourceFound,
+        !!gates.stage2SourceVerified && !row.blockedByRetraction,
+        !!gates.stage3Applicable && !row.blockedByRetraction,
+        !!gates.stage4SupportsClaim && !row.blockedByRetraction
+      ];
+      states.forEach((ok, idx) => {
+        chips[idx].classList.toggle('pass', ok);
+        chips[idx].title = row.doi ? ('DOI: ' + row.doi) : '';
+      });
+    }
+
+    const flags = Array.isArray(row.retractionFlags) ? row.retractionFlags.filter(Boolean) : [];
+    const pmidText = row.pmid ? ('PMID: ' + row.pmid) : 'PMID: none';
+    const pmcidText = row.pmcid ? ('PMCID: ' + row.pmcid) : '';
+    const agreeText = 'Title=' + (row.titleAgreement || 'unknown') + ' | Year=' + (row.yearAgreement || 'unknown');
+
+    const statusHtml = flags.length > 0
+      ? '<div id="iraMergedAuditBox" class="ira-audit-warning">' +
+          '<b>Audit Alert (' + safeEsc(row.axis || '') + '):</b> ' + safeEsc(flags.join(', ')) +
+          (row.blockedByRetraction ? ' — <b>Discovery gates blocked by retraction flag.</b>' : '') +
+          '<div style="margin-top:4px;">' +
+            '<span class="ira-pmid-pill">' + safeEsc(pmidText) + '</span>' +
+            (pmcidText ? '<span class="ira-pmid-pill">' + safeEsc(pmcidText) + '</span>' : '') +
+            '<span class="ira-pmid-pill">' + safeEsc(agreeText) + '</span>' +
+          '</div>' +
+        '</div>'
+      : '<div id="iraMergedAuditBox" class="ira-audit-ok">' +
+          '<b>Audit Record (' + safeEsc(row.axis || '') + '):</b> Crossref=' + safeEsc(row.crossrefStatus || 'n/a') +
+          ' | Europe PMC=' + (row.epmcFound ? 'found' : 'not found') +
+          '<div style="margin-top:4px;">' +
+            '<span class="ira-pmid-pill">' + safeEsc(pmidText) + '</span>' +
+            (pmcidText ? '<span class="ira-pmid-pill">' + safeEsc(pmcidText) + '</span>' : '') +
+            '<span class="ira-pmid-pill">' + safeEsc(agreeText) + '</span>' +
+          '</div>' +
+        '</div>';
+
+    const existing = document.getElementById('iraMergedAuditBox');
+    if (existing) {
+      existing.outerHTML = statusHtml;
+    } else {
+      mount.insertAdjacentHTML('beforeend', statusHtml);
+    }
+
+    if (typeof iraSyncPilotWithControls === 'function') {
+      iraSyncPilotWithControls();
+    }
+  } catch (err) {
+    console.warn('Merged audit UI sync skipped:', err);
+  }
+}
+
+async function iraLoadMergedAuditJson() {
+  try {
+    if (window.location && window.location.protocol === 'file:') return;
+    const resp = await fetch('./evidence_audit_merged.json', { cache: 'no-store' });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (Array.isArray(data)) {
+      iraApplyMergedAuditToUi(data);
+    }
+  } catch (_) {
+    // Missing merged audit JSON is non-fatal
+  }
+}
+
+if (typeof renderIfngPilotSurfaces === 'function' && !window.__IRA_MERGED_HOOKED__) {
+  window.__IRA_MERGED_HOOKED__ = true;
+  const _origPilotRender = renderIfngPilotSurfaces;
+  renderIfngPilotSurfaces = function (mode) {
+    const res = _origPilotRender(mode);
+    if (Array.isArray(window.__IRA_MERGED_AUDIT__)) {
+      iraApplyMergedAuditToUi(window.__IRA_MERGED_AUDIT__);
+    }
+    return res;
+  };
+}
+
+window.addEventListener('DOMContentLoaded', function () {
+  setTimeout(iraLoadMergedAuditJson, 200);
+});
 </script>
 </body>
 </html>
