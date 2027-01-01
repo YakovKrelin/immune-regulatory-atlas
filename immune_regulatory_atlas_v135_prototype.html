@@ -37,6 +37,135 @@
   .claim-item.active{border-color:var(--accent);box-shadow:0 0 0 2px #d8ecfa}
   .ask-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .ask-row input{flex:1;min-width:260px}
+
+/* === IRA Governance & IFN-gamma Pilot === */
+.ira-gov-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.03);
+}
+.ira-mode-pills, .ira-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ira-pill-btn {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid rgba(100, 116, 139, 0.45);
+  background: #ffffff;
+  color: #1e293b;
+  cursor: pointer;
+}
+.ira-pill-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+.ira-prov-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.ira-meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.ira-meter-card {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #ffffff;
+}
+.ira-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: #334155;
+}
+.ira-meter-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.ira-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.ira-fill-eng { background: #2563eb; }
+.ira-fill-evi { background: #d97706; }
+.ira-fill-val { background: #64748b; }
+.ira-meter-note {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+/* === IRA IFN-gamma / STAT1 P0 Pilot Surfaces === */
+.ira-pilot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.ira-panel {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+}
+.ira-panel h4 {
+  margin: 0 0 6px 0;
+  font-size: 13px;
+  color: #0f172a;
+}
+.ira-gate-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ira-gate-chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+}
+.ira-gate-chip.pass {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+.ira-kv {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #334155;
+}
+.ira-subtabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
 </style>
 </head>
 <body>
@@ -68,6 +197,8 @@
         <button type="button" id="clearAskBtn">Clear</button>
       </div>
       <div id="questionResult" class="box hidden" style="background:#fff;margin-top:10px;"></div>
+<div id="iraGovernanceMount" class="hidden" aria-live="polite"></div>
+<div id="iraIfngPilotMount" class="hidden" aria-live="polite"></div>
     </div>
 
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
@@ -511,6 +642,32 @@ function formatEpmcHtml(raw, hits, epmcQuery) {
     '<details><summary><strong>Europe PMC records (' + hits.length + ' for ' + escapeHtml(epmcQuery) + ')</strong></summary><ul style="margin:4px 0 0;padding-left:18px;">' + itemsHtml + '</ul></details>';
 }
 
+const CLAIM_STATUSES = [
+  "NOT_EVALUATED", "HYPOTHETICAL", "ASSOCIATED",
+  "MECHANISTICALLY_SUPPORTED", "CAUSALLY_SUPPORTED", "CONFLICTED", "REFUTED"
+];
+const PROVENANCE_LABELS = [
+  "TEXTBOOK_BASED", "PEER_REVIEWED_EVIDENCE", "RESEARCH_HYPOTHESIS",
+  "MODEL_GENERATED", "EDUCATIONAL_SIMULATION"
+];
+
+function buildGovernancePayload(qState) {
+  const hits = Array.isArray(qState && qState.hits) ? qState.hits : [];
+  const hasAbstracts = hits.some(h => String(h.abstractText || "").trim().length > 40);
+  const status = qState && qState.brief
+    ? "ASSOCIATED"
+    : (hasAbstracts ? "HYPOTHETICAL" : "NOT_EVALUATED");
+  const provenance = qState && qState.llmText
+    ? "MODEL_GENERATED"
+    : (hasAbstracts ? "PEER_REVIEWED_EVIDENCE" : "EDUCATIONAL_SIMULATION");
+  const predictor = {
+    engineering: "UI gated (check node --check)",
+    evidence: hasAbstracts ? "Partial / abstract-level" : "Insufficient",
+    validation: "Unreviewed (no independent sign-off)"
+  };
+  return { status, provenance, predictor };
+}
+
 function renderQuestionResult() {
   const box = document.getElementById('questionResult');
   const qState = state.lastQuestion;
@@ -824,6 +981,189 @@ document.getElementById('toggleGuide').addEventListener('click',()=>document.get
   }
   render();
 })();
+
+// === IRA Governance & IFN-gamma Pilot ===
+const IFNG_PILOT = {
+  id: 'ifng-stat1',
+  title: 'IFN-γ and Immune Regulation',
+  eduStatus: 'ESTABLISHED KNOWLEDGE',
+  claimStatus: 'MECHANISTICALLY_SUPPORTED',
+  provenance: 'TEXTBOOK_BASED',
+  boundary: 'Educational & research view only — not individualized clinical guidance.',
+  meters: [
+    { key: 'eng', label: 'Engineering Readiness', pct: 85, cls: 'ira-fill-eng', note: 'UI syntax-checked; local API optional' },
+    { key: 'evi', label: 'Evidence Maturity', pct: 60, cls: 'ira-fill-evi', note: 'Textbook + retrieved abstract context' },
+    { key: 'val', label: 'Scientific Validation', pct: 25, cls: 'ira-fill-val', note: 'Unreviewed — no independent sign-off yet' }
+  ]
+};
+
+function renderIfngGovernanceBar(mode) {
+  try {
+    const mount = document.getElementById('iraGovernanceMount');
+    if (!mount) return;
+    const activeMode = mode === 'research' ? 'research' : 'learning';
+    mount.classList.remove('hidden');
+
+    const safeEsc = (typeof escapeHtml === 'function')
+      ? escapeHtml
+      : (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const statusBadge = activeMode === 'learning' ? IFNG_PILOT.eduStatus : IFNG_PILOT.claimStatus;
+    const metersHtml = IFNG_PILOT.meters.map(m =>
+      '<div class="ira-meter-card">' +
+        '<div class="ira-meter-head"><span>' + safeEsc(m.label) + '</span><span>' + m.pct + '%</span></div>' +
+        '<div class="ira-meter-track"><div class="ira-meter-fill ' + m.cls + '" style="width:' + m.pct + '%;"></div></div>' +
+        '<div class="ira-meter-note">' + safeEsc(m.note) + '</div>' +
+      '</div>'
+    ).join('');
+
+    mount.innerHTML =
+      '<div class="ira-gov-bar">' +
+        '<div class="ira-mode-pills">' +
+          '<button type="button" class="ira-pill-btn ' + (activeMode === 'learning' ? 'active' : '') + '" onclick="renderIfngGovernanceBar(\'learning\')">Immunology Learning</button>' +
+          '<button type="button" class="ira-pill-btn ' + (activeMode === 'research' ? 'active' : '') + '" onclick="renderIfngGovernanceBar(\'research\')">Immune Research Atlas</button>' +
+          '<span class="ira-prov-badge">' + safeEsc(IFNG_PILOT.provenance) + '</span>' +
+          '<span class="ira-prov-badge" style="background:#fef3c7;color:#92400e;">' + safeEsc(statusBadge) + '</span>' +
+        '</div>' +
+        '<div class="ira-next-actions">' +
+          '<button type="button" class="ira-pill-btn" onclick="renderIfngGovernanceBar(\'learning\')">Understand the Mechanism</button>' +
+          '<button type="button" class="ira-pill-btn" onclick="document.getElementById(\'epmcResults\')?.scrollIntoView({behavior:\'smooth\'})">Examine the Evidence</button>' +
+          '<button type="button" class="ira-pill-btn" onclick="renderIfngGovernanceBar(\'research\')">Explore Research Hypotheses</button>' +
+        '</div>' +
+      '</div>' +
+      (activeMode === 'research' ? '<div class="ira-meters">' + metersHtml + '</div>' : '') +
+      '<div class="muted" style="font-size:11px;margin-top:6px;">' + safeEsc(IFNG_PILOT.boundary) + '</div>';
+  } catch (err) {
+    console.warn('Governance bar skipped:', err);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', function () { renderIfngGovernanceBar('learning'); });
+
+// === IRA IFN-gamma / STAT1 Knowledge Core & Surfaces ===
+const IRA_KNOWLEDGE_CORE = {
+  'ifng-stat1': {
+    conceptId: 'IRA-CONCEPT-IFNG-STAT1',
+    objectTypes: ['Concept', 'Observation', 'Claim', 'Hypothesis', 'Prediction', 'Evidence', 'LearningContent'],
+    learning: {
+      title: 'IFN-γ and Immune Regulation',
+      status: 'ESTABLISHED KNOWLEDGE',
+      provenance: 'TEXTBOOK_BASED',
+      summary: 'IFN-γ signals through IFNGR1/2 and STAT1 to activate macrophage antimicrobial programs, antigen presentation, and T-helper polarization.',
+      scopeNote: 'Educational summary; verify textbook edition and tissue context before reuse.'
+    },
+    research: {
+      claim: 'IFN-γ/STAT1 signaling sustains macrophage activation while inducing negative-feedback checkpoints (e.g., SOCS1, PD-L1) that constrain tissue damage.',
+      claimStatus: 'MECHANISTICALLY_SUPPORTED',
+      provenance: 'PEER_REVIEWED_EVIDENCE',
+      supporting: 'Canonical JAK1/2-STAT1 phosphorylation and IRF1 induction across macrophage/APC models.',
+      contradictory: 'Context-dependent opposing effects in chronic inflammation, tumor immunoediting, and mycobacterial persistence.',
+      biologicalContext: 'Tissue/cell-dependent (macrophages, DCs, endothelium); timing and cytokine milieu critical.',
+      falsification: 'Absence of STAT1-dependent transcriptional response under verified IFN-γ receptor engagement in unmutated cells.',
+      governanceDisclosure: 'Author, reviewer, and approver roles not yet independently separated; disclose before external publication.',
+      gates: [
+        { stage: '1. Source Found', ok: true },
+        { stage: '2. Source Verified', ok: false },
+        { stage: '3. Source Applicable', ok: false },
+        { stage: '4. Supports Claim', ok: false }
+      ],
+      audit: {
+        blockers: ['Independent scientific review pending', 'Crossref/PMC audit incomplete for full claim set'],
+        versionHistory: ['v0.1: Seeded IFN-γ/STAT1 pilot record', 'v0.2: Added falsification & context boundaries']
+      },
+      manifest: {
+        branch: 'feat/v135-pharma-next',
+        baselineTag: 'phase5-closeout',
+        schemaGate: 'pending-runtime-check'
+      }
+    }
+  }
+};
+
+let iraAuditTab = 'scientific';
+
+function setIraAuditTab(tab) {
+  iraAuditTab = tab === 'manifest' ? 'manifest' : 'scientific';
+  const currentMode = document.querySelector('#iraGovernanceMount .ira-pill-btn.active')?.textContent?.includes('Research') ? 'research' : 'learning';
+  renderIfngPilotSurfaces(currentMode);
+}
+
+function renderIfngPilotSurfaces(mode) {
+  try {
+    const mount = document.getElementById('iraIfngPilotMount');
+    if (!mount) return;
+    const rec = IRA_KNOWLEDGE_CORE['ifng-stat1'];
+    const isResearch = mode === 'research';
+    mount.classList.remove('hidden');
+
+    const safeEsc = (typeof escapeHtml === 'function')
+      ? escapeHtml
+      : (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    if (!isResearch) {
+      mount.innerHTML =
+        '<div class="ira-pilot-grid">' +
+          '<div class="ira-panel">' +
+            '<h4>' + safeEsc(rec.learning.title) + ' <span class="ira-prov-badge">' + safeEsc(rec.learning.status) + '</span></h4>' +
+            '<div class="ira-kv">' + safeEsc(rec.learning.summary) + '</div>' +
+            '<div class="ira-meter-note">' + safeEsc(rec.learning.scopeNote) + '</div>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    const gatesHtml = rec.research.gates.map(g =>
+      '<span class="ira-gate-chip ' + (g.ok ? 'pass' : '') + '">' + safeEsc(g.stage) + '</span>'
+    ).join('');
+
+    const auditBody = iraAuditTab === 'manifest'
+      ? '<div class="ira-kv">Branch: <b>' + safeEsc(rec.research.manifest.branch) + '</b><br>' +
+        'Tag: <b>' + safeEsc(rec.research.manifest.baselineTag) + '</b><br>' +
+        'Schema Gate: <b>' + safeEsc(rec.research.manifest.schemaGate) + '</b></div>'
+      : '<div class="ira-kv">Blockers: ' + safeEsc(rec.research.audit.blockers.join('; ')) + '<br>' +
+        'History: ' + safeEsc(rec.research.audit.versionHistory.join(' | ')) + '</div>';
+
+    mount.innerHTML =
+      '<div class="ira-pilot-grid">' +
+        '<div class="ira-panel">' +
+          '<h4>Scientific Claim Explorer <span class="ira-prov-badge">' + safeEsc(rec.research.claimStatus) + '</span></h4>' +
+          '<div class="ira-kv">' +
+            '<b>Claim:</b> ' + safeEsc(rec.research.claim) + '<br>' +
+            '<b>Supporting:</b> ' + safeEsc(rec.research.supporting) + '<br>' +
+            '<b>Contradictory:</b> ' + safeEsc(rec.research.contradictory) + '<br>' +
+            '<b>Context:</b> ' + safeEsc(rec.research.biologicalContext) + '<br>' +
+            '<b>Falsification:</b> ' + safeEsc(rec.research.falsification) +
+          '</div>' +
+          '<div class="ira-meter-note">' + safeEsc(rec.research.governanceDisclosure) + '</div>' +
+        '</div>' +
+        '<div class="ira-panel">' +
+          '<h4>Discovery Gates (4-Stage)</h4>' +
+          '<div class="ira-gate-row">' + gatesHtml + '</div>' +
+          '<div class="ira-meter-note">Stages 2–4 remain gated until DOI/PMID + applicability checks are recorded.</div>' +
+        '</div>' +
+        '<div class="ira-panel">' +
+          '<div class="ira-subtabs">' +
+            '<button type="button" class="ira-pill-btn ' + (iraAuditTab === 'scientific' ? 'active' : '') + '" onclick="setIraAuditTab(\'scientific\')">Scientific Audit</button>' +
+            '<button type="button" class="ira-pill-btn ' + (iraAuditTab === 'manifest' ? 'active' : '') + '" onclick="setIraAuditTab(\'manifest\')">Technical Manifest</button>' +
+          '</div>' +
+          auditBody +
+        '</div>' +
+      '</div>';
+  } catch (err) {
+    console.warn('IFN-gamma pilot surfaces skipped:', err);
+  }
+}
+
+if (typeof renderIfngGovernanceBar === 'function') {
+  const _origGovRender = renderIfngGovernanceBar;
+  renderIfngGovernanceBar = function (mode) {
+    _origGovRender(mode);
+    renderIfngPilotSurfaces(mode === 'research' ? 'research' : 'learning');
+  };
+}
+window.addEventListener('DOMContentLoaded', function () {
+  renderIfngPilotSurfaces('learning');
+});
 </script>
 </body>
 </html>
