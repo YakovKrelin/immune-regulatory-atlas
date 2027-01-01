@@ -1417,6 +1417,73 @@ function iraResolveActiveAxisKey() {
     };
   });
 })();
+
+// === IRA 8+8 Relationship Types & Governance Safeguards ===
+const IRA_RELATIONSHIP_TYPES = [
+  'one-to-many',
+  'many-to-one',
+  'reciprocal',
+  'context-dependent',
+  'temporal',
+  'compensatory'
+];
+
+const IRA_GOVERNANCE_SAFEGUARDS = {
+  roles: {
+    author: 'Yakov Krelin (prototype maintainer)',
+    reviewer: 'Independent scientific review pending',
+    approver: 'Publication approval pending'
+  },
+  boundariesOfUse: 'Educational and research workbench only. Not validated for individualized clinical decision-making or medical recommendations.',
+  promotionRule: 'Research hypotheses must NOT be auto-promoted to established educational content without separate independent review.'
+};
+
+(function iraEnrichKnowledgeCoreAndGovernance() {
+  try {
+    const core = (typeof IRA_KNOWLEDGE_CORE === 'object' && IRA_KNOWLEDGE_CORE)
+      ? IRA_KNOWLEDGE_CORE
+      : (window.IRA_KNOWLEDGE_CORE || null);
+    if (!core) return;
+
+    Object.keys(core).forEach(function (k) {
+      const rec = core[k];
+      if (!rec || !rec.research) return;
+      if (!Array.isArray(rec.relationshipTypes)) {
+        rec.relationshipTypes = (k === 'ifng-stat1' || k === 'tlr4-lps')
+          ? ['reciprocal', 'context-dependent', 'compensatory']
+          : ['context-dependent'];
+      }
+      if (!rec.research.governanceRoles) {
+        rec.research.governanceRoles = IRA_GOVERNANCE_SAFEGUARDS.roles;
+      }
+      if (!rec.research.promotionRule) {
+        rec.research.promotionRule = IRA_GOVERNANCE_SAFEGUARDS.promotionRule;
+      }
+    });
+
+    // Expose inline safeguard strip under the Research panel
+    const mount = document.getElementById('iraIfngPilotMount');
+    if (mount && !document.getElementById('iraGovSafeguardsBox')) {
+      const safeEsc = (typeof escapeHtml === 'function')
+        ? escapeHtml
+        : function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+      const box =
+        '<div id="iraGovSafeguardsBox" class="ira-panel" style="margin-top:10px;">' +
+          '<h4>Governance Safeguards &amp; Boundaries of Use</h4>' +
+          '<div class="ira-kv">' +
+            '<b>Roles:</b> Author = ' + safeEsc(IRA_GOVERNANCE_SAFEGUARDS.roles.author) +
+            ' | Reviewer = ' + safeEsc(IRA_GOVERNANCE_SAFEGUARDS.roles.reviewer) +
+            ' | Approver = ' + safeEsc(IRA_GOVERNANCE_SAFEGUARDS.roles.approver) + '<br>' +
+            '<b>Promotion Gate:</b> ' + safeEsc(IRA_GOVERNANCE_SAFEGUARDS.promotionRule) + '<br>' +
+            '<b>Boundary:</b> ' + safeEsc(IRA_GOVERNANCE_SAFEGUARDS.boundariesOfUse) +
+          '</div>' +
+        '</div>';
+      mount.insertAdjacentHTML('beforeend', box);
+    }
+  } catch (err) {
+    console.warn('Governance safeguard enrichment skipped:', err);
+  }
+})();
 </script>
 </body>
 </html>

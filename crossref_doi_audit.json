@@ -1,0 +1,21 @@
+[
+    {
+        "axis":  "ifng-stat1",
+        "doi":  "10.1146/annurev.immunol.22.012703.104643",
+        "status":  "unverified",
+        "title":  "",
+        "year":  null,
+        "checkedAt":  "2027-01-01T13:18:03.9831583Z",
+        "source":  "crossref",
+        "error":  "Удаленный сервер возвратил ошибку: (404) Не найден."
+    },
+    {
+        "axis":  "tlr4-lps",
+        "doi":  "10.1126/science.282.5396.2085",
+        "status":  "verified",
+        "title":  "Defective LPS Signaling in C3H/HeJ and C57BL/10ScCr Mice: Mutations in\n                    \u003ci\u003eTlr4\u003c/i\u003e\n                    Gene",
+        "year":  1998,
+        "checkedAt":  "2027-01-01T13:18:05.5613763Z",
+        "source":  "crossref"
+    }
+]
