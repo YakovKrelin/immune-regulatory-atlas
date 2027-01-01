@@ -1164,6 +1164,126 @@ if (typeof renderIfngGovernanceBar === 'function') {
 window.addEventListener('DOMContentLoaded', function () {
   renderIfngPilotSurfaces('learning');
 });
+
+// === IRA Pilot Binding: Axis/Pills + Verification Contract ===
+function iraBuildVerificationContract(record, auditRows) {
+  const rows = Array.isArray(auditRows) ? auditRows : [];
+  const verifiedCount = rows.filter(r => r && r.status === 'verified').length;
+  const unverifiedCount = rows.length - verifiedCount;
+  return {
+    knowns: [
+      record && record.learning ? record.learning.summary : 'IFN-γ/STAT1 signaling context loaded.',
+      verifiedCount > 0 ? (verifiedCount + ' DOI record(s) marked verified in crossref_doi_audit.json.') : 'No verified DOI entries loaded yet.'
+    ],
+    unknowns: [
+      unverifiedCount > 0 ? (unverifiedCount + ' DOI record(s) remain unverified or 404 in Crossref.') : 'Full multi-axis DOI audit coverage pending.',
+      'Independent scientific review and external approval roles are not yet recorded.'
+    ],
+    checks: [
+      'Confirm Crossref title, year, and authors match the target immunology claim.',
+      'Verify Europe PMC/PMID availability and check for retractions or corrections.',
+      'Re-run node --check on all inline <script> blocks after edits.'
+    ]
+  };
+}
+
+function iraSyncPilotWithControls() {
+  try {
+    const sel = document.querySelector('select[id*="axis" i], select[id*="axes" i], #axisSelect');
+    const mount = document.getElementById('iraIfngPilotMount');
+    if (!mount) return;
+
+    const selectedVal = sel ? String(sel.value || '') : '';
+    const isIfng = !selectedVal || /ifn|stat1|1|axis/i.test(selectedVal);
+    if (!isIfng) return;
+
+    const existingNote = document.getElementById('iraVerifyContractNote');
+    const contract = iraBuildVerificationContract(
+      window.IRA_KNOWLEDGE_CORE && window.IRA_KNOWLEDGE_CORE['ifng-stat1'],
+      window.__IRA_DOI_AUDIT__ || []
+    );
+
+    const safeEsc = (typeof escapeHtml === 'function')
+      ? escapeHtml
+      : (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const htmlBlock =
+      '<div id="iraVerifyContractNote" class="ira-panel" style="margin-top:10px;">' +
+        '<h4>Verification Contract (Knowns / Unknowns / Checks)</h4>' +
+        '<div class="ira-kv">' +
+          '<b>Knowns:</b> ' + safeEsc(contract.knowns.join(' | ')) + '<br>' +
+          '<b>Unknowns:</b> ' + safeEsc(contract.unknowns.join(' | ')) + '<br>' +
+          '<b>What &amp; How to Check:</b> ' + safeEsc(contract.checks.join(' ; ')) +
+        '</div>' +
+      '</div>';
+
+    if (existingNote) {
+      existingNote.outerHTML = htmlBlock;
+    } else {
+      mount.insertAdjacentHTML('beforeend', htmlBlock);
+    }
+  } catch (err) {
+    console.warn('Pilot control sync skipped:', err);
+  }
+}
+
+document.addEventListener('change', function (ev) {
+  if (ev.target && ev.target.tagName === 'SELECT') {
+    iraSyncPilotWithControls();
+  }
+});
+document.addEventListener('click', function (ev) {
+  const btn = ev.target && ev.target.closest ? ev.target.closest('button,[role="tab"],.pill,[data-topic]') : null;
+  if (btn) {
+    setTimeout(iraSyncPilotWithControls, 50);
+  }
+});
+window.addEventListener('DOMContentLoaded', function () {
+  setTimeout(iraSyncPilotWithControls, 100);
+});
+
+// === IRA Audit Loader & Gate Sync ===
+function iraApplyAuditToGates(rows) {
+  try {
+    const mount = document.getElementById('iraIfngPilotMount');
+    if (!mount || !Array.isArray(rows) || rows.length === 0) return;
+
+    const verified = rows.filter(r => r && r.status === 'verified');
+    const chips = mount.querySelectorAll('.ira-gate-chip');
+    if (!chips || chips.length < 4) return;
+
+    // Stage 1: Source Found; Stage 2: Source Verified (Crossref); Stage 3: Applicable; Stage 4: Supports Claim
+    chips[0].classList.add('pass');
+    if (verified.length > 0) {
+      chips[1].classList.add('pass');
+      chips[1].title = verified.map(r => r.doi).join(', ');
+    }
+  } catch (err) {
+    console.warn('Gate audit sync skipped:', err);
+  }
+}
+
+async function iraLoadLocalAuditJson() {
+  try {
+    if (window.location && window.location.protocol === 'file:') return;
+    const resp = await fetch('./crossref_doi_audit.json', { cache: 'no-store' });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (Array.isArray(data)) {
+      window.__IRA_DOI_AUDIT__ = data;
+      iraApplyAuditToGates(data);
+      if (typeof iraSyncPilotWithControls === 'function') {
+        iraSyncPilotWithControls();
+      }
+    }
+  } catch (_) {
+    // Missing audit JSON is non-fatal
+  }
+}
+
+window.addEventListener('DOMContentLoaded', function () {
+  setTimeout(iraLoadLocalAuditJson, 150);
+});
 </script>
 </body>
 </html>
