@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 $root = (Get-Location).Path
 $xrefPath = Join-Path $root 'crossref_doi_audit.json'
 $reportPath = Join-Path $root 'ira_crossref_live_report.json'

@@ -1,4 +1,4 @@
-﻿Set-StrictMode -Version Latest
+Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 function Get-CanonicalScoringContractId { "V121_CANONICAL_NORMALIZED_MAX_V1" }

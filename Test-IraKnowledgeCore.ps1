@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 $root = (Get-Location).Path
 $html = Join-Path $root 'immune_regulatory_atlas_v135_prototype.html'
 $merged = Join-Path $root 'evidence_audit_merged.json'

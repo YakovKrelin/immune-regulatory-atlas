@@ -1,4 +1,4 @@
-﻿# Perturbation Layer
+# Perturbation Layer
 
 The Perturbation layer determines whether experimental intervention data supports causal claims or restricts output to candidate mechanisms or non-causal observations.
 

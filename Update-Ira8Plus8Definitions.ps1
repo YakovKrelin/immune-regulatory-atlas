@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 $root = (Get-Location).Path
 $htmlPath = Join-Path $root 'immune_regulatory_atlas_v135_prototype.html'
 if (-not (Test-Path -LiteralPath $htmlPath)) { throw "Missing $htmlPath" }

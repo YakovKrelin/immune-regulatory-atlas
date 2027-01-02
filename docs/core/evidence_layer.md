@@ -1,4 +1,4 @@
-﻿# Evidence Layer
+# Evidence Layer
 
 The Evidence layer models and scores empirical records that support or contradict biological hypotheses and gates LLM citations.
 

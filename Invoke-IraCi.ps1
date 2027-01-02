@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 $repoRoot = (git -C (Get-Location).Path rev-parse --show-toplevel).Trim()
 
 # --- Job 1: web-build ---
