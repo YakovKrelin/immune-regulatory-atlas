@@ -46,3 +46,4 @@ ifng_claims_pilot_v2_scored.csv
 release_readiness_summary.json
 
 _archive/
+web/node_modules/
