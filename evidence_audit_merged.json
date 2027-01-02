@@ -1,0 +1,32 @@
+{
+    "axis":  "ifng-stat1 tlr4-lps",
+    "doi":  "10.1146/annurev.immunol.22.012703.104643 10.1126/science.282.5396.2085",
+    "crossrefStatus":  "unverified verified",
+    "crossrefTitle":  " Defective LPS Signaling in C3H/HeJ and C57BL/10ScCr Mice: Mutations in\n                    \u003ci\u003eTlr4\u003c/i\u003e\n                    Gene",
+    "crossrefYear":  [
+                         null,
+                         1998
+                     ],
+    "epmcFound":  false,
+    "pmid":  "",
+    "pmcid":  "",
+    "epmcTitle":  "",
+    "epmcYear":  null,
+    "pubTypes":  [
+
+                 ],
+    "titleAgreement":  "unknown",
+    "yearAgreement":  "unknown",
+    "retractionFlags":  [
+
+                        ],
+    "blockedByRetraction":  false,
+    "discoveryGates":  {
+                           "stage1SourceFound":  true,
+                           "stage2SourceVerified":  true,
+                           "stage3Applicable":  false,
+                           "stage4SupportsClaim":  false
+                       },
+    "epmcError":  "",
+    "auditedAtUtc":  "2027-01-01T13:21:06.1013320Z"
+}

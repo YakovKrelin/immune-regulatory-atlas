@@ -1,0 +1,11 @@
+[
+  {
+    "file": "immune-regulatory-atlas-v135-e31c538.bundle",
+    "sha256": "b95e244d307aeb014cf768a4b3f321e8f0ff7acb1ec37e6cb19bb87f145bae63",
+    "size_bytes": 16613670,
+    "commit": "e31c53858132a0f16c47aefd5ff23aeabb4345a2",
+    "tag": "v135-closeout-e31c538",
+    "branch": "feat/v135-next-cycle",
+    "created_at_utc": "2026-12-31T00:28:02Z"
+  }
+]
